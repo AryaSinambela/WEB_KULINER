@@ -238,7 +238,7 @@
                                          class="destinasi-card-img" 
                                          alt="{{ $item->nama }}"
                                          loading="lazy"
-                                         onerror="this.onerror=null; this.style.display='none';">
+                                         onerror="this.onerror=null; this.remove();">
                                 @endif
 
                                 <!-- Lencana / Badge -->
@@ -248,7 +248,7 @@
                                     <span class="badge bg-success rounded-pill shadow-sm" style="font-size: 9px;">BUKA • {{ $item->jam_buka ? substr($item->jam_buka, 0, 5) : '08:00' }} WIB</span>
                                 </div>
                             </div>
-                            <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
+                            <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between min-w-0">
                                 <div>
                                     <small class="text-muted d-block mb-1" style="font-size: 11px;">
                                         <i class="bi bi-geo-alt-fill text-maroon"></i> {{ $item->wilayah->nama_kecamatan ?? '' }}, Kab. {{ $item->wilayah->kabupaten ?? '' }}

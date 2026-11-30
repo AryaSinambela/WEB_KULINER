@@ -104,12 +104,15 @@
                                 <i class="bi bi-images"></i>
                             </div>
                             <span class="placeholder-title">{{ $destinasi->nama }}</span>
+                            <span class="placeholder-subtitle">Galeri Kuliner Toba</span>
                         </div>
-                        <img src="{{ $foto->url_foto }}" 
-                             class="w-100 h-100 object-fit-cover position-absolute top-0 start-0 z-1" 
-                             alt="{{ $destinasi->nama }}"
-                             loading="lazy"
-                             onerror="this.onerror=null; this.style.display='none';">
+                        @if(!empty($foto->url_foto))
+                            <img src="{{ $foto->url_foto }}" 
+                                 class="w-100 h-100 object-fit-cover position-absolute top-0 start-0 z-1" 
+                                 alt="{{ $destinasi->nama }}"
+                                 loading="lazy"
+                                 onerror="this.onerror=null; this.remove();">
+                        @endif
                     </div>
                 </div>
             @endforeach
@@ -153,7 +156,7 @@
                     @endphp
                     <div class="col-md-6">
                         <div class="card-toba h-100 overflow-hidden d-flex flex-column">
-                            <div class="destinasi-card-img-wrap" style="height: 190px;">
+                            <div class="destinasi-card-img-wrap">
                                 <div class="destinasi-placeholder-fallback">
                                     <div class="placeholder-icon-circle">
                                         <i class="bi bi-cup-hot"></i>
@@ -163,43 +166,43 @@
                                 </div>
                                 @if(!empty($menu->url_foto))
                                     <img src="{{ $menu->url_foto }}" 
-                                         class="destinasi-card-img border-bottom" 
+                                         class="destinasi-card-img" 
                                          alt="{{ $menu->nama_menu }}"
                                          loading="lazy"
-                                         onerror="this.onerror=null; this.style.display='none';">
+                                         onerror="this.onerror=null; this.remove();">
                                 @endif
                             </div>
-                            <div class="p-4 d-flex flex-column flex-grow-1">
-                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                                    <div>
-                                        <span class="badge bg-light text-danger border mb-1" style="font-size: 10px;">
+                            <div class="p-4 d-flex flex-column flex-grow-1 menu-card-body">
+                                <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                                    <div class="flex-grow-1 min-w-0">
+                                        <span class="badge bg-light text-danger border mb-1 text-wrap text-start" style="font-size: 10px;">
                                             <i class="bi bi-shop me-1"></i> {{ $destinasi->nama }}
                                         </span>
-                                        <h5 class="fw-bold mb-0">{{ $menu->nama_menu }}</h5>
+                                        <h5 class="fw-bold mb-0 text-break">{{ $menu->nama_menu }}</h5>
                                     </div>
-                                    <span class="badge bg-dark rounded-pill fs-6 px-3 py-2">Rp {{ number_format($menu->harga ?? 0, 0, ',', '.') }}</span>
+                                    <span class="badge bg-dark rounded-pill fs-6 px-3 py-2 flex-shrink-0 text-nowrap">Rp {{ number_format($menu->harga ?? 0, 0, ',', '.') }}</span>
                                 </div>
 
-                                <p class="text-muted small mb-3">{{ $menu->deskripsi }}</p>
+                                <p class="text-muted small mb-3 text-break">{{ $menu->deskripsi }}</p>
 
                                 @if($ceritaMenu)
-                                    <div class="p-3 rounded-4 border mt-auto" style="background-color: var(--toba-neutral);">
+                                    <div class="p-3 rounded-4 border mt-auto menu-story-box">
                                         <div class="d-flex align-items-center justify-content-between mb-2">
                                             <span class="badge-otentik" style="font-size: 10px;">
                                                 <i class="bi bi-book-half text-warning me-1"></i> CERITA &amp; FILOSOFI MENU INI
                                             </span>
                                         </div>
-                                        <h6 class="fw-bold small mb-2" style="color: var(--toba-primary);">{{ $ceritaMenu->judul }}</h6>
-                                        <div class="small text-muted mb-2" style="line-height: 1.6;">
+                                        <h6 class="fw-bold small mb-2 text-break" style="color: var(--toba-primary);">{{ $ceritaMenu->judul }}</h6>
+                                        <div class="small text-muted mb-2 text-break" style="line-height: 1.6;">
                                             <strong class="text-dark d-block">Asal-Usul Sajian:</strong>
                                             {{ $ceritaMenu->asal_usul }}
                                         </div>
-                                        <div class="small text-muted mb-2" style="line-height: 1.6;">
+                                        <div class="small text-muted mb-2 text-break" style="line-height: 1.6;">
                                             <strong class="text-dark d-block">Makna dalam Adat Batak:</strong>
                                             {{ $ceritaMenu->makna_adat }}
                                         </div>
                                         @if($ceritaMenu->istilah_lokal)
-                                            <div class="p-2 rounded-3 bg-white border small mt-2">
+                                            <div class="p-2 rounded-3 bg-white border small mt-2 text-break">
                                                 <i class="bi bi-translate text-warning me-1"></i> <strong>Istilah Lokal:</strong> {{ $ceritaMenu->istilah_lokal }}
                                             </div>
                                         @endif

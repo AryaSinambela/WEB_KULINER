@@ -139,9 +139,9 @@ class Destinasi extends Model
         };
     }
 
-    public function getUrlFotoUtamaAttribute(): string
+    public function getUrlFotoUtamaAttribute(): ?string
     {
         $path = $this->fotoUtama?->path_foto ?? $this->fotos->first()?->path_foto;
-        return FotoDestinasi::resolveImageUrl($path, 'images/default/placeholder-toko.svg');
+        return FotoDestinasi::resolveImageUrl($path);
     }
 }

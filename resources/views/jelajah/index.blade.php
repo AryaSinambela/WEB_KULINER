@@ -119,7 +119,7 @@
                                  class="destinasi-card-img" 
                                  alt="{{ $item->nama }}" 
                                  loading="lazy"
-                                 onerror="this.onerror=null; this.style.display='none';">
+                                 onerror="this.onerror=null; this.remove();">
                         @endif
 
                         <!-- Lencana / Badges (Tetap rapi di pojok kiri atas tanpa tertabrak teks alt) -->
@@ -132,7 +132,7 @@
                         </div>
                     </div>
 
-                    <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
+                    <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between min-w-0">
                         <div>
                             <small class="text-uppercase fw-bold d-block mb-1" style="color: var(--toba-primary); font-size: 10px;">
                                 <i class="bi bi-shop me-1"></i> TOKO / RUMAH MAKAN
