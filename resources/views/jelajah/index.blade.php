@@ -44,7 +44,7 @@
             </div>
             <div class="col-md-4 col-lg-3 d-flex gap-2">
                 <button type="submit" class="btn btn-toba-primary w-100">Cari Kuliner <i class="bi bi-arrow-right ms-1"></i></button>
-                @if(request()->anyFilled(['q', 'kategori_id', 'kabupaten', 'otentik', 'sort']))
+                @if(request()->anyFilled(['q', 'kategori_id', 'kabupaten', 'status_halal', 'otentik', 'sort']))
                     <a href="{{ route('jelajah') }}" class="btn btn-toba-secondary" title="Reset Filter"><i class="bi bi-arrow-counterclockwise"></i></a>
                 @endif
             </div>
@@ -65,7 +65,7 @@
                 @endforeach
             </div>
 
-            <div class="d-flex align-items-center gap-3">
+            <div class="d-flex flex-wrap align-items-center gap-3">
                 <div class="form-check form-switch mb-0">
                     <input class="form-check-input" type="checkbox" role="switch" id="filterOtentik" name="otentik" value="1" 
                            {{ request()->boolean('otentik') ? 'checked' : '' }} onchange="this.form.submit()">
@@ -73,6 +73,13 @@
                         <span class="badge-otentik"><i class="bi bi-patch-check-fill text-warning"></i> Otentik Batak Terverifikasi</span>
                     </label>
                 </div>
+
+                <select name="status_halal" class="form-select form-select-sm border-0 bg-light w-auto" onchange="this.form.submit()">
+                    <option value="">Semua Status Halal</option>
+                    <option value="halal" {{ request('status_halal') === 'halal' ? 'selected' : '' }}>100% Halal</option>
+                    <option value="halal_friendly" {{ request('status_halal') === 'halal_friendly' ? 'selected' : '' }}>Halal-Friendly</option>
+                    <option value="non_halal" {{ request('status_halal') === 'non_halal' ? 'selected' : '' }}>Non-Halal</option>
+                </select>
 
                 <select name="sort" class="form-select form-select-sm border-0 bg-light w-auto" onchange="this.form.submit()">
                     <option value="rekomendasi" {{ request('sort') === 'rekomendasi' ? 'selected' : '' }}>Paling Direkomendasikan</option>
@@ -120,6 +127,7 @@
                             @if($item->is_otentik_batak)
                                 <span class="badge-otentik shadow-sm">★ Otentik Batak</span>
                             @endif
+                            <span class="badge {{ $item->badge_halal_class }} rounded-pill shadow-sm" style="font-size: 11px;">{{ $item->badge_halal_short }}</span>
                             <span class="badge bg-dark bg-opacity-75 rounded-pill shadow-sm" style="font-size: 11px;">{{ $item->kategori->nama ?? 'Kuliner' }}</span>
                         </div>
                     </div>

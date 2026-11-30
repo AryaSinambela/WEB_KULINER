@@ -1,0 +1,103 @@
+SISTEM INFORMASI PEMETAAN &
+RATING DESTINASI WISATA KULINER WILAYAH TOBA
+Oleh :
+12S24017
+Arya Pratama Sinambela
+12S24027
+Grasia Gayatri Simanullang
+12S24031
+Amelia Lumbanbatu
+12S24039
+Jody Siahaan
+INSTITUT TEKNOLOGI DEL
+FAKULTAS INFORMATIKA DAN TEKNIK ELEKTRO
+PROGRAM STUDI SISTEM INFORMASI
+GASAL 2026/2027
+Desk Research
+Wilayah Toba sebagai Destinasi Pariwisata Prioritas
+Danau Toba merupakan satu dari lima Destinasi Pariwisata Super Prioritas (DSP) Indonesia — bersama Borobudur, Mandalika, Labuan Bajo, dan Likupang — yang ditetapkan pemerintah sebagai titik utama pembangunan pariwisata nasional karena perannya menyebarkan arus wisatawan ke luar Bali serta potensinya mewakili kekayaan alam dan budaya Indonesia (Telkom University, 2025). Kawasan ini membentang di tujuh–delapan kabupaten/kota di sekitar danau vulkanik terbesar di Asia Tenggara tersebut, dengan Pulau Samosir sebagai pusat kebudayaan Batak Toba di tengahnya.
+Dari sisi kunjungan, tren pariwisata Wilayah Toba menunjukkan pertumbuhan yang cukup kuat. Badan Pusat Statistik (BPS) Provinsi Sumatera Utara mencatat 250.413 wisatawan mancanegara berkunjung ke Sumatera Utara sepanjang 2024, naik 26,32% dibanding 2023, dengan mayoritas masuk lewat Bandara Kualanamu (247.038 orang) dan wisatawan terbanyak berasal dari Malaysia (Antara News, 2025). Untuk wisatawan nusantara, data Januari–Mei 2025 menunjukkan lonjakan signifikan di sejumlah kabupaten kawasan Danau Toba: Kabupaten Simalungun mencatat 1.429.272 kunjungan (naik sekitar 31% dari 1.093.191 pada periode sama 2024), sementara Kabupaten Samosir — ikon utama Danau Toba yang sempat stagnan beberapa tahun — melonjak dari 366.879 menjadi 472.628 kunjungan atau tumbuh sekitar 28,8% (Goodstats, 2025).
+Meski tren kunjungan positif, sejumlah pihak menilai keempat destinasi super prioritas (termasuk Danau Toba) belum mampu mendongkrak kunjungan secara signifikan tanpa strategi promosi dan atraksi yang lebih matang; kalangan pelaku usaha pariwisata menekankan perlunya lebih banyak atraksi dan strategi yang benar-benar menarik minat wisatawan, karena dampak pembangunan infrastruktur destinasi super prioritas tidak bisa dirasakan secara instan (Bisnis.com, 2019). Kuliner khas Batak sebagai salah satu nilai jual budaya dan pengalaman wisata menjadi salah satu celah yang belum terkemas dan terinformasikan dengan baik secara digital — persis titik yang diisi oleh sistem informasi pemetaan & rating destinasi wisata kuliner yang dirancang.
+Kuliner Khas Wilayah Toba: Kaya secara Budaya, tapi Digitalisasinya Tertinggal
+Wilayah Toba memiliki ragam kuliner khas Batak yang kuat secara identitas budaya. Studi etnografi interpretatif terbaru terhadap 15 partisipan (pengusaha kuliner lokal, tokoh adat, dan pengelola pariwisata) di sekitar Danau Toba menemukan bahwa hidangan tradisional seperti naniura, arsik, dan mie gomak tidak hanya berfungsi sebagai daya tarik kuliner, tetapi juga sebagai arena negosiasi makna antara pelestarian budaya dan adaptasi ekonomi; kuliner Batak Toba berfungsi sebagai "teks budaya yang hidup" yang melestarikan memori kolektif sekaligus memungkinkan negosiasi identitas di tengah pergeseran ekonomi pariwisata (Natsir et al., 2025). Temuan ini memperkuat argumen bahwa kuliner bukan sekadar pelengkap wisata, melainkan medium promosi budaya sekaligus alat pemasaran destinasi.
+Namun, di lapangan, pemanfaatan digital oleh pelaku UMKM kuliner di Wilayah Toba masih terbatas. Studi kasus terhadap UMKM Andaliman Mangintir di Desa Sionggang Utara, Kecamatan Lumban Julu, Kabupaten Toba mencatat bahwa meski usaha ini sudah memanfaatkan Facebook, Instagram, WhatsApp, dan marketplace seperti Shopee, pemanfaatan digitalisasinya masih kurang — akun media sosial dan marketplace-nya masih sangat sederhana, dan pelaku usaha kurang aktif membuat konten pemasaran yang menarik (Simanjuntak, 2022). Temuan lebih luas dari penelitian terhadap 132 pelaku UMKM Pariwisata di Kabupaten Toba yang telah menggunakan digital marketing menunjukkan bahwa studi literatur dan wawancara masih menemukan banyak UMKM di kawasan tersebut yang belum menerapkan digital marketing sama sekali (Seminar Nasional Manajemen dan Akuntansi Universitas Ma Chung, 2023).
+Pemerintah sebenarnya sudah mendorong digitalisasi UMKM kuliner Toba, misalnya lewat program "Beli Kreatif Danau Toba" (Februari–Juni 2021) yang diikuti 200 pelaku ekonomi kreatif dari delapan kabupaten sekitar Danau Toba, menghadirkan 121 produk kuliner sebagai bagian dari upaya digitalisasi promosi dan pemasaran, dengan dukungan pelatihan pemasaran digital, fasilitasi iklan di Facebook/Instagram, dan onboarding ke marketplace (Kementerian Pariwisata dan Ekonomi Kreatif, 2021). Namun program semacam ini bersifat kampanye musiman berbatas waktu, bukan sistem informasi permanen yang bisa diakses wisatawan kapan saja saat merencanakan atau sedang berada di lokasi — gap inilah yang menjadi alasan kuat relevansi sistem pemetaan & rating destinasi wisata kuliner yang bersifat berkelanjutan.
+Rating & Ulasan Online Terbukti Memengaruhi Keputusan Wisata Kuliner
+Justifikasi untuk fitur "rating" pada sistem yang dirancang didukung oleh sejumlah temuan riset. Studi terhadap pengaruh rating dan review Google Maps pada minat berkunjung wisatawan menemukan bahwa review merupakan variabel dengan pengaruh dominan, dan rating-review secara simultan berpengaruh signifikan terhadap minat berkunjung dengan koefisien determinasi (R²) sebesar 63,3% (Inayah, 2022). Pada konteks kuliner secara spesifik, riset terbaru terhadap bisnis kuliner di Purwokerto menunjukkan bahwa rating dan review Google Maps menjadi sumber informasi utama konsumen dalam mencari tempat makan, dan berpengaruh positif terhadap e-trust (kepercayaan digital) konsumen yang kemudian secara signifikan memediasi pengaruhnya terhadap keputusan pembelian (Hidayat et al., 2025). Studi ini menegaskan bahwa Google Maps tidak hanya berperan sebagai alat navigasi, tetapi juga sebagai media pemasaran yang membentuk kepercayaan digital konsumen sebelum memutuskan berkunjung.
+Temuan-temuan ini memperkuat argumen bahwa fitur rating pada sistem yang dirancang bukan sekadar pemanis antarmuka, melainkan elemen yang secara empiris terbukti menggerakkan keputusan wisatawan kuliner — relevan diterapkan pada destinasi kuliner Wilayah Toba yang masih minim ulasan terkurasi dan terpusat.
+Pemetaan Digital (SIG) Efektif untuk Perencanaan dan Promosi Wisata
+Untuk elemen "pemetaan", literatur Sistem Informasi Geografis (SIG) memberi dasar yang kuat. SIG merupakan sistem informasi yang sangat berguna membantu pengambilan keputusan karena mampu mengelola dan menganalisis data spasial dan tekstual sekaligus, sehingga informasi yang dihasilkan tidak hanya deskriptif tetapi juga mengandung informasi lokasi — dan penerapan teknologi ini terbukti lebih hemat biaya perencanaan pembangunan dibandingkan pendekatan konvensional yang biayanya makin mahal seiring waktu (Pardede & Warnars, 2010).
+Pada konteks pariwisata secara spesifik, kajian literatur tematik terhadap sepuluh artikel tentang peran SIG dalam pengembangan fasilitas pendukung destinasi wisata menemukan bahwa SIG efektif digunakan untuk mengidentifikasi kekurangan fasilitas wisata, mengklasifikasikan objek wisata sesuai kebutuhan pengembangan, dan merancang strategi pembangunan secara spasial — sekaligus mendukung perencanaan partisipatif dan evaluasi berkelanjutan berbasis data real-time (Jepril et al., 2025). Kajian yang sama menegaskan bahwa SIG memungkinkan integrasi data lintas sektor (transportasi, ekonomi lokal, pelestarian lingkungan) sehingga mendorong efisiensi perencanaan wilayah, termasuk mengidentifikasi kawasan berpotensi yang belum tergarap secara optimal.
+Kombinasi kedua elemen ini — SIG untuk pemetaan lokasi dan rating/review untuk kurasi kualitas — menjadi dasar konseptual yang kuat bagi Sistem Informasi Pemetaan dan Rating Destinasi Wisata Kuliner Wilayah Toba: memungkinkan wisatawan menemukan destinasi kuliner khas Batak secara spasial sekaligus menilai kualitasnya berdasarkan pengalaman wisatawan lain, sambil membuka kanal promosi digital permanen bagi UMKM kuliner lokal yang selama ini bergantung pada kampanye pemerintah yang sifatnya sementara.
+Hasil Wawancara:
+Narasumber 1 :
+"Bagaimana pengalaman Anda saat mencari tempat makan di kawasan Danau Toba, dan apa pandangan Anda mengenai rencana aplikasi pemetaan kuliner ini?"
+Jawab "Jujur, kendala utama saya dan keluarga saat jalan-jalan ke Toba adalah kepastian status halal. Tempatnya indah dan kulinernya seperti Mie Gomak atau Ikan Mujair Bakar itu menggoda banget, tapi kita sering ragu apakah warungnya menyajikan menu non-halal atau bercampur alat masaknya. Google Maps ada, tapi filter kehalalannya tidak spesifik dan terkadang ulasannya ambigu. Kalau aplikasi ini dibuat, poin terpenting buat saya adalah keberadaan filter Halal / Non-Halal / Halal-Friendly yang diverifikasi dengan jelas, bukan cuma sekadar rating bintang atau foto lokasi."
+Narasumber 2:
+"Bagaimana pendapat Inang mengenai sistem pemetaan digital dan fitur rating untuk rumah makan di daerah ini?"
+"Saya ini kan sudah tua, tidak terlalu paham main HP canggih-canggih. Makanan saya seperti Naniura dan Arsik ini resep turun-temurun, langganan orang sekitar sudah banyak. Kalau ada aplikasi baru, saya takut malah tidak bisa pakainya. Nanti kalau ada pengunjung yang kasih rating jelek cuma karena fasilitas kamar mandi atau parkir sempit, bisnis saya bisa sepi. Saya mau ikut kalau pendaftarannya mudah, tidak dipungut biaya mahal, dan cara pakai aplikasinya simpel sekali buat pedagang kecil seperti kami."
+Narasumber 3 :
+"Bagaimana respon pihak Dispar terhadap rencana digitalisasi pemetaan kuliner di kawasan Toba ini?"
+Jawab:
+"Kami sangat mendukung ide ini karena sejalan dengan program Destinasi Pariwisata Super Prioritas (DPSP) Toba. Namun dari sudut pandang kami, sistem ini jangan hanya menampilkan lokasi resto modern di pusat kota saja. Sistem harus mampu mengangkat kearifan lokal, autentisitas kuliner tradisional (seperti Dali ni Horbo atau Sasagun), serta tersebar merata hingga ke pelosok desa wisata Samosir, Tobasa, hingga Simalungun. Selain itu, rating harus transparan dan data UMKM terintegrasi agar bisa kami jadikan acuan pembinaan standar hygiene serta saniter tempat usaha."
+Narfasumber 4:
+"Sebagai anak muda yang sering berwisata, apa fitur yang paling Anda harapkan dari sistem informasi pemetaan kuliner Toba ini?"
+Jawab:
+"Kalau cuma rating bintang 1–5 dan lokasi di peta, Google Maps atau TripAdvisor udah punya. Saya butuh aplikasi yang punya nilai tambah! Contohnya: rekomendasi berbasis rute travel (misal: 'kuliner enak sepanjang rute Parapat ke Balige'), kisaran harga transparan (biar nggak di-ketok harga), serta ulasan berbasis tag spesifik seperti 'view danau terbaik', 'tempat nongkrong kopi sangrai lokal', atau 'akses jalan mudah'. Aplikasi juga harus ringan karena sinyal di beberapa titik sekitar danau kadang kurang stabil."
+Kompetitive Analisis
+Competitive Analysis – Sistem Informasi Pemetaan dan Rating Destinasi Wisata Kuliner Wilayah Toba
+Kriteria
+Google Maps
+TripAdvisor
+Qraved
+PergiKuliner
+Indonesia.travel(Wonderful Indonesia)
+Jenis Platform
+Peta digital global + rating lokasi
+Platform review perjalanan & kuliner global
+Direktori & rating restoran Indonesia
+Direktori & rating kuliner Indonesia
+Portal informasi pariwisata resmi pemerintah
+Fitur Pemetaan (GIS)
+Sangat kuat — peta interaktif, navigasi, jarak real-time
+Ada, tapi sekunder (fokus di daftar & review)
+Terbatas — pencarian berbasis kota/area, bukan peta interaktif detail
+Terbatas, serupa Qraved
+Tidak ada peta interaktif; hanya artikel & rekomendasi statis
+Fitur Rating/Review
+Rating bintang 1–5 + ulasan bebas dari siapa saja
+Rating + ulasan panjang, ranking 'Traveler's Choice'
+Rating dari kurasi tim + user, ada foto/video
+Rating objektif 5 aspek (rasa, suasana, pelayanan, kebersihan, harga), dimoderasi tim
+Tidak ada — hanya rekomendasi editorial dari admin
+Cakupan Wilayah
+Global, termasuk pelosok (tapi data tidak terkurasi)
+Global, kota-kota besar & destinasi populer
+Jabodetabek, Bali, Bandung, Surabaya, Makassar, Medan (kota besar)
+Jabodetabek, Bandung, Surabaya — belum menjangkau Sumatera Utara
+Nasional, tapi konten Danau Toba masih umum (bukan per-UMKM)
+Fokus Konten Lokal/Budaya
+Tidak ada — generik untuk semua kategori tempat
+Minim — tidak ada konteks budaya kuliner lokal
+Tidak ada fokus budaya, murni komersial-urban
+Tidak ada fokus budaya
+Ada narasi budaya (ombus-ombus, arsik, na niura) tapi statis, tidak interaktif
+Keterlibatan UMKM Lokal
+Bisa daftar sendiri (Google Business Profile), tanpa kurasi konteks wisata
+Bisa didaftarkan, minim insentif untuk UMKM kecil di daerah
+Ada program kemitraan, berbayar/berorientasi kota besar
+Ada, tapi UMKM tidak boleh me-review sendiri (moderasi ketat)
+Tidak ada — bersifat satu arah dari pemerintah ke wisatawan
+Model Bisnis
+Iklan, data berbayar untuk bisnis
+Iklan, listing premium, partnership
+Iklan, partnership, listing premium
+Awalnya non-monetisasi, mengarah ke iklan
+Non-komersial (dibiayai pemerintah)
+Kelemahan Utama untuk Konteks Wilayah Toba
+Data kuliner di kawasan Toba minim, tidak terkurasi, rating bercampur dengan tempat non-kuliner
+Ulasan destinasi Toba sangat sedikit dibanding destinasi utama Indonesia (Bali, Jakarta)
+Tidak mencakup kawasan Danau Toba sama sekali — fokus kota besar Pulau Jawa & sebagian Medan kota
+Tidak mencakup Sumatera Utara — ekspansi terakhir baru sebatas rencana ke Medan
+Tidak ada sistem rating, tidak interaktif, dan tidak per-UMKM
+BPMN CURENT

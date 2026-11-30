@@ -22,6 +22,7 @@
                     @if($destinasi->is_otentik_batak)
                         <span class="badge-otentik"><i class="bi bi-award-fill text-warning me-1"></i> Otentik Batak Terverifikasi</span>
                     @endif
+                    <span class="badge {{ $destinasi->badge_halal_class }}">{{ $destinasi->label_halal }}</span>
                     <span class="badge bg-light text-dark border">{{ $destinasi->kategori->nama ?? 'Kuliner Toba' }}</span>
                 </div>
 

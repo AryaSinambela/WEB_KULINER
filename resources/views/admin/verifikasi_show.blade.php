@@ -69,6 +69,10 @@
                         <span class="text-muted d-block">Koordinat GPS &amp; Jam Operasional:</span>
                         <strong>{{ $destinasi->latitude }}, {{ $destinasi->longitude }} ({{ substr($destinasi->jam_buka ?? '08:00', 0, 5) }} - {{ substr($destinasi->jam_tutup ?? '20:00', 0, 5) }})</strong>
                     </div>
+                    <div class="col-12">
+                        <span class="text-muted d-block mb-1">Status Kehalalan Hidangan:</span>
+                        <span class="badge {{ $destinasi->badge_halal_class }}">{{ $destinasi->label_halal }}</span>
+                    </div>
                 </div>
                 <hr>
                 <p class="small text-muted mb-0">{{ $destinasi->deskripsi }}</p>

@@ -19,6 +19,7 @@
             <span class="badge {{ $destinasi->status_verifikasi === 'disetujui' ? 'bg-success' : ($destinasi->status_verifikasi === 'ditolak' ? 'bg-danger' : 'bg-warning text-dark') }} mb-1">
                 STATUS TOKO: {{ strtoupper($destinasi->status_verifikasi) }}
             </span>
+            <span class="badge {{ $destinasi->badge_halal_class }} ms-1 mb-1">{{ $destinasi->badge_halal_short }}</span>
             @if($destinasi->is_otentik_batak)
                 <span class="badge-otentik ms-1">★ Otentik Batak Terverifikasi</span>
             @endif

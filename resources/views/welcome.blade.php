@@ -220,56 +220,32 @@
         <div class="row g-4">
             @foreach($sorotanOtentik as $item)
                 <div class="col-md-6 col-lg-3">
-<<<<<<< HEAD
-                    <div class="card-toba h-100 overflow-hidden d-flex flex-column">
-                        <div class="destinasi-card-img-wrap">
-                            <!-- Placeholder Fallback Elemen (selalu ada di latar belakang jika gambar kosong / gagal dimuat) -->
-                            <div class="destinasi-placeholder-fallback">
-                                <div class="placeholder-icon-circle">
-                                    <i class="bi bi-shop"></i>
-                                </div>
-                                <span class="placeholder-title">{{ Str::limit($item->nama, 26) }}</span>
-                                <span class="placeholder-subtitle"><i class="bi bi-patch-check-fill text-warning me-1"></i>Kuliner Kaldera Toba</span>
-                            </div>
-
-                            <!-- Gambar Utama Destinasi -->
-                            @if(!empty($item->url_foto_utama))
-                                <img src="{{ $item->url_foto_utama }}" 
-                                     class="destinasi-card-img" 
-                                     alt="{{ $item->nama }}"
-                                     loading="lazy"
-                                     onerror="this.onerror=null; this.style.display='none';">
-                            @endif
-
-                            <!-- Lencana / Badge Otentik Batak (Tetap rapi di pojok kiri atas tanpa tertabrak teks) -->
-                            <div class="destinasi-badge-wrap">
-                                <span class="badge-otentik shadow-sm">★ Otentik Batak</span>
-                            </div>
-                        </div>
-                        <div class="p-4 d-flex flex-column flex-grow-1 justify-content-between">
-                            <div>
-                                <small class="text-uppercase fw-bold d-block mb-1" style="color: var(--toba-primary); font-size: 10px;">
-                                    <i class="bi bi-shop me-1"></i> TOKO / RUMAH MAKAN TERVERIFIKASI
-                                </small>
-                                <h5 class="fw-bold mb-1">{{ $item->nama }}</h5>
-                                <small class="text-muted d-block mb-2">
-                                    <i class="bi bi-geo-alt-fill text-danger"></i> {{ $item->alamat }} ({{ $item->wilayah->nama_kecamatan ?? '' }}, {{ $item->wilayah->kabupaten ?? '' }})
-                                </small>
-                                <p class="text-muted small" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">{{ $item->deskripsi }}</p>
-                            </div>
-                            <div class="pt-3 border-top" style="border-color: var(--toba-border) !important;">
-                                <div class="d-flex justify-content-between align-items-center small mb-3">
-                                    <span class="fw-bold" style="color: var(--toba-primary);">Rp {{ number_format($item->harga_min ?? 15000, 0, ',', '.') }} / porsi</span>
-                                    <span><span class="text-warning fw-bold">★ {{ $item->rating_lokal ?: '4.8' }}</span> <span class="text-muted">(Lokal)</span></span>
-=======
                     <a href="{{ route('destinasi.show', $item) }}" class="text-decoration-none text-dark">
                         <div class="card-toba h-100 overflow-hidden d-flex flex-column">
-                            <div class="position-relative">
-                                <img src="{{ $item->url_foto_utama }}" 
-                                     class="w-100 object-fit-cover" style="height: 185px;" alt="{{ $item->nama }}">
-                                <div class="position-absolute top-0 start-0 m-2 d-flex flex-column gap-1">
+                            <div class="destinasi-card-img-wrap">
+                                <!-- Placeholder Fallback Elemen (selalu ada di latar belakang jika gambar kosong / gagal dimuat) -->
+                                <div class="destinasi-placeholder-fallback">
+                                    <div class="placeholder-icon-circle">
+                                        <i class="bi bi-shop"></i>
+                                    </div>
+                                    <span class="placeholder-title">{{ Str::limit($item->nama, 26) }}</span>
+                                    <span class="placeholder-subtitle"><i class="bi bi-patch-check-fill text-warning me-1"></i>Kuliner Kaldera Toba</span>
+                                </div>
+
+                                <!-- Gambar Utama Destinasi -->
+                                @if(!empty($item->url_foto_utama))
+                                    <img src="{{ $item->url_foto_utama }}" 
+                                         class="destinasi-card-img" 
+                                         alt="{{ $item->nama }}"
+                                         loading="lazy"
+                                         onerror="this.onerror=null; this.style.display='none';">
+                                @endif
+
+                                <!-- Lencana / Badge -->
+                                <div class="destinasi-badge-wrap d-flex flex-wrap gap-1">
                                     <span class="badge-otentik shadow-sm" style="font-size: 9.5px;">★ KULINER OTENTIK BATAK</span>
-                                    <span class="badge bg-success align-self-start" style="font-size: 9px;">BUKA • {{ $item->jam_buka ? substr($item->jam_buka, 0, 5) : '08:00' }} WIB</span>
+                                    <span class="badge {{ $item->badge_halal_class }} rounded-pill shadow-sm" style="font-size: 9.5px;">{{ $item->badge_halal_short }}</span>
+                                    <span class="badge bg-success rounded-pill shadow-sm" style="font-size: 9px;">BUKA • {{ $item->jam_buka ? substr($item->jam_buka, 0, 5) : '08:00' }} WIB</span>
                                 </div>
                             </div>
                             <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
@@ -285,7 +261,6 @@
                                 <div class="pt-2 border-top d-flex justify-content-between align-items-center small" style="border-color: var(--toba-border) !important;">
                                     <span><strong class="text-maroon">Rp {{ number_format($item->harga_min ?? 15000, 0, ',', '.') }}</strong> <span class="text-muted" style="font-size:11px;">/ porsi</span></span>
                                     <span class="badge-otentik py-1 px-2" style="font-size: 10.5px;">★ {{ $item->rating_lokal ?: '4.9' }} (Lokal)</span>
->>>>>>> 30a4507c16687cf2ab4175c728c62123ab8ff6ce
                                 </div>
                             </div>
                         </div>

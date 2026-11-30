@@ -31,11 +31,12 @@ class ProfilUsahaController extends Controller
             'alamat'      => 'required|string|max:255',
             'latitude'    => 'required|numeric',
             'longitude'   => 'required|numeric',
-            'harga_min'   => 'nullable|integer|min:0',
-            'harga_max'   => 'nullable|integer|min:0',
-            'jam_buka'    => 'nullable',
-            'jam_tutup'   => 'nullable',
-            'foto_utama'  => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'harga_min'    => 'nullable|integer|min:0',
+            'harga_max'    => 'nullable|integer|min:0',
+            'jam_buka'     => 'nullable',
+            'jam_tutup'    => 'nullable',
+            'status_halal' => 'required|in:halal,halal_friendly,non_halal',
+            'foto_utama'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         $destinasi = Destinasi::updateOrCreate(
@@ -52,6 +53,7 @@ class ProfilUsahaController extends Controller
                 'harga_max'         => $validated['harga_max'] ?? null,
                 'jam_buka'          => $validated['jam_buka'] ?? null,
                 'jam_tutup'         => $validated['jam_tutup'] ?? null,
+                'status_halal'      => $validated['status_halal'],
                 'status_verifikasi' => 'menunggu',
             ]
         );

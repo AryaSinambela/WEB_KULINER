@@ -44,6 +44,14 @@ class PetaController extends Controller
             $query->where('is_otentik_batak', true);
         }
 
+        if ($request->filled('status_halal')) {
+            $halalValues = is_array($request->status_halal) ? $request->status_halal : explode(',', $request->status_halal);
+            $validHalal = array_values(array_intersect(array_filter($halalValues), ['halal', 'halal_friendly', 'non_halal']));
+            if (!empty($validHalal)) {
+                $query->whereIn('status_halal', $validHalal);
+            }
+        }
+
         if ($request->filled('kategori')) {
             $kategoriIds = is_array($request->kategori) ? $request->kategori : explode(',', $request->kategori);
             $query->whereIn('kategori_id', array_filter($kategoriIds));
@@ -114,6 +122,10 @@ class PetaController extends Controller
                 'jam_buka' => $item->jam_buka ? substr($item->jam_buka, 0, 5) : null,
                 'jam_tutup' => $item->jam_tutup ? substr($item->jam_tutup, 0, 5) : null,
                 'is_otentik_batak' => (bool) $item->is_otentik_batak,
+                'status_halal' => $item->status_halal,
+                'label_halal' => $item->label_halal,
+                'badge_halal_short' => $item->badge_halal_short,
+                'badge_halal_class' => $item->badge_halal_class,
                 'rating_wisatawan' => $item->rating_wisatawan ?: 0,
                 'rating_lokal' => $item->rating_lokal ?: 0,
                 'foto' => $item->url_foto_utama,

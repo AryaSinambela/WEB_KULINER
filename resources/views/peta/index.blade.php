@@ -292,6 +292,16 @@
                         </div>
 
                         <div class="mb-3">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Status Kehalalan</label>
+                            <select id="mapHalal" class="form-select form-select-sm bg-light border-0">
+                                <option value="">Semua Status Halal</option>
+                                <option value="halal" {{ request('status_halal') === 'halal' ? 'selected' : '' }}>100% Halal / Muslim Friendly</option>
+                                <option value="halal_friendly" {{ request('status_halal') === 'halal_friendly' ? 'selected' : '' }}>Halal-Friendly (Bebas Babi/Lard)</option>
+                                <option value="non_halal" {{ request('status_halal') === 'non_halal' ? 'selected' : '' }}>Non-Halal (Menu Tradisi)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
                             <label class="form-label small fw-bold text-uppercase text-muted">Wilayah / Kecamatan</label>
                             <select id="mapWilayah" class="form-select form-select-sm bg-light border-0">
                                 <option value="">Semua Wilayah Danau Toba</option>
@@ -916,6 +926,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (document.getElementById('mapOtentik').checked) params.append('otentik', '1');
         if (document.getElementById('mapBuka').checked) params.append('buka_sekarang', '1');
 
+        const statusHalal = document.getElementById('mapHalal').value;
+        if (statusHalal) params.append('status_halal', statusHalal);
+
         const wilayahId = document.getElementById('mapWilayah').value;
         if (wilayahId) params.append('wilayah_id', wilayahId);
 
@@ -968,6 +981,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     const badgeOtentik = item.is_otentik_batak
                         ? `<span class="badge bg-warning text-dark mb-1" style="font-size:10px;">★ Otentik Batak</span>`
                         : `<span class="badge bg-light text-dark border mb-1" style="font-size:10px;">${item.kategori}</span>`;
+                    const badgeHalal = `<span class="badge ${item.badge_halal_class || 'bg-info text-dark'} mb-1" style="font-size:10px;">${item.badge_halal_short || 'Halal-Friendly'}</span>`;
                     const jarakBadge = item.jarak_km !== null
                         ? `<span class="badge bg-primary-subtle text-primary ms-1" style="font-size:10px;">${item.jarak_km} km dari A</span>`
                         : '';
@@ -980,8 +994,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         <div>
                             ${imgHtml}
                             <div class="p-3">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    ${badgeOtentik}
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
+                                    <div class="d-flex flex-wrap gap-1">${badgeOtentik}${badgeHalal}</div>
                                     ${jarakBadge}
                                 </div>
                                 <small class="text-uppercase fw-bold text-danger d-block" style="font-size:9.5px;"><i class="bi bi-shop"></i> NAMA TOKO / RUMAH MAKAN</small>
@@ -1018,7 +1032,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     cardEl.innerHTML = `
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                ${item.is_otentik_batak ? '<span class="badge bg-warning text-dark mb-1" style="font-size:9px;">★ Otentik Batak</span>' : ''}
+                                <div class="d-flex flex-wrap gap-1 mb-1">
+                                    ${item.is_otentik_batak ? '<span class="badge bg-warning text-dark" style="font-size:9px;">★ Otentik Batak</span>' : ''}
+                                    <span class="badge ${item.badge_halal_class || 'bg-info text-dark'}" style="font-size:9px;">${item.badge_halal_short || 'Halal-Friendly'}</span>
+                                </div>
                                 <h6 class="fw-bold mb-0 small"><i class="bi bi-shop text-danger me-1"></i>${item.nama}</h6>
                                 <small class="text-muted d-block" style="font-size:11px;">${item.alamat} • ${item.kecamatan}</small>
                                 ${item.menu_andalan && item.menu_andalan.length ? `<small class="text-dark d-block mt-1" style="font-size:10.5px;"><strong>Menu:</strong> ${item.menu_andalan.slice(0,2).join(', ')}</small>` : ''}
@@ -1106,6 +1123,7 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('mapOtentik').checked = false;
         document.getElementById('mapBuka').checked = false;
         document.getElementById('mapShowAlam').checked = true;
+        document.getElementById('mapHalal').value = '';
         document.getElementById('mapWilayah').value = '';
         searchInput.value = '';
         document.querySelectorAll('.map-kategori').forEach(c => c.checked = false);
