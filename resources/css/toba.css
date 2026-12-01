@@ -141,8 +141,8 @@ h1, h2, h3, h4, h5, h6, .font-headline {
 /* Hero Floating Callout Card */
 .hero-floating-callout {
     position: absolute;
-    bottom: -14px;
-    left: -22px;
+    bottom: 92px;
+    left: -20px;
     background: #FFFFFF;
     border: 1px solid var(--toba-border);
     border-radius: 14px;
@@ -281,7 +281,11 @@ h1, h2, h3, h4, h5, h6, .font-headline {
 }
 
 .hero-toba {
-    background-color: var(--toba-neutral);
+    position: relative;
+    background:
+        radial-gradient(circle at 85% 18%, rgba(201, 162, 75, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 10% 85%, rgba(139, 30, 45, 0.08) 0%, transparent 45%),
+        var(--toba-neutral);
 }
 
 .footer-toba {
@@ -596,6 +600,7 @@ nav[role="navigation"] svg {
     border-color: var(--toba-primary) !important;
     color: #FFFFFF !important;
     box-shadow: 0 4px 10px rgba(139, 30, 45, 0.22);
+}
 
 .menu-card-body {
     min-width: 0;
@@ -606,5 +611,4 @@ nav[role="navigation"] svg {
     min-width: 0;
     overflow-wrap: break-word;
     word-break: break-word;
-}
 }

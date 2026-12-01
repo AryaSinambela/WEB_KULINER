@@ -20,9 +20,21 @@
                     Danau Toba
                 </h1>
 
-                <p class="text-muted mb-4" style="font-size: 14.5px; line-height: 1.65; max-width: 560px;">
+                <p class="text-muted mb-3" style="font-size: 14.5px; line-height: 1.65; max-width: 560px;">
                     Kumpulan kuliner khas pilihan yang sudah teruji keasliannya di sekitar Kaldera Toba. Temukan lapau tradisional, racikan rempah andaliman segar, arsik ikan mas pusaka, hingga kedai kopi legendaris lereng bukit.
                 </p>
+
+                <!-- Tombol Ajakan (CTA) Utama ke Jelajah & Peta Kuliner -->
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+                    <a href="{{ route('jelajah') }}" class="btn btn-toba-primary px-4 py-2 d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-compass-fill"></i>
+                        <span>Jelajah Kuliner</span>
+                    </a>
+                    <a href="{{ route('peta') }}" class="btn btn-toba-outlined px-4 py-2 d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-map-fill"></i>
+                        <span>Buka Peta Kuliner</span>
+                    </a>
+                </div>
 
                 <!-- 2-Row Search Card (Sesuai Gambar Mockup) -->
                 <form action="{{ route('jelajah') }}" method="GET" class="card-toba p-3 mb-3">
@@ -218,11 +230,11 @@
         </div>
 
         <div class="row g-4">
-            @foreach($sorotanOtentik as $item)
-                <div class="col-md-6 col-lg-3">
-
+            @forelse($sorotanOtentik as $item)
+                <div class="col-12 col-sm-6 col-lg-3">
                     <div class="card-toba h-100 overflow-hidden d-flex flex-column">
                         <div class="destinasi-card-img-wrap">
+                            <!-- Placeholder Fallback Elemen (selalu ada di latar belakang jika gambar kosong / gagal dimuat) -->
                             <div class="destinasi-placeholder-fallback">
                                 <div class="placeholder-icon-circle">
                                     <i class="bi bi-shop"></i>
@@ -231,91 +243,63 @@
                                 <span class="placeholder-subtitle"><i class="bi bi-patch-check-fill text-warning me-1"></i>Kuliner Kaldera Toba</span>
                             </div>
 
+                            <!-- Gambar Utama Destinasi -->
                             @if(!empty($item->url_foto_utama))
-                                <img src="{{ $item->url_foto_utama }}" 
-                                     class="destinasi-card-img" 
+                                <img src="{{ $item->url_foto_utama }}"
+                                     class="destinasi-card-img"
                                      alt="{{ $item->nama }}"
                                      loading="lazy"
-                                     onerror="this.onerror=null; this.style.display='none';">
+                                     onerror="this.onerror=null; this.remove();">
                             @endif
 
-                            <div class="destinasi-badge-wrap d-flex flex-column gap-1">
-                                <span class="badge-otentik shadow-sm" style="font-size: 9.5px;">★ KULINER OTENTIK BATAK</span>
-                                <span class="badge bg-success align-self-start" style="font-size: 9px;">BUKA • {{ $item->jam_buka ? substr($item->jam_buka, 0, 5) : '08:00' }} WIB</span>
+                            <!-- Lencana / Badge -->
+                            <div class="destinasi-badge-wrap d-flex flex-wrap gap-1">
+                                <span class="badge-otentik shadow-sm" style="font-size: 9.5px;">★ OTENTIK BATAK</span>
+                                <span class="badge {{ $item->badge_halal_class }} rounded-pill shadow-sm" style="font-size: 9.5px;">{{ $item->badge_halal_short }}</span>
+                                <span class="badge bg-success rounded-pill shadow-sm" style="font-size: 9px;">BUKA • {{ $item->jam_buka ? substr($item->jam_buka, 0, 5) : '08:00' }} WIB</span>
                             </div>
                         </div>
-                        <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
+
+                        <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between" style="min-width: 0;">
                             <div>
-                                <small class="text-muted d-block mb-1" style="font-size: 11px;">
+                                <small class="text-muted d-block mb-1 text-truncate" style="font-size: 11px;">
                                     <i class="bi bi-geo-alt-fill text-maroon"></i> {{ $item->wilayah->nama_kecamatan ?? '' }}, Kab. {{ $item->wilayah->kabupaten ?? '' }}
                                 </small>
                                 <h6 class="fw-bold mb-1" style="font-size: 15px; line-height: 1.35;">
                                     <a href="{{ route('destinasi.show', $item) }}" class="text-decoration-none text-dark">{{ $item->nama }}</a>
                                 </h6>
-                                <p class="text-muted small mb-2" style="font-size: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                <p class="text-muted small mb-3" style="font-size: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
                                     {{ $item->deskripsi }}
                                 </p>
                             </div>
+
                             <div class="pt-2 border-top" style="border-color: var(--toba-border) !important;">
-                                <div class="d-flex justify-content-between align-items-center small mb-2">
-                                    <span><strong class="text-maroon">Rp {{ number_format($item->harga_min ?? 15000, 0, ',', '.') }}</strong> <span class="text-muted" style="font-size:11px;">/ porsi</span></span>
-                                    <span class="badge-otentik py-1 px-2" style="font-size: 10.5px;">★ {{ $item->rating_lokal ?: '4.9' }} (Lokal)</span>
+                                <div class="d-flex justify-content-between align-items-center gap-2 small mb-2">
+                                    <span class="text-nowrap">
+                                        <strong class="text-maroon">Rp {{ number_format($item->harga_min ?? 15000, 0, ',', '.') }}</strong>
+                                        <span class="text-muted" style="font-size: 11px;">/ porsi</span>
+                                    </span>
+                                    <span class="badge-otentik py-1 px-2 text-nowrap" style="font-size: 10.5px;">★ {{ $item->rating_lokal ?: '4.9' }} (Lokal)</span>
                                 </div>
-                                <div class="d-flex gap-2">
-                                    <a href="{{ route('destinasi.show', $item) }}" class="btn btn-toba-primary btn-sm flex-grow-1 py-1" style="font-size: 12px;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <a href="{{ route('destinasi.show', $item) }}" class="btn btn-toba-primary btn-sm flex-grow-1 py-2 d-inline-flex align-items-center justify-content-center text-nowrap" style="font-size: 12px; line-height: 1.25;">
                                         Buka Toko
                                     </a>
-                                    <a href="{{ route('itinerary.index') }}" class="btn btn-toba-secondary btn-sm px-2 py-1" title="Lihat Daftar Rencana Kunjungan" style="font-size: 12px;">
+                                    <a href="{{ route('itinerary.index') }}" class="btn btn-toba-secondary btn-sm px-2 py-2 d-inline-flex align-items-center justify-content-center" title="Lihat Daftar Rencana Kunjungan" style="font-size: 12px; line-height: 1.25;">
                                         <i class="bi bi-bookmark-plus-fill"></i>
                                     </a>
-=======
-                    <a href="{{ route('destinasi.show', $item) }}" class="text-decoration-none text-dark">
-                        <div class="card-toba h-100 overflow-hidden d-flex flex-column">
-                            <div class="destinasi-card-img-wrap">
-                                <!-- Placeholder Fallback Elemen (selalu ada di latar belakang jika gambar kosong / gagal dimuat) -->
-                                <div class="destinasi-placeholder-fallback">
-                                    <div class="placeholder-icon-circle">
-                                        <i class="bi bi-shop"></i>
-                                    </div>
-                                    <span class="placeholder-title">{{ Str::limit($item->nama, 26) }}</span>
-                                    <span class="placeholder-subtitle"><i class="bi bi-patch-check-fill text-warning me-1"></i>Kuliner Kaldera Toba</span>
-                                </div>
-
-                                <!-- Gambar Utama Destinasi -->
-                                @if(!empty($item->url_foto_utama))
-                                    <img src="{{ $item->url_foto_utama }}" 
-                                         class="destinasi-card-img" 
-                                         alt="{{ $item->nama }}"
-                                         loading="lazy"
-                                         onerror="this.onerror=null; this.remove();">
-                                @endif
-
-                                <!-- Lencana / Badge -->
-                                <div class="destinasi-badge-wrap d-flex flex-wrap gap-1">
-                                    <span class="badge-otentik shadow-sm" style="font-size: 9.5px;">★ KULINER OTENTIK BATAK</span>
-                                    <span class="badge {{ $item->badge_halal_class }} rounded-pill shadow-sm" style="font-size: 9.5px;">{{ $item->badge_halal_short }}</span>
-                                    <span class="badge bg-success rounded-pill shadow-sm" style="font-size: 9px;">BUKA • {{ $item->jam_buka ? substr($item->jam_buka, 0, 5) : '08:00' }} WIB</span>
-                                </div>
-                            </div>
-                            <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between min-w-0">
-                                <div>
-                                    <small class="text-muted d-block mb-1" style="font-size: 11px;">
-                                        <i class="bi bi-geo-alt-fill text-maroon"></i> {{ $item->wilayah->nama_kecamatan ?? '' }}, Kab. {{ $item->wilayah->kabupaten ?? '' }}
-                                    </small>
-                                    <h6 class="fw-bold mb-1" style="font-size: 15px; line-height: 1.35;">{{ $item->nama }}</h6>
-                                    <p class="text-muted small mb-2" style="font-size: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                                        {{ $item->deskripsi }}
-                                    </p>
-                                </div>
-                                <div class="pt-2 border-top d-flex justify-content-between align-items-center small" style="border-color: var(--toba-border) !important;">
-                                    <span><strong class="text-maroon">Rp {{ number_format($item->harga_min ?? 15000, 0, ',', '.') }}</strong> <span class="text-muted" style="font-size:11px;">/ porsi</span></span>
-                                    <span class="badge-otentik py-1 px-2" style="font-size: 10.5px;">★ {{ $item->rating_lokal ?: '4.9' }} (Lokal)</span>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            @endforeach
+            @empty
+                <div class="col-12">
+                    <div class="card-toba p-4 text-center text-muted small">
+                        Belum ada destinasi otentik Batak yang ditampilkan saat ini.
+                    </div>
+                </div>
+            @endforelse
         </div>
     </div>
 </section>
