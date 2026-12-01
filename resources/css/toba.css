@@ -499,7 +499,7 @@ h1, h2, h3, h4, h5, h6, .font-headline {
     pointer-events: none;
 }
 
-<<<<<<< HEAD
+
 /* =========================================================
    6. PAGINATION STYLING (TOBA DESIGN SYSTEM)
    ========================================================= */
@@ -596,7 +596,7 @@ nav[role="navigation"] svg {
     border-color: var(--toba-primary) !important;
     color: #FFFFFF !important;
     box-shadow: 0 4px 10px rgba(139, 30, 45, 0.22);
-=======
+
 .menu-card-body {
     min-width: 0;
 }
@@ -606,5 +606,5 @@ nav[role="navigation"] svg {
     min-width: 0;
     overflow-wrap: break-word;
     word-break: break-word;
->>>>>>> fd5812d5c8dd0aab8e1414bf5c7063ab16becad2
+}
 }

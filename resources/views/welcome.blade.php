@@ -220,7 +220,7 @@
         <div class="row g-4">
             @foreach($sorotanOtentik as $item)
                 <div class="col-md-6 col-lg-3">
-<<<<<<< HEAD
+
                     <div class="card-toba h-100 overflow-hidden d-flex flex-column">
                         <div class="destinasi-card-img-wrap">
                             <div class="destinasi-placeholder-fallback">
@@ -310,7 +310,6 @@
                                 <div class="pt-2 border-top d-flex justify-content-between align-items-center small" style="border-color: var(--toba-border) !important;">
                                     <span><strong class="text-maroon">Rp {{ number_format($item->harga_min ?? 15000, 0, ',', '.') }}</strong> <span class="text-muted" style="font-size:11px;">/ porsi</span></span>
                                     <span class="badge-otentik py-1 px-2" style="font-size: 10.5px;">★ {{ $item->rating_lokal ?: '4.9' }} (Lokal)</span>
->>>>>>> fd5812d5c8dd0aab8e1414bf5c7063ab16becad2
                                 </div>
                             </div>
                         </div>
