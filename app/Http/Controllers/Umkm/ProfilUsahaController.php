@@ -9,6 +9,7 @@ use App\Models\KategoriMakanan;
 use App\Models\Wilayah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class ProfilUsahaController extends Controller
 {
@@ -59,13 +60,29 @@ class ProfilUsahaController extends Controller
         );
 
         if ($request->hasFile('foto_utama')) {
-            FotoDestinasi::where('destinasi_id', $destinasi->id)->update(['is_utama' => false]);
+            $oldUtamaFotos = FotoDestinasi::where('destinasi_id', $destinasi->id)
+                ->where('is_utama', true)
+                ->get();
+
             $file = $request->file('foto_utama');
-            $filename = \Illuminate\Support\Str::slug($destinasi->nama) . '-' . time() . '.' . $file->getClientOriginalExtension();
+            $filename = (Str::slug($destinasi->nama) ?: 'toko') . '-' . time() . '.' . $file->extension();
             $file->move(public_path('images/toko'), $filename);
+            $newPath = 'images/toko/' . $filename;
+
+            foreach ($oldUtamaFotos as $oldFoto) {
+                if ($oldFoto->path_foto && str_starts_with($oldFoto->path_foto, 'images/') && !str_contains($oldFoto->path_foto, '..') && $oldFoto->path_foto !== $newPath) {
+                    $oldPath = public_path($oldFoto->path_foto);
+                    if (is_file($oldPath)) {
+                        @unlink($oldPath);
+                    }
+                }
+                $oldFoto->delete();
+            }
+
+            FotoDestinasi::where('destinasi_id', $destinasi->id)->update(['is_utama' => false]);
             FotoDestinasi::create([
                 'destinasi_id' => $destinasi->id,
-                'path_foto'    => 'images/toko/' . $filename,
+                'path_foto'    => $newPath,
                 'is_utama'     => true,
             ]);
         }

@@ -35,13 +35,15 @@ Route::middleware('guest')->group(function () {
 });
 Route::middleware('auth')->group(function () {
     Route::post('/keluar', [AuthController::class, 'destroy'])->name('logout');
+});
+Route::middleware(['auth', 'aktif'])->group(function () {
     Route::get('/daftar/verifikasi', [RegisterController::class, 'verifikasi'])->name('register.verifikasi'); // U5 langkah 3
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');     // U18
     Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
 });
 
 /* ============ PENGGUNA TERAUTENTIKASI (RENCANA KUNJUNGAN, ULASAN, & PROFIL) ============ */
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'aktif'])->group(function () {
     Route::get('/destinasi/{destinasi}/ulasan/baru', [UlasanController::class, 'create'])->name('ulasan.create'); // U11
     Route::post('/destinasi/{destinasi}/ulasan', [UlasanController::class, 'store'])->name('ulasan.store');
     Route::get('/ulasan/{ulasan}/edit', [UlasanController::class, 'edit'])->name('ulasan.edit');

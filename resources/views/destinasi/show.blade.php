@@ -3,7 +3,7 @@
 @section('title', $destinasi->nama . ' — Detail & Cerita Budaya')
 
 @section('content')
-<div class="container py-4">
+<div class="container-toba py-4 py-lg-5">
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="small mb-3">
         <ol class="breadcrumb">
@@ -14,28 +14,28 @@
     </nav>
 
     <!-- Header Card Destinasi -->
-    <div class="card-toba p-4 mb-4">
+    <div class="card-toba card-toba-static p-4 p-lg-5 mb-4">
         <div class="row g-4 align-items-start">
             <div class="col-lg-8">
-                <div class="d-flex flex-wrap gap-2 mb-2">
-                    <span class="badge bg-danger text-white"><i class="bi bi-shop me-1"></i> TOKO / RUMAH MAKAN RESMI</span>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="badge-maroon-soft">{{ $destinasi->kategori->nama ?? 'Kuliner Toba' }}</span>
                     @if($destinasi->is_otentik_batak)
                         <span class="badge-otentik"><i class="bi bi-award-fill text-warning me-1"></i> Otentik Batak Terverifikasi</span>
                     @endif
-                    <span class="badge {{ $destinasi->badge_halal_class }}">{{ $destinasi->label_halal }}</span>
-                    <span class="badge bg-light text-dark border">{{ $destinasi->kategori->nama ?? 'Kuliner Toba' }}</span>
+                    <span class="badge {{ $destinasi->badge_halal_class }} rounded-pill px-3 py-1">{{ $destinasi->label_halal }}</span>
                 </div>
 
-                <h1 class="h2 fw-bold mb-1">{{ $destinasi->nama }}</h1>
-                <p class="small text-muted mb-2">
-                    <i class="bi bi-person-badge-fill text-danger me-1"></i> Dikelola oleh: <strong>{{ $destinasi->pemilik->nama ?? 'Keluarga Peracik Tradisi Toba' }}</strong>
-                    • <i class="bi bi-geo-alt-fill text-danger ms-1"></i> {{ $destinasi->alamat }}
+                <h1 class="h2 fw-bold mb-2">{{ $destinasi->nama }}</h1>
+                <p class="small text-muted mb-3">
+                    <i class="bi bi-person-badge-fill text-maroon me-1"></i> Dikelola oleh <strong>{{ $destinasi->pemilik->nama ?? 'Keluarga Peracik Tradisi Toba' }}</strong>
+                    <span class="mx-2">•</span>
+                    <i class="bi bi-geo-alt-fill text-maroon me-1"></i>{{ $destinasi->alamat }}
                 </p>
-                <p class="text-muted mb-3">{{ $destinasi->deskripsi }}</p>
+                <p class="text-muted mb-4" style="line-height: 1.7;">{{ $destinasi->deskripsi }}</p>
 
                 <div class="row g-3 pt-3 border-top small" style="border-color: var(--toba-border) !important;">
                     <div class="col-6 col-md-3">
-                        <span class="text-muted d-block"><i class="bi bi-geo-alt-fill text-danger"></i> WILAYAH</span>
+                        <span class="text-muted d-block"><i class="bi bi-geo-alt-fill text-maroon"></i> WILAYAH</span>
                         <strong class="text-dark">{{ $destinasi->wilayah->nama_kecamatan ?? '' }}, {{ $destinasi->wilayah->kabupaten ?? '' }}</strong>
                     </div>
                     <div class="col-6 col-md-3">
@@ -59,7 +59,7 @@
 
             <!-- Panel Aksi Kanan -->
             <div class="col-lg-4">
-                <div class="p-3 rounded-4 border" style="background-color: var(--toba-neutral);">
+                <div class="p-3 p-md-4 rounded-4 border" style="background-color: var(--toba-neutral); border-color: var(--toba-border) !important;">
                     <div class="d-flex justify-content-between align-items-center mb-3 small">
                         <span class="text-muted">Kisaran Harga Menu:</span>
                         <strong class="fs-6" style="color: var(--toba-primary);">
@@ -67,20 +67,34 @@
                         </strong>
                     </div>
 
+                    @php
+                        $halalDesc = match($destinasi->status_halal) {
+                            'halal' => 'Seluruh bahan, bumbu, dan proses penyajian memenuhi standar halal.',
+                            'non_halal' => 'Menyajikan olahan tradisi berbahan non-halal (khas adat Batak).',
+                            default => 'Tidak menggunakan daging babi atau lard; umum di lapau ikan/kopi Toba.',
+                        };
+                    @endphp
+                    <div class="p-2 px-3 rounded-3 bg-white border small mb-3" style="border-color: var(--toba-border) !important;">
+                        <strong class="d-block text-dark mb-1" style="font-size: 11.5px;">
+                            <i class="bi bi-info-circle text-maroon me-1"></i> Klasifikasi: {{ $destinasi->badge_halal_short }}
+                        </strong>
+                        <span class="text-muted d-block" style="font-size: 11.5px; line-height: 1.45;">{{ $halalDesc }}</span>
+                    </div>
+
                     <div class="d-grid gap-2">
                         @auth
                             <button type="button" class="btn btn-toba-primary py-2" data-bs-toggle="modal" data-bs-target="#modalSimpanRencana">
-                                <i class="bi bi-bookmark-plus-fill me-1"></i> Simpan Toko ke Rencana Kunjungan
+                                <i class="bi bi-bookmark-plus-fill me-1"></i> Simpan ke Rencana Kunjungan
                             </button>
                             <a href="{{ route('ulasan.create', $destinasi) }}" class="btn btn-toba-secondary py-2">
-                                <i class="bi bi-pencil-square me-1"></i> Beri Rating &amp; Ulasan Toko
+                                <i class="bi bi-pencil-square me-1"></i> Beri Rating &amp; Ulasan
                             </a>
                         @else
                             <button type="button" class="btn btn-toba-primary py-2" data-bs-toggle="modal" data-bs-target="#modalLoginPrompt">
-                                <i class="bi bi-bookmark-plus-fill me-1"></i> Simpan Toko ke Rencana Kunjungan
+                                <i class="bi bi-bookmark-plus-fill me-1"></i> Simpan ke Rencana Kunjungan
                             </button>
                             <button type="button" class="btn btn-toba-secondary py-2" data-bs-toggle="modal" data-bs-target="#modalLoginPrompt">
-                                <i class="bi bi-pencil-square me-1"></i> Beri Rating &amp; Ulasan Toko
+                                <i class="bi bi-pencil-square me-1"></i> Beri Rating &amp; Ulasan
                             </button>
                         @endauth
 
@@ -182,38 +196,48 @@
                             </div>
                             <div class="p-4 d-flex flex-column flex-grow-1 menu-card-body">
                                 <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
-                                    <div class="flex-grow-1 min-w-0">
-                                        <span class="badge bg-light text-danger border mb-1 text-wrap text-start" style="font-size: 10px;">
-                                            <i class="bi bi-shop me-1"></i> {{ $destinasi->nama }}
-                                        </span>
-                                        <h5 class="fw-bold mb-0 text-break">{{ $menu->nama_menu }}</h5>
-                                    </div>
-                                    <span class="badge bg-dark rounded-pill fs-6 px-3 py-2 flex-shrink-0 text-nowrap">Rp {{ number_format($menu->harga ?? 0, 0, ',', '.') }}</span>
+                                    <h5 class="fw-bold mb-0 text-break flex-grow-1 min-w-0">{{ $menu->nama_menu }}</h5>
+                                    <span class="badge-maroon-soft fs-6 px-3 py-1 flex-shrink-0 text-nowrap" style="text-transform: none;">
+                                        Rp {{ number_format($menu->harga ?? 0, 0, ',', '.') }}
+                                    </span>
                                 </div>
 
-                                <p class="text-muted small mb-3 text-break">{{ $menu->deskripsi }}</p>
+                                <p class="text-muted small mb-3 text-break" style="line-height: 1.6;">{{ $menu->deskripsi }}</p>
 
                                 @if($ceritaMenu)
-                                    <div class="p-3 rounded-4 border mt-auto menu-story-box">
-                                        <div class="d-flex align-items-center justify-content-between mb-2">
-                                            <span class="badge-otentik" style="font-size: 10px;">
-                                                <i class="bi bi-book-half text-warning me-1"></i> CERITA &amp; FILOSOFI MENU INI
+                                    @php $collapseId = 'storyMenu-' . $menu->id . '-' . $idx; @endphp
+                                    <div class="mt-auto pt-2">
+                                        <button class="btn toba-story-toggle w-100 d-flex align-items-center justify-content-between text-start collapsed"
+                                                type="button"
+                                                data-bs-toggle="collapse"
+                                                data-bs-target="#{{ $collapseId }}"
+                                                aria-expanded="false"
+                                                aria-controls="{{ $collapseId }}">
+                                            <span class="d-flex align-items-center gap-2 small fw-semibold" style="color: var(--toba-primary);">
+                                                <i class="bi bi-book-half text-warning"></i>
+                                                <span>Cerita &amp; Filosofi Menu Ini</span>
                                             </span>
-                                        </div>
-                                        <h6 class="fw-bold small mb-2 text-break" style="color: var(--toba-primary);">{{ $ceritaMenu->judul }}</h6>
-                                        <div class="small text-muted mb-2 text-break" style="line-height: 1.6;">
-                                            <strong class="text-dark d-block">Asal-Usul Sajian:</strong>
-                                            {{ $ceritaMenu->asal_usul }}
-                                        </div>
-                                        <div class="small text-muted mb-2 text-break" style="line-height: 1.6;">
-                                            <strong class="text-dark d-block">Makna dalam Adat Batak:</strong>
-                                            {{ $ceritaMenu->makna_adat }}
-                                        </div>
-                                        @if($ceritaMenu->istilah_lokal)
-                                            <div class="p-2 rounded-3 bg-white border small mt-2 text-break">
-                                                <i class="bi bi-translate text-warning me-1"></i> <strong>Istilah Lokal:</strong> {{ $ceritaMenu->istilah_lokal }}
+                                            <i class="bi bi-chevron-down toba-chevron small"></i>
+                                        </button>
+
+                                        <div class="collapse mt-2" id="{{ $collapseId }}">
+                                            <div class="p-3 rounded-4 border menu-story-box" style="border-color: var(--toba-border) !important;">
+                                                <h6 class="fw-bold small mb-2 text-break" style="color: var(--toba-primary);">{{ $ceritaMenu->judul }}</h6>
+                                                <div class="small text-muted mb-2 text-break" style="line-height: 1.6;">
+                                                    <strong class="text-dark d-block">Asal-Usul Sajian:</strong>
+                                                    {{ $ceritaMenu->asal_usul }}
+                                                </div>
+                                                <div class="small text-muted mb-2 text-break" style="line-height: 1.6;">
+                                                    <strong class="text-dark d-block">Makna dalam Adat Batak:</strong>
+                                                    {{ $ceritaMenu->makna_adat }}
+                                                </div>
+                                                @if($ceritaMenu->istilah_lokal)
+                                                    <div class="p-2 rounded-3 bg-white border small mt-2 text-break">
+                                                        <i class="bi bi-translate text-warning me-1"></i> <strong>Istilah Lokal:</strong> {{ $ceritaMenu->istilah_lokal }}
+                                                    </div>
+                                                @endif
                                             </div>
-                                        @endif
+                                        </div>
                                     </div>
                                 @endif
                             </div>
@@ -221,7 +245,7 @@
                     </div>
                 @empty
                     <div class="col-12">
-                        <div class="card-toba p-4 text-center text-muted">Daftar menu belum ditambahkan oleh pemilik toko.</div>
+                        <div class="card-toba card-toba-static p-4 text-center text-muted">Daftar menu belum ditambahkan oleh pemilik toko.</div>
                     </div>
                 @endforelse
             </div>
@@ -230,7 +254,7 @@
         <!-- TAB 2: ARSIP LENGKAP CERITA BUDAYA -->
         <div class="tab-pane fade" id="tab-budaya">
             @forelse($destinasi->ceritaBudaya as $cerita)
-                <div class="card-toba p-4 mb-3">
+                <div class="card-toba card-toba-static p-4 p-lg-5 mb-3">
                     <span class="badge-otentik mb-2 d-inline-block">NARASI KURASI BUDAYA • {{ strtoupper($destinasi->nama) }}</span>
                     <h4 class="fw-bold mb-3">{{ $cerita->judul }}</h4>
                     <div class="row g-4">
@@ -252,7 +276,7 @@
                     </div>
                 </div>
             @empty
-                <div class="card-toba p-4 text-center text-muted">
+                <div class="card-toba card-toba-static p-4 text-center text-muted">
                     Belum ada catatan cerita budaya khusus untuk destinasi ini.
                 </div>
             @endforelse
@@ -262,7 +286,7 @@
         <div class="tab-pane fade" id="tab-ulasan">
             <div class="d-flex flex-column gap-3">
                 @forelse($destinasi->ulasans as $ulasan)
-                    <div class="card-toba p-4">
+                    <div class="card-toba card-toba-static p-4">
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             <div>
                                 <h6 class="fw-bold mb-0">
@@ -304,7 +328,7 @@
 
         <!-- TAB 4: LOKASI & NAVIGASI PETA (A -> B GOOGLE MAPS STYLE) -->
         <div class="tab-pane fade" id="tab-lokasi">
-            <div class="card-toba p-4">
+            <div class="card-toba card-toba-static p-4">
                 <div class="row g-3">
                     <!-- Panel Kontrol Titik Awal (A) & Tujuan Toko (B) -->
                     <div class="col-lg-4">
@@ -588,12 +612,6 @@
 
             detailMapInit = true;
         }
-    });
-
-    document.getElementById('detailQuickOrigin')?.addEventListener('change', function () {
-        if (!this.value) return;
-        const [lat, lng, label] = this.value.split(',');
-        drawOsrmDetailRoute(parseFloat(lat), parseFloat(lng), label);
     });
 
     function searchDetailOrigin() {
