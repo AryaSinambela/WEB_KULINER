@@ -9,7 +9,7 @@
             <div class="card-toba p-4 p-md-5">
                 <span class="badge-otentik mb-2 d-inline-block">IDENTITAS AKUN • TOBA KULINER</span>
                 <h3 class="fw-bold mb-1">Pendaftaran Akun Penjelajah &amp; Warga Lokal</h3>
-                <p class="text-muted small mb-4">Tentukan status Anda untuk kalibrasi bobot Dual Rating (1.0x Wisatawan / 1.5x Warga Lokal) dan fitur Rencana Kunjungan.</p>
+                <p class="text-muted small mb-4">Lengkapi data diri Anda untuk mulai menjelajahi kuliner dan menyusun rencana kunjungan.</p>
 
                 @if($errors->any())
                     <div class="alert alert-danger small py-2">{{ $errors->first() }}</div>
@@ -30,10 +30,10 @@
                         <input type="text" name="nomor_telepon" value="{{ old('nomor_telepon') }}" class="form-control" placeholder="0812xxxxxxxx">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small fw-bold">Asal Daerah &amp; Status Penilai *</label>
+                        <label class="form-label small fw-bold">Jenis Akun *</label>
                         <select name="tipe_penilai" class="form-select" required>
-                            <option value="wisatawan" {{ old('tipe_penilai', $defaultTipe ?? 'wisatawan') === 'wisatawan' ? 'selected' : '' }}>Wisatawan / Pendatang (Bobot Rating 1.0x)</option>
-                            <option value="lokal" {{ old('tipe_penilai', $defaultTipe ?? '') === 'lokal' ? 'selected' : '' }}>Warga Lokal Kawasan Danau Toba (Bobot Rating 1.5x)</option>
+                            <option value="wisatawan" {{ old('tipe_penilai', $defaultTipe ?? 'wisatawan') === 'wisatawan' ? 'selected' : '' }}>Wisatawan</option>
+                            <option value="lokal" {{ old('tipe_penilai', $defaultTipe ?? '') === 'lokal' ? 'selected' : '' }}>Warga Lokal</option>
                         </select>
                     </div>
                     <div class="row g-2 mb-4">

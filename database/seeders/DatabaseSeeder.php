@@ -5,6 +5,8 @@ namespace Database\Seeders;
 use App\Models\CeritaBudaya;
 use App\Models\Destinasi;
 use App\Models\FotoDestinasi;
+use App\Models\Itinerary;
+use App\Models\ItineraryItem;
 use App\Models\KategoriMakanan;
 use App\Models\MenuDestinasi;
 use App\Models\Ulasan;
@@ -670,6 +672,119 @@ class DatabaseSeeder extends Seeder
 
         foreach ($wisataAlams as $wa) {
             WisataAlam::updateOrCreate(['nama' => $wa['nama']], $wa);
+        }
+
+        // 6. Daftar Rencana Kunjungan Contoh & Rekomendasi Rute Kaldera Toba
+        $this->seedSampleItineraries();
+    }
+
+    public function seedSampleItineraries(): void
+    {
+        $wisatawan = User::where('email', 'wisatawan@tobakuliner.id')->first() ?? User::first();
+        $lokal     = User::where('email', 'lokal@tobakuliner.id')->first() ?? $wisatawan;
+
+        if (!$wisatawan) {
+            return;
+        }
+
+        $dMieGomak    = Destinasi::where('nama', 'like', '%Mie Gomak%')->first();
+        $dNaniura     = Destinasi::where('nama', 'like', '%Naniura%')->first();
+        $dArsik       = Destinasi::where('nama', 'like', '%Arsik Ikan Mas%')->first();
+        $dLomok       = Destinasi::where('nama', 'like', '%Lomok-Lomok%')->first();
+        $dLapet       = Destinasi::where('nama', 'like', '%Lapet%')->first();
+        $dOmbus       = Destinasi::where('nama', 'like', '%Ombus-Ombus No. 1%')->first();
+        $dKopiLintong = Destinasi::where('nama', 'like', '%Kopi Arabika Lintong%')->first();
+        $dSihobuk     = Destinasi::where('nama', 'like', '%Kacang Sihobuk%')->first();
+        $dParapat     = Destinasi::where('nama', 'like', '%Resto Apung%')->first();
+        $dTuktuk      = Destinasi::where('nama', 'like', '%Dapur Warisan Inang Tuktuk%')->first();
+
+        $wHolbung     = WisataAlam::where('nama', 'like', '%Bukit Holbung%')->first();
+        $wBulbul      = WisataAlam::where('nama', 'like', '%Lumban Bulbul%')->first();
+        $wSiallagan   = WisataAlam::where('nama', 'like', '%Siallagan%')->first();
+        $wBatuGantung = WisataAlam::where('nama', 'like', '%Batu Gantung%')->first();
+        $wSalibKasih  = WisataAlam::where('nama', 'like', '%Salib Kasih%')->first();
+        $wSipinsur    = WisataAlam::where('nama', 'like', '%Sipinsur%')->first();
+
+        $plans = [
+            [
+                'user_id'           => $wisatawan->id,
+                'judul'             => 'Eksplorasi Rasa Pusaka Balige & Laguboti (1 Hari)',
+                'tanggal_kunjungan' => now()->addDays(3)->toDateString(),
+                'moda'              => 'Mobil',
+                'status'            => 'aktif',
+                'stops'             => [
+                    ['destinasi_id' => $dMieGomak?->id, 'hari' => 1, 'waktu_tiba' => '07:30:00', 'catatan' => 'Sarapan Mie Gomak Kuah Santan Andaliman hangat di Pasar Onan Balige'],
+                    ['wisata_alam_id' => $wBulbul?->id, 'hari' => 1, 'waktu_tiba' => '10:00:00', 'catatan' => 'Bersantai dan menikmati panorama pasir putih Pantai Lumban Bulbul'],
+                    ['destinasi_id' => $dArsik?->id, 'hari' => 1, 'waktu_tiba' => '12:30:00', 'catatan' => 'Makan siang Dekke Na Niarsik Ikan Mas Adat Utuh & Daun Ubi Tumbuk'],
+                    ['destinasi_id' => $dLomok?->id, 'hari' => 1, 'waktu_tiba' => '16:30:00', 'catatan' => 'Cicip Panggang & Sambal Rias Andaliman sebelum kembali ke penginapan'],
+                ],
+            ],
+            [
+                'user_id'           => $wisatawan->id,
+                'judul'             => 'Jelajah Kuliner Raja & Panorama Pulau Samosir (2 Hari)',
+                'tanggal_kunjungan' => now()->addDays(10)->toDateString(),
+                'moda'              => 'Kapal Feri & Darat',
+                'status'            => 'aktif',
+                'stops'             => [
+                    ['wisata_alam_id' => $wBatuGantung?->id, 'hari' => 1, 'waktu_tiba' => '09:00:00', 'catatan' => 'Singgah di Dermaga Parapat & menyeberang menuju Pulau Samosir'],
+                    ['destinasi_id' => $dTuktuk?->id, 'hari' => 1, 'waktu_tiba' => '12:00:00', 'catatan' => 'Makan siang Dali Ni Horbo (Susu Kerbau) & Trio Sambal Pusaka di Tuktuk'],
+                    ['wisata_alam_id' => $wSiallagan?->id, 'hari' => 1, 'waktu_tiba' => '15:00:00', 'catatan' => 'Tur sejarah budaya di Desa Adat Batu Kursi Raja Siallagan Ambarita'],
+                    ['destinasi_id' => $dNaniura?->id, 'hari' => 2, 'waktu_tiba' => '11:30:00', 'catatan' => 'Santap siang Dekke Naniura Asam Jungga & Ikan Mas Tombur di Pangururan'],
+                    ['wisata_alam_id' => $wHolbung?->id, 'hari' => 2, 'waktu_tiba' => '15:30:00', 'catatan' => 'Menikmati senja 360 derajat Kaldera Toba dari puncak Bukit Holbung'],
+                ],
+            ],
+            [
+                'user_id'           => $wisatawan->id,
+                'judul'             => 'Tur Kopi Dataran Tinggi & Oleh-Oleh Tapanuli',
+                'tanggal_kunjungan' => now()->addDays(17)->toDateString(),
+                'moda'              => 'Mobil',
+                'status'            => 'draf',
+                'stops'             => [
+                    ['destinasi_id' => $dOmbus?->id, 'hari' => 1, 'waktu_tiba' => '08:00:00', 'catatan' => 'Sarapan Ombus-Ombus Panas Gula Merah & Kopi Tubruk di Siborongborong'],
+                    ['wisata_alam_id' => $wSipinsur?->id, 'hari' => 1, 'waktu_tiba' => '10:30:00', 'catatan' => 'Menikmati udara hutan pinus & lanskap Pulau Sibandang di Geosite Sipinsur'],
+                    ['destinasi_id' => $dKopiLintong?->id, 'hari' => 1, 'waktu_tiba' => '13:30:00', 'catatan' => 'Sesi V60 Manual Brew Arabika Lintong Blue Batak & Teh Daun Kopi'],
+                    ['wisata_alam_id' => $wSalibKasih?->id, 'hari' => 1, 'waktu_tiba' => '16:00:00', 'catatan' => 'Kunjungan sore ke Bukit Wisata Rohani Salib Kasih Tarutung'],
+                    ['destinasi_id' => $dSihobuk?->id, 'hari' => 1, 'waktu_tiba' => '18:00:00', 'catatan' => 'Borong oleh-oleh Kacang Sihobuk Sangrai Pasir & Bandrek Jahe Andaliman'],
+                ],
+            ],
+            [
+                'user_id'           => $lokal->id,
+                'judul'             => 'Rute Singgah Pesisir Parapat & Kudapan Adat Porsea',
+                'tanggal_kunjungan' => now()->subDays(5)->toDateString(),
+                'moda'              => 'Motor',
+                'status'            => 'selesai',
+                'stops'             => [
+                    ['destinasi_id' => $dParapat?->id, 'hari' => 1, 'waktu_tiba' => '11:30:00', 'catatan' => 'Makan siang Ikan Pora-Pora Goreng Renyah & Nila Bakar Sambal Tuktuk'],
+                    ['destinasi_id' => $dLapet?->id, 'hari' => 1, 'waktu_tiba' => '15:30:00', 'catatan' => 'Beli Lapet Bulung Pisang, Pohul-Pohul Adat, dan Sasagun hangat di Porsea'],
+                ],
+            ],
+        ];
+
+        foreach ($plans as $planData) {
+            $stops = $planData['stops'];
+            unset($planData['stops']);
+
+            $itinerary = Itinerary::firstOrCreate(
+                ['judul' => $planData['judul'], 'user_id' => $planData['user_id']],
+                $planData
+            );
+
+            if ($itinerary->items()->count() === 0) {
+                foreach ($stops as $idx => $stop) {
+                    if (empty($stop['destinasi_id']) && empty($stop['wisata_alam_id'])) {
+                        continue;
+                    }
+                    ItineraryItem::create([
+                        'itinerary_id'   => $itinerary->id,
+                        'destinasi_id'   => $stop['destinasi_id'] ?? null,
+                        'wisata_alam_id' => $stop['wisata_alam_id'] ?? null,
+                        'urutan'         => $idx + 1,
+                        'hari'           => $stop['hari'] ?? 1,
+                        'waktu_tiba'     => $stop['waktu_tiba'] ?? null,
+                        'catatan'        => $stop['catatan'] ?? null,
+                    ]);
+                }
+            }
         }
     }
 

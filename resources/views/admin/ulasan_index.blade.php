@@ -53,8 +53,8 @@
                                     {{ strtoupper($u->status_moderasi) }}
                                 </span>
                             </td>
-                            <td class="text-end">
-                                <form action="{{ route('admin.ulasan.moderasi', $u) }}" method="POST" class="d-inline">
+                            <td class="text-end text-nowrap">
+                                <form action="{{ route('admin.ulasan.moderasi', $u) }}" method="POST" class="d-inline-flex gap-1">
                                     @csrf @method('PATCH')
                                     <button type="submit" name="status_moderasi" value="tampil" class="btn btn-outline-success btn-sm">Tayangkan</button>
                                     <button type="submit" name="status_moderasi" value="ditahan" class="btn btn-outline-warning btn-sm">Tahan</button>
@@ -66,7 +66,9 @@
                 </tbody>
             </table>
         </div>
-        {{ $ulasans->links() }}
+        <div class="mt-3 d-flex justify-content-center">
+            {{ $ulasans->links() }}
+        </div>
     </div>
 </div>
 @endsection

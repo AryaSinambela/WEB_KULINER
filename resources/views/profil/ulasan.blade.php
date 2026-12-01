@@ -9,10 +9,11 @@
             <h1 class="h3 fw-bold mb-0">Riwayat Ulasan Kuliner Saya</h1>
             <p class="text-muted small mb-0">Daftar penilaian dan kesaksian rasa yang telah Anda berikan pada toko kuliner Toba.</p>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('profil.edit') }}" class="btn btn-toba-secondary btn-sm px-3">Profil Saya</a>
-            <a href="{{ route('profil.keamanan') }}" class="btn btn-toba-secondary btn-sm px-3">Keamanan Sandi</a>
+            <a href="{{ route('profil.rencana') }}" class="btn btn-toba-secondary btn-sm px-3"><i class="bi bi-compass me-1"></i> Rencana Kunjungan</a>
             <a href="{{ route('profil.ulasan') }}" class="btn btn-toba-primary btn-sm px-3">Riwayat Ulasan</a>
+            <a href="{{ route('profil.keamanan') }}" class="btn btn-toba-secondary btn-sm px-3">Keamanan Sandi</a>
         </div>
     </div>
 

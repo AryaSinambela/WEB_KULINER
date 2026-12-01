@@ -13,6 +13,8 @@ class HomeController extends Controller
     {
         if (Destinasi::count() < 10 || \App\Models\FotoDestinasi::count() < 10) {
             app(\Database\Seeders\DatabaseSeeder::class)->run();
+        } elseif (\App\Models\Itinerary::count() < 4) {
+            app(\Database\Seeders\DatabaseSeeder::class)->seedSampleItineraries();
         }
 
         $kategoris = KategoriMakanan::withCount(['destinasi' => function ($q) {

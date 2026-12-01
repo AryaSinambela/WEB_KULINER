@@ -94,9 +94,17 @@
 
     <!-- Galeri Foto Destinasi -->
     @if($destinasi->fotos->count() > 0)
+        @php $fotoCount = min($destinasi->fotos->count(), 3); @endphp
         <div class="row g-3 mb-4">
             @foreach($destinasi->fotos->take(3) as $foto)
-                <div class="{{ $loop->first ? ($destinasi->fotos->count() == 1 ? 'col-12' : 'col-md-6') : 'col-md-3' }}">
+                @php
+                    $colClass = match($fotoCount) {
+                        1 => 'col-12',
+                        2 => 'col-md-6',
+                        default => $loop->first ? 'col-md-6' : 'col-md-3',
+                    };
+                @endphp
+                <div class="{{ $colClass }}">
                     <div class="rounded-4 overflow-hidden position-relative border" style="height: 260px; background: linear-gradient(135deg, #FAF5EA, #EBD5D8);">
                         <div class="destinasi-placeholder-fallback">
                             <div class="placeholder-icon-circle">
@@ -315,15 +323,6 @@
                                         <i class="bi bi-crosshair"></i> GPS
                                     </button>
                                 </div>
-                                <select id="detailQuickOrigin" class="form-select form-select-sm bg-white" style="font-size: 11.5px;">
-                                    <option value="">-- Atau pilih titik awal cepat di Toba --</option>
-                                    <option value="2.3338,99.0664,Pusat Kota Balige">Pusat Kota Balige (Toba)</option>
-                                    <option value="2.6632,98.9341,Pantai Bebas Parapat">Pelabuhan / Pantai Bebas Parapat</option>
-                                    <option value="2.6085,98.6942,Pusat Kota Pangururan">Pusat Kota Pangururan (Samosir)</option>
-                                    <option value="2.6718,98.8574,Dermaga Tuktuk Siadong">Dermaga Wisata Tuktuk Siadong</option>
-                                    <option value="2.2571,98.9912,Bandara Silangit">Bandara Internasional Silangit</option>
-                                    <option value="2.0235,98.9612,Pusat Kota Tarutung">Pusat Kota Tarutung (Taput)</option>
-                                </select>
                                 <small class="text-muted d-block mt-1" style="font-size: 11px;">
                                     *Anda juga bisa mengklik langsung di peta atau menggeser pin <strong>A</strong>.
                                 </small>

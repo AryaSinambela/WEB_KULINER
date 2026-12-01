@@ -183,17 +183,6 @@
                                     </button>
                                 </div>
                                 <div id="originAutocomplete" class="nominatim-dropdown mt-1 border"></div>
-                                <!-- Pilihan Cepat Titik Awal Populer di Toba -->
-                                <select id="quickOriginSelect" class="form-select form-select-sm mt-1 bg-white text-muted" style="font-size: 11.5px;">
-                                    <option value="">-- Atau pilih titik awal cepat di Kaldera Toba --</option>
-                                    <option value="2.3338,99.0664,Pusat Kota Balige (Toba)">Pusat Kota Balige (Kab. Toba)</option>
-                                    <option value="2.6632,98.9341,Pelabuhan & Pantai Bebas Parapat">Pelabuhan &amp; Pantai Bebas Parapat</option>
-                                    <option value="2.6085,98.6942,Pusat Kota Pangururan (Samosir)">Pusat Kota Pangururan (Samosir)</option>
-                                    <option value="2.6718,98.8574,Dermaga Wisata Tuktuk Siadong">Dermaga Wisata Tuktuk Siadong</option>
-                                    <option value="2.2571,98.9912,Bandara Silangit (Siborongborong)">Bandara Internasional Silangit</option>
-                                    <option value="2.0235,98.9612,Pusat Kota Tarutung (Taput)">Pusat Kota Tarutung (Tapanuli Utara)</option>
-                                    <option value="2.2684,98.8645,Simpang Dolok Sanggul / Lintong">Simpang Dolok Sanggul (Humbahas)</option>
-                                </select>
                             </div>
 
                             <!-- Input Titik Tujuan (B) -->
@@ -202,24 +191,20 @@
                                     <span class="badge bg-danger rounded-circle me-1">B</span> Titik Tujuan (Toko / Lokasi) *
                                 </label>
                                 <div class="input-group input-group-sm">
-                                    <input type="text" id="inputDestText" class="form-control" placeholder="Ketik tujuan atau pilih toko di bawah...">
+                                    <input type="text" id="inputDestText" class="form-control" placeholder="Ketik nama toko/tujuan atau pilih di peta...">
                                     <button type="button" id="btnDestPickMap" class="btn btn-outline-danger" title="Klik di Peta untuk Titik Tujuan">
                                         <i class="bi bi-geo-alt-fill"></i>
                                     </button>
                                 </div>
                                 <div id="destAutocomplete" class="nominatim-dropdown mt-1 border"></div>
-                                <!-- Dropdown Pilih Toko Kuliner / Wisata Alam sebagai Tujuan -->
-                                <select id="quickDestSelect" class="form-select form-select-sm mt-1 bg-white" style="font-size: 11.5px;">
-                                    <option value="">-- Pilih Toko Kuliner / Wisata Alam Tujuan --</option>
-                                </select>
                             </div>
 
                             <!-- Moda Kendaraan & Tombol Hitung Rute -->
                             <div class="d-flex gap-2 mb-2">
                                 <select id="routeProfileMode" class="form-select form-select-sm w-auto">
-                                    <option value="driving">🚗 Mobil / Motor</option>
-                                    <option value="cycling">🚲 Sepeda</option>
-                                    <option value="walking">🚶 Jalan Kaki</option>
+                                    <option value="Mobil" data-osrm="driving">Mobil</option>
+                                    <option value="Motor" data-osrm="driving">Motor</option>
+                                    <option value="Kapal Feri & Darat" data-osrm="driving">Kapal Feri &amp; Darat</option>
                                 </select>
                                 <button type="button" id="btnCalculateRouteAB" class="btn btn-toba-primary btn-sm flex-grow-1 fw-semibold">
                                     <i class="bi bi-sign-turn-right-fill me-1"></i> Tampilkan Rute
@@ -594,27 +579,12 @@ document.addEventListener('DOMContentLoaded', function () {
             map.flyTo([pos.coords.latitude, pos.coords.longitude], 13);
             window.setOriginPoint(pos.coords.latitude, pos.coords.longitude, 'Lokasi GPS Saya', true);
         }, () => {
-            alert('Izin GPS tidak aktif. Silakan klik tombol "Pilih Titik Awal" lalu klik di peta, atau pilih dari dropdown Titik Awal Cepat.');
+            alert('Izin GPS tidak aktif. Silakan klik tombol "Pilih Titik Awal" lalu klik di peta, atau ketik alamat keberangkatan.');
         });
     }
 
     document.getElementById('btnMyLocation').addEventListener('click', useGpsAsOrigin);
     document.getElementById('btnOriginGps').addEventListener('click', useGpsAsOrigin);
-
-    // Dropdown Pilihan Cepat Titik Awal (A) & Tujuan (B)
-    document.getElementById('quickOriginSelect').addEventListener('change', function () {
-        if (!this.value) return;
-        const [lat, lng, label] = this.value.split(',');
-        map.flyTo([parseFloat(lat), parseFloat(lng)], 13);
-        window.setOriginPoint(parseFloat(lat), parseFloat(lng), label, true);
-    });
-
-    document.getElementById('quickDestSelect').addEventListener('change', function () {
-        if (!this.value) return;
-        const [lat, lng, label] = this.value.split('|');
-        map.flyTo([parseFloat(lat), parseFloat(lng)], 14);
-        window.setDestinationPoint(parseFloat(lat), parseFloat(lng), label, true);
-    });
 
     // Tukar Titik Awal (A) <-> Titik Tujuan (B)
     document.getElementById('btnSwapAB').addEventListener('click', function () {
@@ -675,7 +645,8 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        const profile = document.getElementById('routeProfileMode').value || 'driving';
+        const modeSelect = document.getElementById('routeProfileMode');
+        const profile = modeSelect?.selectedOptions?.[0]?.dataset?.osrm || 'driving';
         const osrmUrl = `https://router.project-osrm.org/route/v1/${profile}/${originPoint.lng},${originPoint.lat};${destPoint.lng},${destPoint.lat}?overview=full&geometries=geojson&steps=true`;
 
         const gmapsDirUrl = `https://www.google.com/maps/dir/?api=1&origin=${originPoint.lat},${originPoint.lng}&destination=${destPoint.lat},${destPoint.lng}`;
@@ -765,6 +736,8 @@ document.addEventListener('DOMContentLoaded', function () {
         if (originPoint && destPoint) calculateAndDrawRoute();
     });
 
+    let cachedLocalPlaces = [];
+
     function clearRouteAll() {
         routeLayer.clearLayers();
         if (originMarker) { map.removeLayer(originMarker); originMarker = null; }
@@ -773,8 +746,6 @@ document.addEventListener('DOMContentLoaded', function () {
         destPoint   = null;
         document.getElementById('inputOriginText').value = '';
         document.getElementById('inputDestText').value = '';
-        document.getElementById('quickOriginSelect').value = '';
-        document.getElementById('quickDestSelect').value = '';
         document.getElementById('routeInfoPanel').classList.add('d-none');
         document.getElementById('routeResultBox').classList.add('d-none');
         updateRadiusCircle();
@@ -787,26 +758,34 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // =========================================================================
-    // 4. AUTOCOMPLETE NOMINATIM UNTUK INPUT TITIK AWAL (A), TUJUAN (B), & PENCARIAN
+    // 4. AUTOCOMPLETE NOMINATIM + TOKO LOKAL UNTUK INPUT TITIK AWAL (A), TUJUAN (B), & PENCARIAN
     // =========================================================================
     function attachNominatimAutocomplete(inputEl, dropdownEl, onSelectCallback) {
         let timer = null;
         inputEl.addEventListener('input', function () {
             clearTimeout(timer);
             const q = this.value.trim();
-            if (q.length < 3) {
+            if (q.length < 2) {
                 dropdownEl.style.display = 'none';
                 return;
             }
             timer = setTimeout(() => {
+                const qLower = q.toLowerCase();
+                const localMatches = cachedLocalPlaces.filter(item =>
+                    item.name.toLowerCase().includes(qLower) ||
+                    (item.sub && item.sub.toLowerCase().includes(qLower))
+                ).slice(0, 4);
+
                 fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q + ' Sumatera Utara')}&limit=5`)
                     .then(r => r.json())
                     .then(places => {
-                        if (!places.length) {
-                            dropdownEl.style.display = 'none';
-                            return;
-                        }
-                        dropdownEl.innerHTML = places.map(p => {
+                        const localHtml = localMatches.map(item => `
+                            <div class="nominatim-item" data-lat="${item.lat}" data-lng="${item.lng}" data-name="${item.name.replace(/"/g, '&quot;')}">
+                                <i class="bi ${item.icon} me-1"></i> <strong>${item.name}</strong> <span class="text-muted">(${item.sub})</span>
+                            </div>
+                        `).join('');
+
+                        const nominatimHtml = (places || []).map(p => {
                             const shortName = p.display_name.split(',').slice(0, 3).join(',').trim();
                             return `
                                 <div class="nominatim-item" data-lat="${p.lat}" data-lng="${p.lon}" data-name="${shortName.replace(/"/g, '&quot;')}">
@@ -814,6 +793,13 @@ document.addEventListener('DOMContentLoaded', function () {
                                 </div>
                             `;
                         }).join('');
+
+                        const combinedHtml = localHtml + nominatimHtml;
+                        if (!combinedHtml) {
+                            dropdownEl.style.display = 'none';
+                            return;
+                        }
+                        dropdownEl.innerHTML = combinedHtml;
                         dropdownEl.style.display = 'block';
 
                         dropdownEl.querySelectorAll('.nominatim-item').forEach(item => {
@@ -826,8 +812,25 @@ document.addEventListener('DOMContentLoaded', function () {
                             });
                         });
                     })
-                    .catch(() => { dropdownEl.style.display = 'none'; });
-            }, 320);
+                    .catch(() => {
+                        if (localMatches.length > 0) {
+                            dropdownEl.innerHTML = localMatches.map(item => `
+                                <div class="nominatim-item" data-lat="${item.lat}" data-lng="${item.lng}" data-name="${item.name.replace(/"/g, '&quot;')}">
+                                    <i class="bi ${item.icon} me-1"></i> <strong>${item.name}</strong> <span class="text-muted">(${item.sub})</span>
+                                </div>
+                            `).join('');
+                            dropdownEl.style.display = 'block';
+                            dropdownEl.querySelectorAll('.nominatim-item').forEach(item => {
+                                item.addEventListener('click', function () {
+                                    dropdownEl.style.display = 'none';
+                                    onSelectCallback(parseFloat(this.dataset.lat), parseFloat(this.dataset.lng), this.dataset.name);
+                                });
+                            });
+                        } else {
+                            dropdownEl.style.display = 'none';
+                        }
+                    });
+            }, 300);
         });
 
         document.addEventListener('click', function (e) {
@@ -944,11 +947,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 document.getElementById('countDaftar').textContent = res.total;
                 const listContainer = document.getElementById('sidebarDestList');
                 listContainer.innerHTML = '';
-
-                // Isi juga dropdown Quick Destination (Titik B)
-                const quickDest = document.getElementById('quickDestSelect');
-                const currentDestVal = quickDest.value;
-                let destOptionsHtml = '<option value="">-- Pilih Toko Kuliner / Wisata Alam Tujuan (B) --</option>';
+                cachedLocalPlaces = [];
 
                 if (res.data.length === 0) {
                     listContainer.innerHTML = `
@@ -960,7 +959,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 res.data.forEach(item => {
                     currentBounds.push([item.latitude, item.longitude]);
-                    destOptionsHtml += `<option value="${item.latitude}|${item.longitude}|${item.nama}">🍲 ${item.nama} (${item.kecamatan})</option>`;
+                    cachedLocalPlaces.push({
+                        name: item.nama,
+                        sub: item.kecamatan || item.kabupaten || 'Kuliner Toba',
+                        lat: item.latitude,
+                        lng: item.longitude,
+                        icon: 'bi-shop text-danger'
+                    });
 
                     const imgHtml = item.foto
                         ? `<img src="${item.foto}" class="w-100 object-fit-cover" style="height: 115px;" alt="${item.nama}" onerror="this.style.display='none';">`
@@ -1059,7 +1064,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 // Render titik Wisata Alam jika dicentang
                 if (document.getElementById('mapShowAlam').checked && res.wisata_alam) {
                     res.wisata_alam.forEach(wa => {
-                        destOptionsHtml += `<option value="${wa.latitude}|${wa.longitude}|${wa.nama}">🌲 ${wa.nama} (Wisata Alam)</option>`;
+                        cachedLocalPlaces.push({
+                            name: wa.nama,
+                            sub: 'Wisata Alam Kaldera',
+                            lat: wa.latitude,
+                            lng: wa.longitude,
+                            icon: 'bi-tree-fill text-success'
+                        });
                         const safeWaName = wa.nama.replace(/'/g, "\\'");
                         const waPopup = `
                             <div class="p-3">
@@ -1082,9 +1093,6 @@ document.addEventListener('DOMContentLoaded', function () {
                         }).bindPopup(waPopup).addTo(alamLayer);
                     });
                 }
-
-                quickDest.innerHTML = destOptionsHtml;
-                if (currentDestVal) quickDest.value = currentDestVal;
             });
     }
 

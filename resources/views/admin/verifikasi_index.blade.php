@@ -39,7 +39,7 @@
                             </td>
                             <td>{{ $d->pemilik->nama ?? '-' }}</td>
                             <td>{{ $d->wilayah->kabupaten ?? '' }} • <span class="badge bg-light text-dark border">{{ $d->kategori->nama ?? '' }}</span></td>
-                            <td class="text-end">
+                            <td class="text-end text-nowrap">
                                 <a href="{{ route('admin.verifikasi.show', $d) }}" class="btn btn-toba-secondary btn-sm">
                                     <i class="bi bi-eye"></i> Tinjau Detail
                                 </a>
@@ -102,7 +102,7 @@
                             </td>
                             <td>{{ $p->diajukanOleh->nama ?? '-' }}</td>
                             <td>{{ $p->catatan }}</td>
-                            <td class="text-end">
+                            <td class="text-end text-nowrap">
                                 <a href="{{ route('admin.verifikasi.show', $p->destinasi_id) }}" class="btn btn-toba-secondary btn-sm">Tinjau</a>
                                 <form action="{{ route('admin.verifikasi.label', $p->destinasi_id) }}" method="POST" class="d-inline">
                                     @csrf
@@ -176,7 +176,7 @@
                                     <span class="badge bg-light text-muted border">Kuliner Umum</span>
                                 @endif
                             </td>
-                            <td class="text-end">
+                            <td class="text-end text-nowrap">
                                 <a href="{{ route('admin.verifikasi.show', $rd) }}" class="btn btn-sm btn-toba-secondary">Detail Kurasi</a>
                                 @if($rd->is_otentik_batak)
                                     <form action="{{ route('admin.verifikasi.label', $rd) }}" method="POST" class="d-inline" onsubmit="return confirm('Cabut Label Otentik Batak dari toko ini?')">

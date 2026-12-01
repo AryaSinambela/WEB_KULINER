@@ -52,7 +52,7 @@
                                     <span class="badge bg-danger"><i class="bi bi-slash-circle me-1"></i>Diblokir</span>
                                 @endif
                             </td>
-                            <td class="text-end">
+                            <td class="text-end text-nowrap">
                                 <button type="button" class="btn btn-sm btn-toba-secondary" data-bs-toggle="modal" data-bs-target="#modalEditUser{{ $u->id }}">
                                     <i class="bi bi-pencil-square"></i> Edit
                                 </button>

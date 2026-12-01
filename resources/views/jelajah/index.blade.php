@@ -173,9 +173,20 @@
                                 </span>
                             </div>
 
-                            <a href="{{ route('destinasi.show', $item) }}" class="btn btn-toba-primary btn-sm w-100 py-2">
-                                Buka Toko, Menu &amp; Cerita
-                            </a>
+                            <div class="d-flex gap-2">
+                                <a href="{{ route('destinasi.show', $item) }}" class="btn btn-toba-primary btn-sm flex-grow-1 py-2">
+                                    Buka Toko &amp; Cerita
+                                </a>
+                                <button type="button"
+                                        class="btn btn-toba-secondary btn-sm px-2 py-2 btn-quick-plan"
+                                        data-destinasi-id="{{ $item->id }}"
+                                        data-destinasi-nama="{{ $item->nama }}"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalSimpanCepatRencana"
+                                        title="Simpan Toko ke Daftar Rencana Kunjungan">
+                                    <i class="bi bi-bookmark-plus-fill"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -228,6 +239,94 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Simpan Cepat Toko ke Daftar Rencana Kunjungan -->
+<div class="modal fade" id="modalSimpanCepatRencana" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-bottom">
+                <div>
+                    <h5 class="modal-title fw-bold mb-0">Simpan ke Rencana Kunjungan</h5>
+                    <small class="text-maroon fw-semibold" id="quickPlanStoreName">Toko Kuliner</small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                @auth
+                    @php
+                        $myItineraries = \App\Models\Itinerary::where('user_id', auth()->id())->latest()->get();
+                    @endphp
+                    @if($myItineraries->isNotEmpty())
+                        <form action="{{ route('itinerary.stop', $myItineraries->first()->id) }}" id="formQuickAddStop" method="POST">
+                            @csrf
+                            <input type="hidden" name="destinasi_id" class="quick-plan-dest-id" value="">
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Pilih dari Daftar Rencana Kunjungan Saya</label>
+                                <select id="selectQuickItinId" class="form-select" required>
+                                    @foreach($myItineraries as $itin)
+                                        <option value="{{ $itin->id }}" data-action-url="{{ route('itinerary.stop', $itin->id) }}">
+                                            {{ $itin->judul }} ({{ $itin->tanggal_kunjungan ?? 'Fleksibel' }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label small fw-bold">Hari Ke-</label>
+                                    <input type="number" name="hari" value="1" min="1" class="form-control">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small fw-bold">Waktu Tiba</label>
+                                    <input type="time" name="waktu_tiba" value="12:00" class="form-control">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Catatan Singgah</label>
+                                <input type="text" name="catatan" class="form-control" placeholder="Contoh: Cicip menu andalan & cerita budaya">
+                            </div>
+                            <button type="submit" class="btn btn-toba-primary w-100 py-2">
+                                <i class="bi bi-check2-circle me-1"></i> Tambahkan ke Rencana Terpilih
+                            </button>
+                        </form>
+                        <hr>
+                    @endif
+
+                    <form action="{{ route('itinerary.store') }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="destinasi_id" class="quick-plan-dest-id" value="">
+                        <label class="form-label small fw-bold text-muted">Atau Buat Rencana Kunjungan Baru dengan Toko Ini:</label>
+                        <div class="mb-2">
+                            <input type="text" name="judul" class="form-control" placeholder="Judul rencana baru (mis. Wisata Rasa Balige)" required>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <input type="date" name="tanggal_kunjungan" value="{{ date('Y-m-d') }}" class="form-control form-control-sm">
+                            </div>
+                            <div class="col-6">
+                                <select name="moda" class="form-select form-select-sm">
+                                    <option value="Mobil">Mobil</option>
+                                    <option value="Motor">Motor</option>
+                                    <option value="Kapal Feri & Darat">Kapal Feri &amp; Darat</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-toba-secondary w-100 py-2">
+                            <i class="bi bi-plus-circle me-1"></i> Buat Rencana Baru &amp; Simpan Toko
+                        </button>
+                    </form>
+                @else
+                    <div class="text-center py-2">
+                        <p class="small text-muted mb-3">Silakan masuk ke akun Anda untuk menyimpan toko ini ke dalam Daftar Rencana Kunjungan pribadi.</p>
+                        <div class="d-grid gap-2">
+                            <a href="{{ route('login') }}" class="btn btn-toba-primary py-2">Masuk ke Akun Saya</a>
+                            <a href="{{ route('itinerary.index') }}" class="btn btn-toba-secondary py-2">Lihat Daftar Rencana Kunjungan</a>
+                        </div>
+                    </div>
+                @endauth
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -235,9 +334,11 @@
     // Toggle Grid vs List View
     const btnGrid = document.getElementById('btnGrid');
     const btnList = document.getElementById('btnList');
+    const destContainer = document.getElementById('destinasiContainer');
     const cols = document.querySelectorAll('.destinasi-col');
 
     btnList?.addEventListener('click', () => {
+        destContainer?.classList.add('destinasi-list-mode');
         cols.forEach(c => {
             c.classList.remove('col-md-6', 'col-lg-3');
             c.classList.add('col-12');
@@ -247,6 +348,7 @@
     });
 
     btnGrid?.addEventListener('click', () => {
+        destContainer?.classList.remove('destinasi-list-mode');
         cols.forEach(c => {
             c.classList.remove('col-12');
             c.classList.add('col-md-6', 'col-lg-3');
@@ -254,5 +356,26 @@
         btnGrid.classList.replace('btn-toba-secondary', 'btn-toba-primary');
         btnList.classList.replace('btn-toba-primary', 'btn-toba-secondary');
     });
+
+    // Quick Save to Itinerary Modal Handler
+    document.querySelectorAll('.btn-quick-plan').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const id = this.dataset.destinasiId;
+            const nama = this.dataset.destinasiNama;
+            document.getElementById('quickPlanStoreName').textContent = nama;
+            document.querySelectorAll('.quick-plan-dest-id').forEach(inp => inp.value = id);
+        });
+    });
+
+    const selectQuickItin = document.getElementById('selectQuickItinId');
+    const formQuickAdd = document.getElementById('formQuickAddStop');
+    if (selectQuickItin && formQuickAdd) {
+        selectQuickItin.addEventListener('change', function () {
+            const opt = this.options[this.selectedIndex];
+            if (opt && opt.dataset.actionUrl) {
+                formQuickAdd.action = opt.dataset.actionUrl;
+            }
+        });
+    }
 </script>
 @endpush

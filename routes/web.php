@@ -15,6 +15,10 @@ Route::get('/peta/data', [PetaController::class, 'data'])->name('peta.data');   
 Route::get('/destinasi/{destinasi}', [DestinasiController::class, 'show'])->name('destinasi.show'); // U8
 Route::get('/destinasi/{destinasi}/rute', [DestinasiController::class, 'rute'])->name('destinasi.rute');
 Route::get('/tentang', [HalamanController::class, 'tentang'])->name('tentang');       // U19
+Route::get('/rencana', [ItineraryController::class, 'index'])->name('itinerary.index'); // U16 (Publik & Auth)
+Route::get('/rencana/{itinerary}', [ItineraryController::class, 'show'])
+    ->whereNumber('itinerary')
+    ->name('itinerary.show');
 
 /* ============ AUTH (Users) ============ */
 Route::middleware('guest')->group(function () {
@@ -44,17 +48,20 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/ulasan/{ulasan}', [UlasanController::class, 'update'])->name('ulasan.update');
     Route::delete('/ulasan/{ulasan}', [UlasanController::class, 'destroy'])->name('ulasan.destroy');
 
-    Route::get('/rencana', [ItineraryController::class, 'index'])->name('itinerary.index');          // U16
     Route::get('/rencana/baru', [ItineraryController::class, 'create'])->name('itinerary.create');  // U12
     Route::post('/rencana', [ItineraryController::class, 'store'])->name('itinerary.store');
-    Route::get('/rencana/{itinerary}', [ItineraryController::class, 'show'])->name('itinerary.show');
     Route::put('/rencana/{itinerary}', [ItineraryController::class, 'update'])->name('itinerary.update');
+    Route::patch('/rencana/{itinerary}/posisi-awal', [ItineraryController::class, 'updatePosisiAwal'])->name('itinerary.posisi-awal');
+    Route::patch('/rencana/{itinerary}/status', [ItineraryController::class, 'ubahStatus'])->name('itinerary.status');
+    Route::post('/rencana/{itinerary}/duplikat', [ItineraryController::class, 'duplicate'])->name('itinerary.duplicate');
     Route::delete('/rencana/{itinerary}', [ItineraryController::class, 'destroy'])->name('itinerary.destroy');
     Route::post('/rencana/{itinerary}/stop', [ItineraryController::class, 'tambahStop'])->name('itinerary.stop');   // modal U10 & U13
+    Route::patch('/rencana/stop/{item}/urutan', [ItineraryController::class, 'geserStop'])->name('itinerary.stop.urutan');
     Route::delete('/rencana/stop/{item}', [ItineraryController::class, 'hapusStop'])->name('itinerary.stop.hapus');
 
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');                  // U14
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+    Route::get('/profil/rencana', [ProfilController::class, 'rencanaSaya'])->name('profil.rencana'); // Daftar Rencana di Profil
     Route::get('/profil/keamanan', [ProfilController::class, 'keamanan'])->name('profil.keamanan'); // U15
     Route::put('/profil/keamanan', [ProfilController::class, 'ubahSandi'])->name('profil.sandi');
     Route::get('/profil/ulasan', [ProfilController::class, 'ulasanSaya'])->name('profil.ulasan');   // U17

@@ -33,23 +33,20 @@
                         <div class="row g-2">
                             <div class="col-12 col-sm-4">
                                 <input type="radio" class="btn-check" name="jenis_akun" id="peran_wisatawan" value="wisatawan" checked>
-                                <label class="btn btn-outline-danger w-100 text-start p-2 rounded-3 h-100" for="peran_wisatawan">
-                                    <strong class="d-block small"><i class="bi bi-compass me-1"></i> Wisatawan</strong>
-                                    <span class="text-muted d-block" style="font-size: 11px;">Susun rencana &amp; ulasan (1.0x)</span>
+                                <label class="btn btn-outline-danger w-100 text-center py-2 px-3 rounded-3 h-100 d-flex align-items-center justify-content-center" for="peran_wisatawan">
+                                    <strong class="small"><i class="bi bi-compass me-1"></i> Wisatawan</strong>
                                 </label>
                             </div>
                             <div class="col-12 col-sm-4">
                                 <input type="radio" class="btn-check" name="jenis_akun" id="peran_lokal" value="lokal">
-                                <label class="btn btn-outline-danger w-100 text-start p-2 rounded-3 h-100" for="peran_lokal">
-                                    <strong class="d-block small"><i class="bi bi-patch-check-fill text-warning me-1"></i> Warga Lokal</strong>
-                                    <span class="text-muted d-block" style="font-size: 11px;">Bobot nilai adat (1.5x)</span>
+                                <label class="btn btn-outline-danger w-100 text-center py-2 px-3 rounded-3 h-100 d-flex align-items-center justify-content-center" for="peran_lokal">
+                                    <strong class="small"><i class="bi bi-person-check-fill me-1"></i> Warga Lokal</strong>
                                 </label>
                             </div>
                             <div class="col-12 col-sm-4">
                                 <input type="radio" class="btn-check" name="jenis_akun" id="peran_umkm" value="umkm">
-                                <label class="btn btn-outline-danger w-100 text-start p-2 rounded-3 h-100" for="peran_umkm">
-                                    <strong class="d-block small"><i class="bi bi-shop me-1"></i> Pemilik Toko</strong>
-                                    <span class="text-muted d-block" style="font-size: 11px;">Kelola toko &amp; menu UMKM</span>
+                                <label class="btn btn-outline-danger w-100 text-center py-2 px-3 rounded-3 h-100 d-flex align-items-center justify-content-center" for="peran_umkm">
+                                    <strong class="small"><i class="bi bi-shop me-1"></i> UMKM</strong>
                                 </label>
                             </div>
                         </div>

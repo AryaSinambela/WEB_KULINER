@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Destinasi;
+use App\Models\Itinerary;
 use App\Models\Ulasan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,6 +28,39 @@ class ProfilController extends Controller
 
         $user->update($validated);
         return back()->with('success', 'Profil & preferensi penilai berhasil diperbarui.');
+    }
+
+    public function rencanaSaya()
+    {
+        if (Destinasi::count() < 10) {
+            app(\Database\Seeders\DatabaseSeeder::class)->run();
+        } elseif (Itinerary::count() < 4) {
+            app(\Database\Seeders\DatabaseSeeder::class)->seedSampleItineraries();
+        }
+
+        Itinerary::whereIn('moda', ['mobil', 'MOBIL', 'Mobil / Motor', 'Kendaraan Pribadi'])->update(['moda' => 'Mobil']);
+        Itinerary::whereIn('moda', ['motor', 'MOTOR', 'Sepeda Motor', 'sepeda_motor'])->update(['moda' => 'Motor']);
+        Itinerary::whereIn('moda', ['kapal', 'Kapal Feri', 'ferry', 'KAPAL FERI & DARAT'])->update(['moda' => 'Kapal Feri & Darat']);
+        Itinerary::whereNull('moda')->orWhereNotIn('moda', ['Mobil', 'Motor', 'Kapal Feri & Darat'])->update(['moda' => 'Mobil']);
+
+        $withRelations = [
+            'items' => fn($q) => $q->orderBy('hari')->orderBy('urutan'),
+            'items.destinasi.wilayah',
+            'items.wisataAlam.wilayah',
+        ];
+
+        $itineraries = Itinerary::with($withRelations)
+            ->where('user_id', Auth::id())
+            ->latest()
+            ->get();
+
+        $rekomendasiItineraries = Itinerary::with($withRelations)
+            ->where('user_id', '!=', Auth::id())
+            ->latest()
+            ->take(4)
+            ->get();
+
+        return view('profil.rencana', compact('itineraries', 'rekomendasiItineraries'));
     }
 
     public function keamanan()
