@@ -131,6 +131,38 @@ h1, h2, h3, h4, h5, h6, .font-headline {
                 0px 4px 12px -2px rgba(43, 27, 23, 0.06);
 }
 
+.card-toba.card-toba-static:hover {
+    transform: none;
+    border-color: var(--toba-border);
+    box-shadow: 0px 4px 16px -2px rgba(43, 27, 23, 0.06),
+                0px 1px 3px 0px rgba(43, 27, 23, 0.04);
+}
+
+/* Section Rhythm & Editorial Breathing Room */
+.section-toba {
+    padding-top: clamp(2.75rem, 5vw, 4.5rem);
+    padding-bottom: clamp(2.75rem, 5vw, 4.5rem);
+}
+
+.bg-surface-soft {
+    background-color: var(--toba-surface-low);
+    border-top: 1px solid var(--toba-border);
+    border-bottom: 1px solid var(--toba-border);
+}
+
+.toba-input-soft {
+    background-color: var(--toba-surface-low) !important;
+    border: 1px solid var(--toba-border) !important;
+    border-radius: 10px;
+}
+
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
 /* Level 2 Surface Container (Beige/Warm Ivory) */
 .surface-container-toba {
     background-color: var(--toba-surface-container);
@@ -505,7 +537,7 @@ h1, h2, h3, h4, h5, h6, .font-headline {
 
 
 /* =========================================================
-   6. PAGINATION STYLING (TOBA DESIGN SYSTEM)
+   7. PAGINATION STYLING (TOBA DESIGN SYSTEM)
    ========================================================= */
 .pagination {
     gap: 6px;
@@ -550,7 +582,7 @@ nav[role="navigation"] svg {
 }
 
 /* =========================================================
-   7. PROPORTIONAL LIST VIEW & TAB PILLS
+   8. PROPORTIONAL LIST VIEW & TAB PILLS
    ========================================================= */
 .destinasi-list-mode .destinasi-card {
     flex-direction: row !important;
@@ -611,4 +643,44 @@ nav[role="navigation"] svg {
     min-width: 0;
     overflow-wrap: break-word;
     word-break: break-word;
+}
+
+/* =========================================================
+   9. KLASIFIKASI HALAL & ACCORDION MENU
+   ========================================================= */
+.halal-guide-box {
+    background-color: var(--toba-surface-low);
+    border: 1px solid var(--toba-border);
+    border-radius: 14px;
+}
+
+.toba-story-toggle {
+    background-color: var(--toba-secondary-light);
+    border: 1px solid rgba(201, 162, 75, 0.5);
+    border-radius: 12px;
+    padding: 0.65rem 0.95rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.toba-story-toggle:hover,
+.toba-story-toggle[aria-expanded="true"] {
+    background-color: #FAF0D7;
+    border-color: var(--toba-secondary);
+}
+
+.toba-story-toggle .toba-chevron {
+    color: var(--toba-primary);
+    transition: transform 0.25s ease;
+}
+
+.toba-story-toggle[aria-expanded="true"] .toba-chevron {
+    transform: rotate(180deg);
+}
+
+.destinasi-list-only {
+    display: none;
+}
+
+.destinasi-list-mode .destinasi-list-only {
+    display: block;
 }

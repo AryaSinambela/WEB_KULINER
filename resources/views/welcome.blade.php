@@ -4,47 +4,35 @@
 
 @section('content')
 <!-- 1. HERO SECTION -->
-<section class="hero-toba pt-4 pb-5">
+<section class="hero-toba section-toba">
     <div class="container-toba">
         <div class="row align-items-center g-4 g-lg-5">
             <!-- Kolom Kiri Hero -->
             <div class="col-lg-7">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                     <span class="badge-maroon-soft">KALDERA TOBA WARISAN UNESCO</span>
-                    <span class="text-muted small" style="font-size: 11px;">• DIREKTORI RESMI GASTRONOMI</span>
+                    <span class="text-muted small" style="font-size: 11px;">• KURASI ETNOGASTRONOMI BATAK</span>
                 </div>
 
-                <h1 class="fw-bold mb-3" style="font-size: clamp(30px, 3.6vw, 44px); line-height: 1.15; color: var(--toba-primary);">
+                <h1 class="fw-bold mb-3" style="font-size: clamp(30px, 3.6vw, 44px); line-height: 1.16; color: var(--toba-primary);">
                     Jelajahi Cita Rasa Pusaka &amp;<br class="d-none d-md-inline">
-                    Legenda Rasa Kawasan<br class="d-none d-md-inline">
+                    Filosofi Kuliner Kawasan<br class="d-none d-md-inline">
                     Danau Toba
                 </h1>
 
-                <p class="text-muted mb-3" style="font-size: 14.5px; line-height: 1.65; max-width: 560px;">
-                    Kumpulan kuliner khas pilihan yang sudah teruji keasliannya di sekitar Kaldera Toba. Temukan lapau tradisional, racikan rempah andaliman segar, arsik ikan mas pusaka, hingga kedai kopi legendaris lereng bukit.
+                <p class="text-muted mb-4" style="font-size: 15px; line-height: 1.7; max-width: 560px;">
+                    Direktori kuliner terkurasi di 7 kabupaten lingkar Danau Toba—lengkap dengan makna adat <em>Dalihan Na Tolu</em>, kejelasan status Halal hingga Non-Halal, serta penyusun rencana kunjungan wisata rasa.
                 </p>
 
-                <!-- Tombol Ajakan (CTA) Utama ke Jelajah & Peta Kuliner -->
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
-                    <a href="{{ route('jelajah') }}" class="btn btn-toba-primary px-4 py-2 d-inline-flex align-items-center gap-2">
-                        <i class="bi bi-compass-fill"></i>
-                        <span>Jelajah Kuliner</span>
-                    </a>
-                    <a href="{{ route('peta') }}" class="btn btn-toba-outlined px-4 py-2 d-inline-flex align-items-center gap-2">
-                        <i class="bi bi-map-fill"></i>
-                        <span>Buka Peta Kuliner</span>
-                    </a>
-                </div>
-
-                <!-- 2-Row Search Card (Sesuai Gambar Mockup) -->
-                <form action="{{ route('jelajah') }}" method="GET" class="card-toba p-3 mb-3">
-                    <div class="input-group border-bottom pb-2 mb-2" style="border-color: var(--toba-border) !important;">
+                <!-- Search Card Ramping dengan Filter Wilayah & Klasifikasi Halal -->
+                <form action="{{ route('jelajah') }}" method="GET" class="card-toba card-toba-static p-3 p-md-4 mb-3">
+                    <div class="input-group pb-3 mb-3 border-bottom" style="border-color: var(--toba-border) !important;">
                         <span class="input-group-text bg-transparent border-0 ps-1"><i class="bi bi-search text-maroon"></i></span>
-                        <input type="text" name="q" class="form-control border-0 shadow-none small" placeholder="Cari toko kuliner, hidangan (mis. Mie Gomak, Naniura, Arsik)...">
+                        <input type="text" name="q" class="form-control border-0 shadow-none" placeholder="Cari hidangan pusaka (Mie Gomak, Naniura, Arsik) atau nama kedai...">
                     </div>
                     <div class="row g-2 align-items-center">
                         <div class="col-sm-4">
-                            <select name="kabupaten" class="form-select form-select-sm border rounded-3 py-2" style="background-color: var(--toba-surface-low); border-color: var(--toba-border) !important;">
+                            <select name="kabupaten" class="form-select form-select-sm toba-input-soft py-2">
                                 <option value="">Semua Kabupaten</option>
                                 @foreach($wilayahs as $kab)
                                     <option value="{{ $kab }}">{{ $kab }}</option>
@@ -52,47 +40,47 @@
                             </select>
                         </div>
                         <div class="col-sm-4">
-                            <select name="otentik" class="form-select form-select-sm border rounded-3 py-2" style="background-color: var(--toba-surface-low); border-color: var(--toba-border) !important;">
-                                <option value="">Semua Kategori &amp; Status</option>
-                                <option value="1">★ Hanya Otentik Batak</option>
+                            <select name="status_halal" class="form-select form-select-sm toba-input-soft py-2">
+                                <option value="">Semua Status Halal</option>
+                                <option value="halal">✓ 100% Halal</option>
+                                <option value="halal_friendly">◐ Halal-Friendly</option>
+                                <option value="non_halal">● Non-Halal (Adat)</option>
                             </select>
                         </div>
                         <div class="col-sm-4">
                             <button type="submit" class="btn btn-toba-primary btn-sm w-100 py-2">
-                                Jelajah Destinasi <i class="bi bi-arrow-right ms-1"></i>
+                                Temukan Kuliner <i class="bi bi-arrow-right ms-1"></i>
                             </button>
                         </div>
                     </div>
                 </form>
 
-                <!-- Tag Rekomendasi -->
+                <!-- Akses Cepat Fitur Pembeda -->
                 <div class="d-flex flex-wrap align-items-center gap-2 small mb-4">
-                    <span class="text-muted fw-semibold" style="font-size: 11px;">Rekomendasi:</span>
-                    <a href="{{ route('jelajah', ['q' => 'Mie Gomak']) }}" class="chip-toba">#MieGomak</a>
-                    <a href="{{ route('jelajah', ['q' => 'Naniura']) }}" class="chip-toba">#Naniura</a>
-                    <a href="{{ route('jelajah', ['q' => 'Arsik']) }}" class="chip-toba">#ArsikIkanMas</a>
-                    <a href="{{ route('jelajah', ['q' => 'Kopi']) }}" class="chip-toba">#KopiLintong</a>
-                    <a href="{{ route('jelajah', ['otentik' => 1]) }}" class="badge-otentik text-decoration-none">#OtentikBatak</a>
+                    <a href="{{ route('jelajah', ['otentik' => 1]) }}" class="badge-otentik text-decoration-none">★ Kurasi Otentik Batak</a>
+                    <a href="{{ route('peta') }}" class="chip-toba"><i class="bi bi-map text-maroon"></i> Peta Rute A→B</a>
+                    <a href="{{ route('itinerary.index') }}" class="chip-toba"><i class="bi bi-calendar2-check text-maroon"></i> Rencana Kunjungan</a>
+                    <a href="{{ route('jelajah', ['q' => 'Andaliman']) }}" class="chip-toba">#Andaliman</a>
                 </div>
 
-                <!-- 3 Statistik Kotak -->
+                <!-- 3 Statistik Ringkas -->
                 <div class="row g-3" style="max-width: 540px;">
                     <div class="col-4">
-                        <div class="card-toba p-3">
+                        <div class="card-toba card-toba-static p-3">
                             <h4 class="fw-bold mb-0 text-maroon">{{ max($stats['destinasi'], 240) }}+</h4>
-                            <small class="text-muted d-block" style="font-size: 10.5px;">Destinasi Terkurasi</small>
+                            <small class="text-muted d-block" style="font-size: 11px;">Destinasi Terkurasi</small>
                         </div>
                     </div>
                     <div class="col-4">
-                        <div class="card-toba p-3">
+                        <div class="card-toba card-toba-static p-3">
                             <h4 class="fw-bold mb-0 text-maroon">{{ number_format(max($stats['ulasan_lokal'], 1800), 0, ',', '.') }}+</h4>
-                            <small class="text-muted d-block" style="font-size: 10.5px;">Ulasan Warga Lokal</small>
+                            <small class="text-muted d-block" style="font-size: 11px;">Ulasan Warga Lokal</small>
                         </div>
                     </div>
                     <div class="col-4">
-                        <div class="card-toba p-3">
-                            <h4 class="fw-bold mb-0 text-maroon">100%</h4>
-                            <small class="text-muted d-block" style="font-size: 10.5px;">Rasa Berbobot Adat</small>
+                        <div class="card-toba card-toba-static p-3">
+                            <h4 class="fw-bold mb-0 text-maroon">3 Tier</h4>
+                            <small class="text-muted d-block" style="font-size: 11px;">Klasifikasi Halal Jelas</small>
                         </div>
                     </div>
                 </div>
@@ -101,7 +89,7 @@
             <!-- Kolom Kanan Hero Highlight Card + Floating Callout -->
             <div class="col-lg-5">
                 <div class="position-relative">
-                    <div class="card-toba p-2 position-relative overflow-hidden" style="background-color: var(--toba-primary); border-radius: 20px;">
+                    <div class="card-toba card-toba-static p-2 position-relative overflow-hidden" style="background-color: var(--toba-primary); border-radius: 20px;">
                         <span class="badge-otentik position-absolute top-0 start-0 m-3 shadow-sm" style="z-index: 3;">
                             <i class="bi bi-award-fill text-warning me-1"></i> KULINER OTENTIK BATAK
                         </span>
@@ -134,31 +122,11 @@
                 </div>
             </div>
         </div>
-
-        <!-- Strip Info Navigasi Peta di Bawah Hero (Sesuai Mockup) -->
-        <div class="card-toba p-3 px-4 mt-5 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <div class="d-flex align-items-center gap-3">
-                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                     style="width: 38px; height: 38px; background-color: var(--toba-secondary-light); color: var(--toba-on-secondary);">
-                    <i class="bi bi-compass-fill fs-5"></i>
-                </div>
-                <div>
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                        <h6 class="fw-bold mb-0 small">Jelajah Geospasial &amp; Rute A→B Aktif</h6>
-                        <span class="badge-maroon-soft" style="font-size: 9px;">NAVIGASI KALDERA TOBA</span>
-                    </div>
-                    <small class="text-muted" style="font-size: 12px;">Peta multi-layer interaktif dengan pencarian titik awal &amp; tujuan siap memandu perjalanan Anda menuju toko kuliner.</small>
-                </div>
-            </div>
-            <a href="{{ route('peta') }}" class="btn btn-toba-secondary btn-sm px-3 py-2 text-nowrap">
-                <i class="bi bi-sliders me-1"></i> Atur Mode Peta
-            </a>
-        </div>
     </div>
 </section>
 
-<!-- 2. 6 PILAR KATEGORI WARISAN KULINER (3x2 GRID DENGAN BADGE KONTEKS DI ATAS FOTO) -->
-<section class="py-5">
+<!-- 2. 6 PILAR KATEGORI WARISAN KULINER -->
+<section class="section-toba">
     <div class="container-toba">
         <div class="row align-items-end mb-4 g-3">
             <div class="col-lg-7">
@@ -215,8 +183,8 @@
     </div>
 </section>
 
-<!-- 3. SOROTAN DESTINASI "OTENTIK BATAK" (4 KOLOM SESUAI MOCKUP) -->
-<section class="py-5">
+<!-- 3. SOROTAN DESTINASI "OTENTIK BATAK" (KARTU RAMPING) -->
+<section class="section-toba">
     <div class="container-toba">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
             <div>
@@ -224,7 +192,7 @@
                 <h2 class="fw-bold mb-1" style="color: var(--toba-primary);">Sorotan Destinasi "Otentik Batak"</h2>
                 <p class="text-muted small mb-0">Toko &amp; rumah makan yang menjaga kemurnian resep leluhur, bahan lokal, serta nilai cerita budaya.</p>
             </div>
-            <a href="{{ route('jelajah', ['otentik' => 1]) }}" class="fw-bold text-decoration-none small text-maroon">
+            <a href="{{ route('jelajah', ['otentik' => 1]) }}" class="fw-bold text-decoration-none small text-maroon text-nowrap">
                 Lihat Semua {{ max($stats['destinasi'], 10) }}+ Destinasi <i class="bi bi-arrow-right"></i>
             </a>
         </div>
@@ -234,7 +202,6 @@
                 <div class="col-12 col-sm-6 col-lg-3">
                     <div class="card-toba h-100 overflow-hidden d-flex flex-column">
                         <div class="destinasi-card-img-wrap">
-                            <!-- Placeholder Fallback Elemen (selalu ada di latar belakang jika gambar kosong / gagal dimuat) -->
                             <div class="destinasi-placeholder-fallback">
                                 <div class="placeholder-icon-circle">
                                     <i class="bi bi-shop"></i>
@@ -243,7 +210,6 @@
                                 <span class="placeholder-subtitle"><i class="bi bi-patch-check-fill text-warning me-1"></i>Kuliner Kaldera Toba</span>
                             </div>
 
-                            <!-- Gambar Utama Destinasi -->
                             @if(!empty($item->url_foto_utama))
                                 <img src="{{ $item->url_foto_utama }}"
                                      class="destinasi-card-img"
@@ -252,41 +218,42 @@
                                      onerror="this.onerror=null; this.remove();">
                             @endif
 
-                            <!-- Lencana / Badge -->
-                            <div class="destinasi-badge-wrap d-flex flex-wrap gap-1">
-                                <span class="badge-otentik shadow-sm" style="font-size: 9.5px;">★ OTENTIK BATAK</span>
-                                <span class="badge {{ $item->badge_halal_class }} rounded-pill shadow-sm" style="font-size: 9.5px;">{{ $item->badge_halal_short }}</span>
-                                <span class="badge bg-success rounded-pill shadow-sm" style="font-size: 9px;">BUKA • {{ $item->jam_buka ? substr($item->jam_buka, 0, 5) : '08:00' }} WIB</span>
-                            </div>
+                            {{-- Maksimal 2 badge terpisah kiri-atas & kanan-atas agar foto lega --}}
+                            <span class="badge-otentik position-absolute top-0 start-0 m-2 shadow-sm" style="z-index: 3; font-size: 9.5px;">
+                                ★ Otentik
+                            </span>
+                            <span class="badge {{ $item->badge_halal_class }} rounded-pill position-absolute top-0 end-0 m-2 shadow-sm" style="z-index: 3; font-size: 10px;">
+                                {{ $item->badge_halal_short }}
+                            </span>
                         </div>
 
-                        <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between" style="min-width: 0;">
+                        <div class="p-3 p-xl-4 d-flex flex-column flex-grow-1 justify-content-between" style="min-width: 0;">
                             <div>
-                                <small class="text-muted d-block mb-1 text-truncate" style="font-size: 11px;">
+                                <small class="text-muted d-block mb-1 text-truncate" style="font-size: 11.5px;">
                                     <i class="bi bi-geo-alt-fill text-maroon"></i> {{ $item->wilayah->nama_kecamatan ?? '' }}, Kab. {{ $item->wilayah->kabupaten ?? '' }}
                                 </small>
-                                <h6 class="fw-bold mb-1" style="font-size: 15px; line-height: 1.35;">
+                                <h6 class="fw-bold mb-2 line-clamp-2" style="font-size: 15.5px; line-height: 1.35;">
                                     <a href="{{ route('destinasi.show', $item) }}" class="text-decoration-none text-dark">{{ $item->nama }}</a>
                                 </h6>
-                                <p class="text-muted small mb-3" style="font-size: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                <p class="text-muted small mb-3 line-clamp-2" style="font-size: 12.5px; line-height: 1.55;">
                                     {{ $item->deskripsi }}
                                 </p>
                             </div>
 
-                            <div class="pt-2 border-top" style="border-color: var(--toba-border) !important;">
-                                <div class="d-flex justify-content-between align-items-center gap-2 small mb-2">
+                            <div class="pt-3 border-top" style="border-color: var(--toba-border) !important;">
+                                <div class="d-flex justify-content-between align-items-center gap-2 small mb-3">
                                     <span class="text-nowrap">
                                         <strong class="text-maroon">Rp {{ number_format($item->harga_min ?? 15000, 0, ',', '.') }}</strong>
                                         <span class="text-muted" style="font-size: 11px;">/ porsi</span>
                                     </span>
-                                    <span class="badge-otentik py-1 px-2 text-nowrap" style="font-size: 10.5px;">★ {{ $item->rating_lokal ?: '4.9' }} (Lokal)</span>
+                                    <span class="badge-otentik py-1 px-2 text-nowrap" style="font-size: 10.5px;">★ {{ $item->rating_lokal ?: '4.9' }} Lokal</span>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
-                                    <a href="{{ route('destinasi.show', $item) }}" class="btn btn-toba-primary btn-sm flex-grow-1 py-2 d-inline-flex align-items-center justify-content-center text-nowrap" style="font-size: 12px; line-height: 1.25;">
-                                        Buka Toko
+                                    <a href="{{ route('destinasi.show', $item) }}" class="btn btn-toba-primary btn-sm flex-grow-1 py-2 d-inline-flex align-items-center justify-content-center text-nowrap" style="font-size: 12px;">
+                                        Detail &amp; Cerita
                                     </a>
-                                    <a href="{{ route('itinerary.index') }}" class="btn btn-toba-secondary btn-sm px-2 py-2 d-inline-flex align-items-center justify-content-center" title="Lihat Daftar Rencana Kunjungan" style="font-size: 12px; line-height: 1.25;">
-                                        <i class="bi bi-bookmark-plus-fill"></i>
+                                    <a href="{{ route('itinerary.index') }}" class="btn btn-toba-secondary btn-sm px-3 py-2 d-inline-flex align-items-center justify-content-center" title="Lihat Rencana Kunjungan">
+                                        <i class="bi bi-bookmark-plus"></i>
                                     </a>
                                 </div>
                             </div>
@@ -295,7 +262,7 @@
                 </div>
             @empty
                 <div class="col-12">
-                    <div class="card-toba p-4 text-center text-muted small">
+                    <div class="card-toba card-toba-static p-4 text-center text-muted small">
                         Belum ada destinasi otentik Batak yang ditampilkan saat ini.
                     </div>
                 </div>
@@ -304,10 +271,10 @@
     </div>
 </section>
 
-<!-- 4. GEOSPASIAL & RUTE RASA (PETA EKSPLORASI 7 KABUPATEN LINGKAR DANAU) -->
-<section class="py-4">
+<!-- 5. GEOSPASIAL & RUTE RASA (PETA EKSPLORASI 7 KABUPATEN LINGKAR DANAU) -->
+<section class="section-toba bg-surface-soft">
     <div class="container-toba">
-        <div class="surface-container-toba p-4 p-lg-5">
+        <div class="card-toba card-toba-static p-4 p-lg-5">
             <div class="row align-items-center g-4">
                 <div class="col-lg-5">
                     <small class="fw-bold text-uppercase text-maroon d-block mb-1" style="font-size: 11px; letter-spacing: 0.04em;">
@@ -369,18 +336,18 @@
     </div>
 </section>
 
-<!-- 5. STANDAR KURASI GASTRONOMI DANAU TOBA -->
-<section class="py-5">
+<!-- 6. STANDAR KURASI & PANDUAN KLASIFIKASI HALAL TOBA -->
+<section class="section-toba">
     <div class="container-toba">
-        <div class="text-center mb-4">
-            <span class="badge-maroon-soft mb-2 d-inline-block">METODOLOGI PENILAIAN BERBOBOT</span>
+        <div class="text-center mb-5">
+            <span class="badge-maroon-soft mb-2 d-inline-block">METODOLOGI KURASI &amp; TRANSPARANSI</span>
             <h2 class="fw-bold mb-2" style="color: var(--toba-primary);">Standar Kurasi Gastronomi Danau Toba</h2>
             <p class="text-muted small mx-auto mb-0" style="max-width: 620px;">
-                Kami menjaga keaslian warisan kuliner Batak melalui proses verifikasi berlapis dan sistem penilaian yang adil bagi wisatawan maupun masyarakat lokal.
+                Kami menjaga keaslian warisan kuliner Batak melalui verifikasi budaya, bobot penilaian warga lokal, serta kejelasan status kehalalan di kawasan majemuk Danau Toba.
             </p>
         </div>
 
-        <div class="row g-4">
+        <div class="row g-4 mb-4">
             <div class="col-md-4">
                 <div class="surface-container-toba p-4 h-100">
                     <div class="rounded-3 d-inline-flex align-items-center justify-content-center mb-3"
@@ -389,7 +356,7 @@
                     </div>
                     <h5 class="fw-bold mb-2 text-maroon" style="font-size: 17px;">4 Pilar Kurasi Adat</h5>
                     <p class="text-muted small mb-0" style="line-height: 1.65;">
-                        Setiap pengajuan "Kuliner Otentik Batak" dinilai dari keaslian resep turun-temurun, pemakaian rempah lokal (andaliman/asam jungga), teknik masak tradisional, serta cerita budaya di setiap menu.
+                        Setiap pengajuan "Kuliner Otentik Batak" dinilai dari keaslian resep turun-temurun, rempah lokal (andaliman/asam jungga), teknik masak tradisional, dan cerita budayanya.
                     </p>
                 </div>
             </div>
@@ -401,7 +368,7 @@
                     </div>
                     <h5 class="fw-bold mb-2 text-maroon" style="font-size: 17px;">Bobot Ulasan Warga Lokal 1.5x</h5>
                     <p class="text-muted small mb-0" style="line-height: 1.65;">
-                        Ulasan dari warga lokal terverifikasi memiliki bobot 1.5x dibanding wisatawan umum (1.0x) untuk memastikan standar cita rasa asli Batak tidak terdistorsi oleh selera komersial semata.
+                        Ulasan warga lokal terverifikasi memiliki bobot 1.5x dibanding wisatawan umum (1.0x) agar standar cita rasa asli Batak tidak terdistorsi oleh selera komersial semata.
                     </p>
                 </div>
             </div>
@@ -411,19 +378,51 @@
                          style="width: 44px; height: 44px; background-color: var(--toba-primary-fixed); color: var(--toba-primary);">
                         <i class="bi bi-sign-turn-right-fill fs-5"></i>
                     </div>
-                    <h5 class="fw-bold mb-2 text-maroon" style="font-size: 17px;">Penyusun Rute Cerdas &amp; Peta</h5>
+                    <h5 class="fw-bold mb-2 text-maroon" style="font-size: 17px;">Rencana Kunjungan &amp; Peta A→B</h5>
                     <p class="text-muted small mb-0" style="line-height: 1.65;">
-                        Rangkai perjalanan kuliner Anda berdampingan langsung dengan jadwal wisata alam (Bukit Holbung, Pantai Bulbul, Salib Kasih) lengkap dengan navigasi rute jalan raya Titik Awal ke Tujuan.
+                        Rangkai perjalanan kuliner berdampingan dengan jadwal wisata alam (Bukit Holbung, Pantai Bulbul, Salib Kasih) lengkap dengan navigasi rute jalan raya.
                     </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panduan Klasifikasi 3 Status Halal Kawasan Toba -->
+        <div class="halal-guide-box p-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+                <div>
+                    <h6 class="fw-bold mb-0" style="color: var(--toba-primary);">
+                        <i class="bi bi-patch-check-fill text-success me-1"></i> Transparansi Klasifikasi Halal Kawasan Toba
+                    </h6>
+                    <small class="text-muted">Klik salah satu klasifikasi untuk langsung menyaring destinasi sesuai preferensi Anda.</small>
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <a href="{{ route('jelajah', ['status_halal' => 'halal']) }}" class="text-decoration-none d-block bg-white p-3 rounded-3 border h-100">
+                        <span class="badge bg-success rounded-pill mb-2">100% Halal</span>
+                        <p class="small text-muted mb-0" style="line-height: 1.55;">Bahan, bumbu, dan pengolahan seluruhnya halal tanpa bahan terlarang.</p>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="{{ route('jelajah', ['status_halal' => 'halal_friendly']) }}" class="text-decoration-none d-block bg-white p-3 rounded-3 border h-100">
+                        <span class="badge bg-info text-dark rounded-pill mb-2">Halal-Friendly</span>
+                        <p class="small text-muted mb-0" style="line-height: 1.55;">Bebas daging babi &amp; lard; umumnya lapau ikan/kopi tradisional kawasan Toba.</p>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="{{ route('jelajah', ['status_halal' => 'non_halal']) }}" class="text-decoration-none d-block bg-white p-3 rounded-3 border h-100">
+                        <span class="badge bg-danger rounded-pill mb-2">Non-Halal (Kuliner Adat)</span>
+                        <p class="small text-muted mb-0" style="line-height: 1.55;">Menyajikan hidangan tradisi khas non-halal (mis. panggang atau saksang babi).</p>
+                    </a>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- 6. ULASAN & KESAKSIAN RASA TERKINI -->
+<!-- 7. ULASAN & KESAKSIAN RASA TERKINI -->
 @if($ulasanTerkini->count() > 0)
-<section class="py-4">
+<section class="section-toba bg-surface-soft">
     <div class="container-toba">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
             <div>
@@ -436,7 +435,7 @@
         <div class="row g-4">
             @foreach($ulasanTerkini as $ul)
                 <div class="col-md-6">
-                    <div class="card-toba p-4 h-100 d-flex flex-column justify-content-between">
+                    <div class="card-toba card-toba-static p-4 h-100 d-flex flex-column justify-content-between">
                         <div>
                             <div class="d-flex justify-content-between align-items-start mb-3">
                                 <div class="d-flex align-items-center gap-3">
@@ -471,8 +470,8 @@
 </section>
 @endif
 
-<!-- 7. DUAL CTA BANNER (WISATAWAN & MITRA UMKM SESUAI MOCKUP) -->
-<section class="py-5">
+<!-- 8. DUAL CTA BANNER (RENCANA KUNJUNGAN & MITRA UMKM) -->
+<section class="section-toba">
     <div class="container-toba">
         <div class="row g-4">
             <div class="col-lg-7">
@@ -480,21 +479,43 @@
                      style="background: linear-gradient(135deg, #6B0119 0%, #8B1E2D 100%);">
                     <div>
                         <span class="badge rounded-pill px-3 py-1 mb-3" style="background: rgba(255,255,255,0.15); font-size: 10px; letter-spacing: 0.05em;">
-                            RENCANAKAN PERJALANAN KULINER
+                            RENCANA KUNJUNGAN WISATA KULINER
                         </span>
-                        <h3 class="font-headline text-white fw-bold mb-2">Mulai Rancang Petualangan Rasa Danau Toba Anda</h3>
-                        <p class="text-white-50 small mb-4" style="max-width: 500px; line-height: 1.65;">
-                            Simpan destinasi favorit, gabungkan dengan jadwal kunjungan wisata alam, dan bagikan ulasan otentik Anda bersama komunitas.
+                        <h3 class="font-headline text-white fw-bold mb-2">Rancang Perjalanan Rasa &amp; Wisata Alam Toba</h3>
+                        <p class="text-white-50 small mb-4" style="max-width: 520px; line-height: 1.65;">
+                            Susun jadwal singgah kuliner Anda dari satu kabupaten ke kabupaten lain tanpa bingung rute maupun status kehalalan.
                         </p>
+
+                        <!-- Alur 3 Langkah Singkat -->
+                        <div class="row g-2 mb-4 small">
+                            <div class="col-sm-4">
+                                <div class="p-2 px-3 rounded-3" style="background: rgba(255,255,255,0.1);">
+                                    <strong class="d-block text-warning">1. Pilih Destinasi</strong>
+                                    <span class="text-white-50" style="font-size: 11px;">Filter otentik &amp; status halal</span>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="p-2 px-3 rounded-3" style="background: rgba(255,255,255,0.1);">
+                                    <strong class="d-block text-warning">2. Atur Jam Singgah</strong>
+                                    <span class="text-white-50" style="font-size: 11px;">Gabung dengan wisata alam</span>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="p-2 px-3 rounded-3" style="background: rgba(255,255,255,0.1);">
+                                    <strong class="d-block text-warning">3. Navigasi Rute A→B</strong>
+                                    <span class="text-white-50" style="font-size: 11px;">Panduan jalur peta interaktif</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="d-flex flex-wrap gap-2">
                         <a href="{{ route('itinerary.index') }}" class="btn btn-toba-gold px-4 py-2 small">Buat Rencana Kunjungan</a>
-                        <a href="{{ route('register') }}" class="btn btn-outline-light px-4 py-2 small rounded-3">Daftar Akun Penjelajah</a>
+                        <a href="{{ route('jelajah') }}" class="btn btn-outline-light px-4 py-2 small rounded-3">Cari Destinasi Dulu</a>
                     </div>
                 </div>
             </div>
             <div class="col-lg-5">
-                <div class="card-toba p-4 p-lg-5 h-100 d-flex flex-column justify-content-between">
+                <div class="card-toba card-toba-static p-4 p-lg-5 h-100 d-flex flex-column justify-content-between">
                     <div>
                         <div class="rounded-3 d-inline-flex align-items-center justify-content-center mb-3"
                              style="width: 40px; height: 40px; background-color: var(--toba-secondary-light); color: var(--toba-on-secondary);">
