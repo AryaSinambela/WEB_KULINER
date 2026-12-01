@@ -342,7 +342,7 @@
                 <div id="routeApiResultPanel" class="p-3 rounded-4 border" style="background-color: var(--toba-neutral);">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <strong class="small text-dark">
-                            <i class="bi bi-Compass text-maroon me-1"></i> Rincian Segmen &amp; Panduan Jalan Raya (OSRM Route API)
+                            <i class="bi bi-compass text-maroon me-1"></i> Rincian Segmen &amp; Panduan Jalan Raya (OSRM Route API)
                         </strong>
                         <span class="badge bg-success" style="font-size: 10px;">LIVE ROUTE API</span>
                     </div>
