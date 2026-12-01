@@ -50,6 +50,11 @@ class JelajahController extends Controller
             $query->where('is_otentik_batak', true);
         }
 
+        // Filter Status Halal
+        if ($request->filled('status_halal') && in_array($request->status_halal, ['halal', 'halal_friendly', 'non_halal'], true)) {
+            $query->where('status_halal', $request->status_halal);
+        }
+
         // Pengurutan
         $sort = $request->get('sort', 'rekomendasi');
         if ($sort === 'harga_asc') {

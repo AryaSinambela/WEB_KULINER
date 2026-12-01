@@ -97,6 +97,7 @@ class DatabaseSeeder extends Seeder
                 'jam_buka' => '06:30:00',
                 'jam_tutup' => '16:30:00',
                 'is_otentik_batak' => true,
+                'status_halal' => 'halal',
                 'menus' => [
                     [
                         'nama_menu' => 'Mie Gomak Kuah Santan Andaliman',
@@ -152,6 +153,7 @@ class DatabaseSeeder extends Seeder
                 'jam_buka' => '09:30:00',
                 'jam_tutup' => '20:30:00',
                 'is_otentik_batak' => true,
+                'status_halal' => 'halal_friendly',
                 'menus' => [
                     [
                         'nama_menu' => 'Dekke Naniura Ikan Mas Asam Jungga',
@@ -207,6 +209,7 @@ class DatabaseSeeder extends Seeder
                 'jam_buka' => '08:00:00',
                 'jam_tutup' => '21:00:00',
                 'is_otentik_batak' => true,
+                'status_halal' => 'halal_friendly',
                 'menus' => [
                     [
                         'nama_menu' => 'Dekke Na Niarsik Ikan Mas Adat Utuh',
@@ -250,6 +253,7 @@ class DatabaseSeeder extends Seeder
                 'jam_buka' => '10:00:00',
                 'jam_tutup' => '20:00:00',
                 'is_otentik_batak' => true,
+                'status_halal' => 'non_halal',
                 'menus' => [
                     [
                         'nama_menu' => 'Saksang & Lomok-Lomok Rempah Andaliman',
@@ -293,6 +297,7 @@ class DatabaseSeeder extends Seeder
                 'jam_buka' => '06:00:00',
                 'jam_tutup' => '19:00:00',
                 'is_otentik_batak' => true,
+                'status_halal' => 'halal',
                 'menus' => [
                     [
                         'nama_menu' => 'Lapet Bulung Pisang Gula Aren (Isi 5)',
@@ -348,6 +353,7 @@ class DatabaseSeeder extends Seeder
                 'jam_buka' => '06:00:00',
                 'jam_tutup' => '21:00:00',
                 'is_otentik_batak' => true,
+                'status_halal' => 'halal',
                 'menus' => [
                     [
                         'nama_menu' => 'Ombus-Ombus Panas Gula Merah (Seporsi 5 Buah)',
@@ -391,6 +397,7 @@ class DatabaseSeeder extends Seeder
                 'jam_buka' => '08:00:00',
                 'jam_tutup' => '21:00:00',
                 'is_otentik_batak' => true,
+                'status_halal' => 'halal',
                 'menus' => [
                     [
                         'nama_menu' => 'V60 Manual Brew Arabika Lintong Blue Batak',
@@ -434,6 +441,7 @@ class DatabaseSeeder extends Seeder
                 'jam_buka' => '07:00:00',
                 'jam_tutup' => '21:00:00',
                 'is_otentik_batak' => true,
+                'status_halal' => 'halal',
                 'menus' => [
                     [
                         'nama_menu' => 'Kacang Sihobuk Sangrai Pasir Gunung (Kaleng Besar)',
@@ -477,6 +485,7 @@ class DatabaseSeeder extends Seeder
                 'jam_buka' => '09:00:00',
                 'jam_tutup' => '22:00:00',
                 'is_otentik_batak' => true,
+                'status_halal' => 'halal',
                 'menus' => [
                     [
                         'nama_menu' => 'Ikan Pora-Pora Goreng Tepung Renyah Sambal Andaliman',
@@ -520,6 +529,7 @@ class DatabaseSeeder extends Seeder
                 'jam_buka' => '08:30:00',
                 'jam_tutup' => '21:30:00',
                 'is_otentik_batak' => true,
+                'status_halal' => 'halal_friendly',
                 'menus' => [
                     [
                         'nama_menu' => 'Dali Ni Horbo (Tahu Susu Kerbau Masak Arsik)',

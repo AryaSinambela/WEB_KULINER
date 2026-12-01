@@ -50,10 +50,20 @@
                     <label class="form-label small fw-bold">Kategori Kuliner Utama *</label>
                     <select name="kategori_id" class="form-select" required>
                         @foreach($kategoris as $k)
-                            <option value="{{ $k->id }}">{{ $k->nama }}</option>
+                            <option value="{{ $k->id }}" {{ old('kategori_id') == $k->id ? 'selected' : '' }}>{{ $k->nama }}</option>
                         @endforeach
                     </select>
                 </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Status Kehalalan Hidangan *</label>
+                <select name="status_halal" class="form-select" required>
+                    <option value="halal" {{ old('status_halal') === 'halal' ? 'selected' : '' }}>100% Halal / Muslim Friendly</option>
+                    <option value="halal_friendly" {{ old('status_halal', 'halal_friendly') === 'halal_friendly' ? 'selected' : '' }}>Halal-Friendly (Bebas Babi/Lard)</option>
+                    <option value="non_halal" {{ old('status_halal') === 'non_halal' ? 'selected' : '' }}>Non-Halal (Menu Tradisi)</option>
+                </select>
+                @error('status_halal') <small class="text-danger">{{ $message }}</small> @enderror
             </div>
 
             <div class="mb-3">

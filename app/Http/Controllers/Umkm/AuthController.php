@@ -35,6 +35,7 @@ class AuthController extends Controller
             'nomor_telepon' => 'required|string|max:20',
             'wilayah_id'    => 'required|exists:wilayah,id',
             'kategori_id'   => 'required|exists:kategori_makanan,id',
+            'status_halal'  => 'required|in:halal,halal_friendly,non_halal',
             'alamat'        => 'required|string|max:255',
             'password'      => 'required|string|min:6|confirmed',
         ]);
@@ -53,6 +54,7 @@ class AuthController extends Controller
                 'pemilik_id'        => $u->id,
                 'wilayah_id'        => $validated['wilayah_id'],
                 'kategori_id'       => $validated['kategori_id'],
+                'status_halal'      => $validated['status_halal'],
                 'nama'              => $validated['nama_usaha'],
                 'alamat'            => $validated['alamat'],
                 'latitude'          => 2.3338000,

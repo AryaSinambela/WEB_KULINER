@@ -7,7 +7,27 @@ use Illuminate\Database\Eloquent\Model;
 class Destinasi extends Model
 {
     protected $table = 'destinasi';
-    protected $guarded = ['id'];
+
+    protected $fillable = [
+        'pemilik_id',
+        'wilayah_id',
+        'kategori_id',
+        'nama',
+        'deskripsi',
+        'alamat',
+        'latitude',
+        'longitude',
+        'harga_min',
+        'harga_max',
+        'jam_buka',
+        'jam_tutup',
+        'is_otentik_batak',
+        'status_halal',
+        'status_verifikasi',
+        'diverifikasi_oleh',
+        'diverifikasi_pada',
+        'catatan_verifikasi',
+    ];
 
     protected $casts = [
         'is_otentik_batak' => 'boolean',
@@ -75,9 +95,53 @@ class Destinasi extends Model
         return round($this->ulasans()->where('tipe_penilai', 'lokal')->avg('rating_umum') ?? 0, 1);
     }
 
-    public function getUrlFotoUtamaAttribute(): string
+    // Accessor Multi-Kriteria Rating (Rasa, Nilai/Harga, Keotentikan)
+    public function getRatingRasaAttribute()
+    {
+        return round($this->ulasans()->avg('rating_rasa') ?? 0, 1);
+    }
+
+    public function getRatingHargaAttribute()
+    {
+        return round($this->ulasans()->avg('rating_harga') ?? 0, 1);
+    }
+
+    public function getRatingKeotentikanAttribute()
+    {
+        return round($this->ulasans()->avg('rating_keotentikan') ?? 0, 1);
+    }
+
+    // Status & Badge Halal
+    public function getLabelHalalAttribute(): string
+    {
+        return match ($this->status_halal) {
+            'halal' => '100% Halal / Muslim Friendly',
+            'non_halal' => 'Non-Halal (Menu Tradisi)',
+            default => 'Halal-Friendly (Bebas Babi/Lard)',
+        };
+    }
+
+    public function getBadgeHalalClassAttribute(): string
+    {
+        return match ($this->status_halal) {
+            'halal' => 'bg-success text-white',
+            'non_halal' => 'bg-danger text-white',
+            default => 'bg-info text-dark',
+        };
+    }
+
+    public function getBadgeHalalShortAttribute(): string
+    {
+        return match ($this->status_halal) {
+            'halal' => 'Halal',
+            'non_halal' => 'Non-Halal',
+            default => 'Halal-Friendly',
+        };
+    }
+
+    public function getUrlFotoUtamaAttribute(): ?string
     {
         $path = $this->fotoUtama?->path_foto ?? $this->fotos->first()?->path_foto;
-        return FotoDestinasi::resolveImageUrl($path, 'images/default/placeholder-toko.svg');
+        return FotoDestinasi::resolveImageUrl($path);
     }
 }

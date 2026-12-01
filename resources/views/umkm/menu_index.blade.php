@@ -23,34 +23,35 @@
             @endphp
             <div class="col-md-6">
                 <div class="card-toba h-100 overflow-hidden d-flex flex-column">
-                    <div class="destinasi-card-img-wrap" style="height: 175px;">
+                    <div class="destinasi-card-img-wrap">
                         <div class="destinasi-placeholder-fallback">
                             <div class="placeholder-icon-circle">
                                 <i class="bi bi-cup-hot"></i>
                             </div>
                             <span class="placeholder-title">{{ $menu->nama_menu }}</span>
+                            <span class="placeholder-subtitle">Menu Khas Toba</span>
                         </div>
                         @if(!empty($menu->url_foto))
                             <img src="{{ $menu->url_foto }}" 
-                                 class="destinasi-card-img border-bottom" 
+                                 class="destinasi-card-img" 
                                  alt="{{ $menu->nama_menu }}"
                                  loading="lazy"
-                                 onerror="this.onerror=null; this.style.display='none';">
+                                 onerror="this.onerror=null; this.remove();">
                         @endif
                     </div>
-                    <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
-                        <div>
+                    <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between menu-card-body">
+                        <div class="min-w-0">
                             <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                                <h6 class="fw-bold mb-0">{{ $menu->nama_menu }}</h6>
-                                <span class="badge bg-dark rounded-pill">Rp {{ number_format($menu->harga, 0, ',', '.') }}</span>
+                                <h6 class="fw-bold mb-0 flex-grow-1 min-w-0 text-break">{{ $menu->nama_menu }}</h6>
+                                <span class="badge bg-dark rounded-pill flex-shrink-0 text-nowrap">Rp {{ number_format($menu->harga, 0, ',', '.') }}</span>
                             </div>
-                            <p class="text-muted small mb-2">{{ $menu->deskripsi }}</p>
+                            <p class="text-muted small mb-2 text-break">{{ $menu->deskripsi }}</p>
 
                             @if($ceritaMenu)
-                                <div class="p-2 rounded-3 border mb-3 small" style="background-color: var(--toba-neutral);">
-                                    <span class="badge-otentik mb-1 d-inline-block" style="font-size: 9.5px;">CERITA BUDAYA MENU</span>
-                                    <strong class="d-block text-dark">{{ $ceritaMenu->judul }}</strong>
-                                    <span class="text-muted d-block" style="font-size: 11.5px;">{{ $ceritaMenu->asal_usul }}</span>
+                                <div class="p-2 rounded-3 border mb-3 small menu-story-box">
+                                    <span class="badge-otentik mb-1" style="font-size: 9.5px;">CERITA BUDAYA MENU</span>
+                                    <strong class="d-block text-dark text-break">{{ $ceritaMenu->judul }}</strong>
+                                    <span class="text-muted d-block text-break" style="font-size: 11.5px;">{{ $ceritaMenu->asal_usul }}</span>
                                 </div>
                             @endif
                         </div>

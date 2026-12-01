@@ -1,0 +1,269 @@
+DOKUMEN PERANCANGAN UI/UX
+Sistem Informasi Pemetaan & Rating Destinasi Wisata Kuliner Wilayah Toba
+Kelompok 10
+Praktikum Sistem Informasi
+Cakupan Dokumen: Fase 1 (Empathize & Discover) — Fase 2 (Define) — Fase 3 (Ideate) — Fase 4 (Design) — Sitemap — Analisis Fitur Pembeda
+1. Pendahuluan
+1.1 Latar Belakang
+Kawasan Danau Toba dan sekitarnya (Balige, Laguboti, Parapat, Samosir, Tarutung, Siborong-borong, dll.) memiliki ribuan kuliner khas — mie gomak, arsik, naniura, saksang, itak gurgur, kopi Sidikalang/Lintong, hingga rumah makan kaki lima di pinggir danau — namun sebarannya tidak terdokumentasi secara terpusat dan terpercaya. Wisatawan yang datang untuk agenda wisata alam (Kaldera Toba, Geosite) kesulitan menemukan destinasi kuliner otentik karena mengandalkan Google Maps (data umum, tidak fokus kuliner lokal) atau rekomendasi mulut ke mulut yang tidak konsisten.
+1.2 Rumusan Masalah
+Informasi destinasi kuliner khas Batak Toba tersebar dan tidak terverifikasi.
+Tidak ada sistem rating yang mempertimbangkan konteks lokal (keotentikan resep, kehalalan, harga wisatawan vs lokal).
+UMKM kuliner lokal minim visibilitas digital dibanding rumah makan besar/waralaba.
+Wisatawan asing/luar daerah kesulitan memahami menu berbahasa/istilah lokal (mis. "na so boi dila", "dengke", "napinadar").
+1.3 Tujuan Sistem
+Membangun platform pemetaan (mapping) dan rating destinasi wisata kuliner berbasis web yang membantu wisatawan menemukan, menilai, dan merencanakan kunjungan kuliner di wilayah Toba, sekaligus menjadi etalase digital bagi pelaku UMKM kuliner lokal.
+1.4 Metodologi Perancangan
+Dokumen ini disusun mengikuti pendekatan Design Thinking empat fase:
+Fase
+Fokus
+Fase 1
+Memahami pengguna & pasar (Empathize/Discover)
+Fase 2
+Merumuskan masalah inti (Define)
+Fase 3
+Menghasilkan ide & alur sistem (Ideate)
+Fase 4
+Merancang antarmuka & sistem interaksi (Design)
+2. Fase 1 — Empathize & Discover
+2.1 Requirement Gathering
+Kebutuhan Fungsional (garis besar hasil requirement awal):
+Pengguna dapat mencari dan melihat destinasi kuliner berdasarkan peta interaktif.
+Pengguna dapat memberi rating & ulasan pada destinasi.
+Pemilik UMKM dapat mendaftarkan/mengelola profil usahanya.
+Admin dapat memverifikasi (validasi) data destinasi baru agar kredibel.
+Sistem menyediakan filter berdasarkan jenis makanan, harga, jarak, dan jam buka.
+Kebutuhan Non-Fungsional:
+Peta harus tetap cepat dimuat meski koneksi daerah wisata sering lambat (perlu mode ringan/low-bandwidth).
+Antarmuka harus ramah untuk wisatawan awam (bukan hanya warga lokal).
+Data dan ulasan harus tervalidasi untuk mencegah rating palsu.
+2.2 Desk Research
+Studi literatur & observasi terhadap:
+Pola sebaran kuliner khas di sekitar Danau Toba (kabupaten Toba, Samosir, Tapanuli Utara, Simalungun).
+Perilaku digital wisatawan domestik: mayoritas mengandalkan Google Maps dan Instagram sebelum berkunjung, namun rating di sana sering tidak representatif untuk kuliner tradisional (banyak tempat otentik belum terdaftar).
+Tren "gastronomic tourism" yang menunjukkan wisatawan kian mencari pengalaman kuliner otentik, bukan sekadar makan.
+2.3 Competitive Analysis
+Aspek
+Google Maps
+TripAdvisor
+PergiKuliner/Qraved
+Sistem yang diusulkan
+Fokus kuliner lokal/khas daerah
+Tidak spesifik
+Tidak spesifik
+Skala nasional/kota besar
+Spesifik wilayah Toba
+Validasi keotentikan resep/budaya
+Tidak ada
+Tidak ada
+Tidak ada
+Ada (label "Kuliner Otentik Batak")
+Konteks budaya (istilah lokal, cerita)
+Tidak ada
+Tidak ada
+Tidak ada
+Ada
+Dukungan UMKM kecil tanpa media sosial aktif
+Terbatas
+Terbatas
+Terbatas
+Jadi fokus utama
+Rating turis vs lokal
+Tidak ada
+Tidak ada
+Tidak ada
+Ada (dual rating)
+Integrasi wisata alam + kuliner
+Tidak ada
+Tidak ada
+Tidak ada
+Ada
+2.4 Online Survey (Rancangan & Ringkasan)
+Contoh pertanyaan survei (Google Form) kepada calon pengguna (wisatawan & warga lokal):
+Bagaimana biasanya Anda mencari tempat makan saat berwisata ke daerah baru?
+Pernahkah Anda kesulitan menemukan kuliner khas yang otentik (bukan waralaba)?
+Seberapa penting rating/ulasan sebelum memutuskan mengunjungi sebuah rumah makan?
+Apakah Anda tertarik dengan fitur yang menjelaskan cerita/budaya di balik suatu makanan?
+Sebagai pelaku usaha kuliner, kendala apa yang Anda hadapi untuk dikenal wisatawan?
+Ringkasan temuan (indikatif, untuk keperluan validasi lanjutan bersama dosen/kelompok): mayoritas responden mengandalkan Google Maps namun sering kecewa karena rating tidak relevan dengan preferensi wisatawan; responden pelaku UMKM menyatakan kendala utama adalah keterbatasan literasi digital dan modal promosi.
+2.5 Remote Interview
+Target informan: 1) wisatawan yang pernah berkunjung ke Toba, 2) pemilik rumah makan/UMKM lokal, 3) pengelola dinas pariwisata setempat (jika memungkinkan).
+Contoh panduan wawancara:
+Ceritakan pengalaman Anda mencari tempat makan saat pertama kali ke Toba.
+Apa yang membuat Anda percaya/tidak percaya pada rating online?
+Bagi pelaku usaha: bagaimana Anda saat ini mempromosikan usaha kuliner Anda?
+Insight kunci yang diharapkan: kepercayaan (trust) adalah faktor dominan; wisatawan lebih percaya rekomendasi yang menyertakan konteks budaya dan foto asli, bukan sekadar angka bintang.
+2.6 Empathy Map
+Persona acuan: Wisatawan Domestik
+Says
+Thinks
+"Aku mau coba makanan khas asli, bukan yang biasa aja."
+"Jangan-jangan tempat ini cuma buat turis, rasanya generik."
+Does
+Feels
+Scroll Google Maps & Instagram sebelum berangkat
+Ragu-ragu memilih karena informasi tidak konsisten
+3. Fase 2 — Define
+3.1 User Journey Map (Ringkas — Wisatawan)
+Tahap
+Aktivitas
+Emosi
+Peluang Perbaikan
+Perencanaan
+Mencari info kuliner sebelum berangkat
+Bingung, sumber tidak konsisten
+Satu platform terpusat & terverifikasi
+Kedatangan
+Mencari lokasi via peta saat di lokasi
+Cemas karena sinyal lemah
+Mode peta ringan/offline-friendly
+Kunjungan
+Memilih menu, membayar
+Penasaran akan keaslian makanan
+Info budaya & bahan otentik di halaman destinasi
+Pasca kunjungan
+Memberi ulasan & foto
+Ingin berbagi pengalaman
+Rating dua arah (turis & lokal) yang mudah diisi
+3.2 How Might We (HMW)
+HMW membantu wisatawan menemukan kuliner otentik Toba secara cepat dan terpercaya?
+HMW memberi ruang bagi UMKM kuliner kecil untuk tampil setara dengan usaha besar?
+HMW menghadirkan konteks budaya di balik makanan tanpa membuat antarmuka terasa berat/rumit?
+HMW memastikan rating tetap jujur dan relevan bagi wisatawan (bukan hanya warga lokal)?
+3.3 Problem Statement
+"Wisatawan yang berkunjung ke wilayah Toba membutuhkan cara yang cepat dan terpercaya untuk menemukan destinasi kuliner khas yang otentik, karena platform yang ada saat ini tidak memberi konteks budaya maupun validasi keaslian, sehingga banyak UMKM kuliner lokal juga kehilangan kesempatan untuk dikenal."
+3.4 User Persona
+Persona 1 — "Sari, 27, Wisatawan Domestik"
+Tujuan: menemukan kuliner otentik saat liburan singkat 2-3 hari di Toba.
+Frustrasi: rating Google Maps tidak jelas mana yang benar-benar khas.
+Kebutuhan: rekomendasi terpercaya + info budaya singkat + rute ke lokasi.
+Persona 2 — "Pak Marbun, 45, Pemilik Rumah Makan Khas Batak"
+Tujuan: usahanya dikenal wisatawan tanpa biaya promosi besar.
+Frustrasi: tidak paham SEO/media sosial, kalah bersaing dengan resto besar.
+Kebutuhan: pendaftaran mudah, profil usaha yang bisa dikelola sendiri, statistik kunjungan sederhana.
+Persona 3 — "Dinas Pariwisata Kabupaten"
+Tujuan: memiliki data sebaran kuliner untuk perencanaan promosi wisata daerah.
+Kebutuhan: dashboard rekap data destinasi & tren kunjungan/rating per kecamatan.
+4. Fase 3 — Ideate
+4.1 Brainstorming (Ringkasan Fitur Awal)
+Dari sesi ideation, fitur dikelompokkan menjadi tiga kategori:
+Untuk Wisatawan:
+Peta interaktif
+Filter jenis kuliner
+Rating & ulasan
+Cerita budaya makanan
+Rencana kunjungan (itinerary kuliner)
+Untuk UMKM/Pemilik Usaha:
+Pendaftaran profil usaha
+Unggah foto & menu
+Statistik kunjungan/klik profil
+Untuk Admin/Dinas Pariwisata:
+Verifikasi destinasi baru
+Moderasi ulasan
+Dashboard rekap data
+4.2 Information Architecture (Ringkas)
+Beranda├── Peta Kuliner├── Jelajah Destinasi│   ├── Kategori Makanan│   ├── Kategori Wilayah│   └── Detail Destinasi├── Rencana Kunjungan (Itinerary)├── Akun│   ├── Wisatawan│   └── Pemilik UMKM└── Admin Panel
+(Struktur lengkap disajikan pada bagian Sitemap.)
+4.3 Task Flow (Contoh: Wisatawan memberi rating)
+Buka halaman detail destinasi kuliner.
+Tekan tombol "Beri Ulasan".
+Isi rating bintang + kategori (rasa, harga, keotentikan).
+Unggah foto (opsional).
+Kirim ulasan → sistem memvalidasi (anti-spam) → ulasan tampil.
+4.4 User Flow (Contoh: Wisatawan mencari kuliner via peta)
+Buka Web → Beranda → Klik "Peta Kuliner"    → Peta menampilkan pin destinasi terdekat    → Pengguna terapkan filter (jenis makanan/harga/jarak)    → Klik salah satu pin    → Halaman Detail Destinasi (foto, rating, cerita budaya, menu, rute)    → Klik "Rute ke Sini" → dialihkan ke navigasi    → (Opsional) Klik "Tambah ke Rencana Kunjungan"
+5. Fase 4 — Design
+5.1 Low-Fidelity Wireframe (deskripsi struktural)
+Halaman Beranda:
+--------------------------------------------------| Logo   Navigasi (Peta | Jelajah | Itinerary | Akun) |--------------------------------------------------| Search bar: "Cari kuliner atau destinasi..."      |--------------------------------------------------| [Banner: Kuliner Pilihan Minggu Ini]              |--------------------------------------------------| Kategori cepat: Makanan Berat | Kopi | Kudapan     |--------------------------------------------------| Grid Destinasi Populer (kartu: foto, nama, rating) |--------------------------------------------------| Footer                                             |--------------------------------------------------
+Halaman Peta Kuliner:
+------------------------------------------------| Filter panel (kiri): jenis, harga, jarak, buka |  Peta interaktif (kanan,| Toggle "Otentik Batak"                          |  pin warna berbeda per------------------------------------------------  |  kategori)| Daftar hasil (list ringkas di bawah filter)     |------------------------------------------------
+Halaman Detail Destinasi:
+Foto utama (carousel)Nama Destinasi | Rating ⭐ (Wisatawan) | Rating ⭐ (Lokal)Label: "Kuliner Otentik Batak" (jika terverifikasi)Tab: Info | Menu | Cerita Budaya | UlasanTombol: Rute ke Sini | Tambah ke Rencana Kunjungan | Beri Ulasan
+5.2 Design System (ringkas)
+Elemen
+Ketentuan
+Warna primer
+Merah bata/marun (terinspirasi ulos & kain adat Batak)
+Warna sekunder
+Krem/gading sebagai latar netral
+Aksen
+Emas pudar untuk badge "Otentik"
+Tipografi
+Sans-serif tegas untuk judul, sans-serif reguler untuk isi
+Ikonografi
+Custom icon berbasis motif gorga (ornamen Batak) untuk kategori makanan
+Komponen
+Kartu destinasi, badge verifikasi, rating ganda, filter chip
+5.3 High-Fidelity Concept (deskripsi)
+Antarmuka menonjolkan foto makanan sebagai elemen utama (mengikuti pola UI aplikasi kuliner), dipadukan dengan aksen motif gorga pada border kartu dan badge verifikasi berwarna emas untuk destinasi yang telah diverifikasi tim/komunitas lokal, guna membedakan dari tampilan generik aplikasi peta pada umumnya.
+5.4 Prototype & Interaksi
+Prototipe interaktif disusun dari Beranda → Peta → Detail Destinasi → Form Ulasan, dengan transisi tab (Info/Menu/Cerita Budaya/Ulasan) tanpa reload halaman.
+Untuk pemilik UMKM, alur prototipe terpisah: Login → Dashboard UMKM → Edit Profil Usaha → Unggah Menu/Foto → Lihat Statistik.
+5.5 Rencana Usability Testing
+Skenario uji: "Temukan rumah makan mie gomak dengan rating tertinggi di Balige, lalu beri ulasan."
+Metode: think-aloud dengan 5 responden (campuran wisatawan & warga lokal).
+Metrik: tingkat keberhasilan tugas, waktu penyelesaian, jumlah kebingungan pada tahap filter dan verifikasi.
+6. Sitemap Sistem
+1. Beranda2. Peta Kuliner   2.1 Filter (jenis, harga, jarak, jam buka, "Otentik Batak")   2.2 Hasil Pencarian3. Jelajah Destinasi   3.1 Berdasarkan Kategori Makanan   3.2 Berdasarkan Wilayah/Kecamatan   3.3 Halaman Detail Destinasi       3.3.1 Info Umum       3.3.2 Menu & Harga       3.3.3 Cerita Budaya Makanan       3.3.4 Ulasan & Rating (Wisatawan/Lokal)4. Rencana Kunjungan (Itinerary Kuliner)   4.1 Buat Rencana Baru   4.2 Rencana Tersimpan5. Akun Pengguna   5.1 Wisatawan       5.1.1 Profil & Riwayat Ulasan       5.1.2 Rencana Kunjungan Tersimpan   5.2 Pemilik UMKM       5.2.1 Dashboard Usaha       5.2.2 Kelola Profil & Menu       5.2.3 Statistik Kunjungan Profil6. Admin / Dinas Pariwisata   6.1 Verifikasi Destinasi Baru   6.2 Moderasi Ulasan   6.3 Dashboard Rekap Data Wilayah7. Tentang & Bantuan   7.1 Tentang Sistem   7.2 Kontak/Bantuan
+7. Analisis Kompetitor & Fitur Pembeda
+7.1 Ringkasan Posisi Kompetitor
+Aplikasi sejenis (Google Maps, TripAdvisor, PergiKuliner/Qraved) unggul dalam cakupan data dan navigasi, namun tidak dirancang khusus untuk kuliner tradisional suatu daerah — sehingga tidak menonjolkan keotentikan, konteks budaya, maupun keberpihakan pada UMKM lokal kecil.
+7.2 Fitur Pembeda (Hanya Ada di Sistem Ini)
+1. Label "Kuliner Otentik Batak" (Verifikasi Keotentikan)
+Setiap destinasi dapat diajukan untuk verifikasi keotentikan resep/budaya oleh tim kurator lokal (mis. komunitas adat/dinas pariwisata), bukan sekadar diverifikasi kepemilikan bisnis seperti di Google Maps. Destinasi terverifikasi mendapat badge emas yang tampil di kartu dan halaman detail.
+2. Dual Rating System (Rating Wisatawan vs Rating Lokal)
+Rating dipisah menjadi dua sudut pandang: penilaian dari wisatawan (fokus pengalaman & kenyamanan) dan penilaian dari warga lokal (fokus keaslian rasa & harga wajar). Pengguna dapat melihat kedua skor sekaligus, sesuatu yang tidak tersedia di kompetitor manapun.
+3. Cerita Budaya di Balik Makanan (Cultural Context Card)
+Setiap destinasi memiliki tab "Cerita Budaya" yang menjelaskan asal-usul makanan, makna dalam adat Batak (mis. peran ikan mas arsik dalam upacara adat), dan istilah lokal yang diterjemahkan — menjadikan kunjungan kuliner sebagai pengalaman edukatif, bukan sekadar transaksi makan.
+4. Itinerary Kuliner Terintegrasi dengan Wisata Alam
+Fitur Rencana Kunjungan memungkinkan pengguna menyusun rute yang menggabungkan destinasi kuliner dengan titik wisata alam terdekat (mis. Geosite Toba, air terjun, desa adat), sehingga sistem berfungsi sebagai pelengkap perjalanan wisata, bukan direktori kuliner berdiri sendiri.
+5. Mode Peta Ringan (Low-Bandwidth Map Mode)
+Mengingat sinyal internet di sebagian kawasan Toba tidak stabil, sistem menyediakan mode peta versi ringan (vector sederhana, tanpa citra satelit berat) khusus untuk wilayah dengan konektivitas rendah — fitur yang tidak menjadi perhatian pada Google Maps/TripAdvisor.
+6. Dashboard UMKM Tanpa Perlu Keahlian Digital
+Berbeda dari platform besar yang mengharuskan pemilik usaha memahami SEO/algoritma, dashboard UMKM di sistem ini dirancang sangat sederhana (formulir isian, bukan pengaturan teknis) agar pelaku usaha kuliner tradisional yang minim literasi digital tetap bisa mengelola profil mereka secara mandiri.
+7. Dashboard Rekap untuk Dinas Pariwisata
+Sistem menyediakan tampilan agregat (jumlah destinasi per kecamatan, tren rating, kategori makanan terpopuler) yang dapat digunakan dinas pariwisata setempat untuk perencanaan promosi daerah — fungsi yang tidak dimiliki aplikasi direktori kuliner umum karena mereka tidak menyasar pemangku kepentingan pemerintah daerah.
+7.3 Tabel Ringkasan Fitur Pembeda
+Fitur
+Google Maps
+TripAdvisor
+PergiKuliner/Qraved
+Sistem Ini
+Label verifikasi keotentikan budaya
+✗
+✗
+✗
+✓
+Dual rating (wisatawan vs lokal)
+✗
+✗
+✗
+✓
+Cerita budaya makanan
+✗
+✗
+✗
+✓
+Itinerary kuliner + wisata alam
+✗
+✗
+✗
+✓
+Mode peta low-bandwidth
+✗
+✗
+✗
+✓
+Dashboard UMKM sederhana
+Terbatas
+Terbatas
+Terbatas
+✓
+Dashboard rekap untuk dinas pariwisata
+✗
+✗
+✗
+✓
+8. Penutup
+Dokumen ini merangkum proses perancangan UI/UX Sistem Informasi Pemetaan & Rating Destinasi Wisata Kuliner Wilayah Toba dari tahap pemahaman pengguna (Fase 1) hingga rancangan antarmuka (Fase 4), dilengkapi sitemap dan analisis fitur pembeda terhadap aplikasi sejenis. Dokumen ini dapat menjadi acuan sebelum masuk ke tahap pengembangan (development) dan pengujian (usability testing) lanjutan.
