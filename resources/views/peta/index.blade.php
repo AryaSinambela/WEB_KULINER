@@ -734,6 +734,13 @@ document.addEventListener('DOMContentLoaded', function () {
                     listContainer.innerHTML = '<div class="surface-warm p-3 text-center small">Tidak ada kedai sesuai filter.<br><button type="button" class="btn btn-maroon btn-sm mt-2" onclick="document.getElementById(\'btnResetMap\').click()">Reset Filter</button></div>';
                 }
 
+                const escapeHtml = (str) => String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+
                 res.data.forEach(item => {
                     currentBounds.push([item.latitude, item.longitude]);
                     cachedLocalPlaces.push({ name: item.nama, sub: item.kabupaten, lat: item.latitude, lng: item.longitude });
@@ -741,44 +748,50 @@ document.addEventListener('DOMContentLoaded', function () {
                     const turisStr = item.rating_wisatawan !== null ? `${item.rating_wisatawan}/5` : 'Belum diulas';
                     const lokalStr = item.rating_lokal !== null ? `${item.rating_lokal}/5` : 'Belum diulas';
                     const cardSkor = item.skor_berbobot !== null ? `${item.skor_berbobot}/5` : 'Baru';
-                    const safeName = item.nama.replace(/'/g, "\\'");
 
-                    const popupHtml = `
-                        <div class="p-3">
-                            <div class="d-flex flex-wrap gap-1 mb-1">
-                                ${item.is_otentik_batak ? '<span class="badge-otentik">Otentik Batak</span>' : ''}
-                                <span class="${item.badge_halal_class}">${item.badge_halal_short}</span>
-                            </div>
-                            <h2 class="h6 mb-1">${item.nama}</h2>
-                            <p class="small mb-1">${item.alamat} (${item.kecamatan})</p>
-                            ${item.kabar_lapangan ? `<p class="small fw-semibold mb-1">Kabar: ${item.kabar_lapangan}</p>` : ''}
-                            <p class="small mb-2">Lokal: <strong>${lokalStr}</strong> | Wisatawan: <strong>${turisStr}</strong></p>
-                            <div class="d-flex gap-1 mb-1">
-                                <button type="button" onclick="window.drawRouteTo(${item.latitude}, ${item.longitude}, '${safeName}')" class="btn btn-maroon btn-sm flex-grow-1">Rute ke Sini</button>
-                                <button type="button" onclick="window.setAsOriginFromPopup(${item.latitude}, ${item.longitude}, '${safeName}')" class="btn btn-subtle btn-sm">Titik A</button>
-                            </div>
-                            <a href="${item.url_detail}" class="btn btn-outline-maroon btn-sm w-100">Detail Kedai &amp; Menu</a>
-                        </div>`;
+                    const popupNode = document.createElement('div');
+                    popupNode.className = 'p-3';
+                    popupNode.innerHTML = `
+                        <div class="d-flex flex-wrap gap-1 mb-1">
+                            ${item.is_otentik_batak ? '<span class="badge-otentik">Otentik Batak</span>' : ''}
+                            <span class="${escapeHtml(item.badge_halal_class)}">${escapeHtml(item.badge_halal_short)}</span>
+                        </div>
+                        <h2 class="h6 mb-1">${escapeHtml(item.nama)}</h2>
+                        <p class="small mb-1">${escapeHtml(item.alamat)} (${escapeHtml(item.kecamatan)})</p>
+                        ${item.kabar_lapangan ? `<p class="small fw-semibold mb-1">Kabar: ${escapeHtml(item.kabar_lapangan)}</p>` : ''}
+                        <p class="small mb-2">Lokal: <strong>${lokalStr}</strong> | Wisatawan: <strong>${turisStr}</strong></p>
+                        <div class="d-flex gap-1 mb-1">
+                            <button type="button" class="btn btn-maroon btn-sm flex-grow-1 js-popup-route">Rute ke Sini</button>
+                            <button type="button" class="btn btn-subtle btn-sm js-popup-origin">Titik A</button>
+                        </div>
+                        <a href="${escapeHtml(item.url_detail)}" class="btn btn-outline-maroon btn-sm w-100">Detail Kedai &amp; Menu</a>`;
+
+                    popupNode.querySelector('.js-popup-route').addEventListener('click', () => {
+                        window.drawRouteTo(item.latitude, item.longitude, item.nama);
+                    });
+                    popupNode.querySelector('.js-popup-origin').addEventListener('click', () => {
+                        window.setAsOriginFromPopup(item.latitude, item.longitude, item.nama);
+                    });
 
                     const marker = L.marker([item.latitude, item.longitude], {
                         icon: createCustomIcon(item.is_otentik_batak ? 'otentik' : 'umum')
-                    }).bindPopup(popupHtml);
+                    }).bindPopup(popupNode);
                     clusterGroup.addLayer(marker);
 
                     const cardEl = document.createElement('div');
                     cardEl.className = 'dest-list-item';
                     cardEl.innerHTML = `
                         <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                            <span class="${item.badge_halal_class}">${item.badge_halal_short}</span>
+                            <span class="${escapeHtml(item.badge_halal_class)}">${escapeHtml(item.badge_halal_short)}</span>
                             <span class="badge-otentik">${cardSkor}</span>
                         </div>
                         <button type="button" class="btn btn-link p-0 text-start fw-bold text-decoration-none w-100 js-focus-pin" style="color: var(--toba-on-surface); min-height: 44px; justify-content: flex-start;">
-                            ${item.nama}
+                            ${escapeHtml(item.nama)}
                         </button>
-                        <p class="small text-muted-toba mb-2">${item.alamat}, ${item.kabupaten}</p>
+                        <p class="small text-muted-toba mb-2">${escapeHtml(item.alamat)}, ${escapeHtml(item.kabupaten)}</p>
                         <div class="d-flex gap-2">
                             <button type="button" class="btn btn-subtle btn-sm flex-grow-1 js-rute-item">Rute</button>
-                            <a href="${item.url_detail}" class="btn btn-maroon btn-sm flex-grow-1">Detail</a>
+                            <a href="${escapeHtml(item.url_detail)}" class="btn btn-maroon btn-sm flex-grow-1">Detail</a>
                         </div>`;
 
                     cardEl.querySelector('.js-focus-pin').addEventListener('click', () => {
@@ -799,8 +812,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (document.getElementById('mapShowAlam').checked && res.wisata_alam) {
                     res.wisata_alam.forEach(wa => {
                         cachedLocalPlaces.push({ name: wa.nama, sub: 'Wisata Alam', lat: wa.latitude, lng: wa.longitude });
-                        const safeWa = wa.nama.replace(/'/g, "\\'");
-                        const waPopup = `<div class="p-3"><h2 class="h6 mb-1">${wa.nama}</h2><p class="small mb-2">${wa.deskripsi || 'Panorama Danau Toba'}</p><button type="button" onclick="window.drawRouteTo(${wa.latitude}, ${wa.longitude}, '${safeWa}')" class="btn btn-maroon btn-sm w-100">Rute ke Sini</button></div>`;
+                        const waPopup = document.createElement('div');
+                        waPopup.className = 'p-3';
+                        waPopup.innerHTML = `<h2 class="h6 mb-1">${escapeHtml(wa.nama)}</h2><p class="small mb-2">${escapeHtml(wa.deskripsi || 'Panorama Danau Toba')}</p><button type="button" class="btn btn-maroon btn-sm w-100 js-wa-route">Rute ke Sini</button>`;
+                        waPopup.querySelector('.js-wa-route').addEventListener('click', () => {
+                            window.drawRouteTo(wa.latitude, wa.longitude, wa.nama);
+                        });
                         L.marker([wa.latitude, wa.longitude], { icon: createCustomIcon('alam') }).bindPopup(waPopup).addTo(alamLayer);
                     });
                 }

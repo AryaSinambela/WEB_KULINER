@@ -37,7 +37,10 @@
                 @if($u->fotos && $u->fotos->count() > 0)
                     <div class="d-flex flex-wrap gap-2 mb-3">
                         @foreach($u->fotos as $f)
-                            <img src="{{ asset('storage/' . $f->path_foto) }}" width="72" height="72" loading="lazy" class="rounded-3 border object-fit-cover" style="width: 72px; height: 72px;" alt="Foto ulasan {{ $u->destinasi->nama ?? '' }}">
+                            @php $uFotoUrl = $f->url_foto ?? ($f->path_foto ? asset('storage/' . $f->path_foto) : null); @endphp
+                            @if($uFotoUrl)
+                                <img src="{{ $uFotoUrl }}" width="72" height="72" loading="lazy" class="rounded-3 border object-fit-cover" style="width: 72px; height: 72px;" alt="Foto ulasan {{ $u->destinasi->nama ?? '' }}">
+                            @endif
                         @endforeach
                     </div>
                 @endif

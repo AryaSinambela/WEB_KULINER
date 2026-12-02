@@ -40,9 +40,12 @@ class KontribusiController extends Controller
         $wilayahs = Wilayah::orderBy('kabupaten')->get();
         $kategoris = KategoriMakanan::all();
 
-        $presetDestinasiId = $request->query('destinasi_id');
-        $presetPusakaId = $request->query('pusaka_id');
-        $presetTab = $request->query('jenis', 'tambah_menu');
+        $allowedTabs = ['tambah_menu', 'tambah_kedai', 'sunting_kedai', 'lengkapi_cerita', 'nominasi_otentik'];
+        $rawTab = old('jenis', $request->query('jenis', 'tambah_menu'));
+
+        $presetDestinasiId = old('destinasi_id', $request->query('destinasi_id'));
+        $presetPusakaId = old('hidangan_pusaka_id', $request->query('pusaka_id'));
+        $presetTab = in_array($rawTab, $allowedTabs, true) ? $rawTab : 'tambah_menu';
 
         return view('kontribusi.index', compact(
             'usulanSaya',

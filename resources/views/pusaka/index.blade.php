@@ -137,12 +137,19 @@
                      data-waktu="{{ $item->waktu_terbaik }}">
                     <article class="card-toba card-interactive h-100 d-flex flex-column">
                         <div class="position-relative">
-                            <img src="{{ $item->url_foto }}"
-                                 alt="{{ $item->nama }}"
-                                 class="img-cover-16x10"
-                                 width="640"
-                                 height="400"
-                                 loading="lazy">
+                            @if($item->url_foto)
+                                <img src="{{ $item->url_foto }}"
+                                     alt="{{ $item->nama }}"
+                                     class="img-cover-16x10"
+                                     width="640"
+                                     height="400"
+                                     loading="lazy">
+                            @else
+                                <div class="img-cover-16x10 d-flex flex-column align-items-center justify-content-center p-3 text-center">
+                                    <i class="bi bi-journal-richtext fs-3 text-maroon mb-1" aria-hidden="true"></i>
+                                    <span class="small text-muted-toba">Ilustrasi hidangan pusaka</span>
+                                </div>
+                            @endif
                             <div class="position-absolute top-0 start-0 p-2 d-flex flex-wrap gap-1">
                                 <span class="{{ $item->badge_halal_class }}">{{ $item->label_halal }}</span>
                             </div>
@@ -346,7 +353,11 @@ document.addEventListener('DOMContentLoaded', function () {
         btn.addEventListener('click', function () {
             var target = document.getElementById(this.dataset.target);
             if (target) {
-                target.innerHTML = '<strong>' + this.dataset.nama + ':</strong> ' + this.dataset.fungsi;
+                target.textContent = '';
+                var titleEl = document.createElement('strong');
+                titleEl.textContent = (this.dataset.nama || '') + ': ';
+                target.appendChild(titleEl);
+                target.appendChild(document.createTextNode(this.dataset.fungsi || ''));
             }
         });
     });

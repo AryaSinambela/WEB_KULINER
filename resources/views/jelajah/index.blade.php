@@ -47,7 +47,7 @@
             <div class="col-md-6 col-lg-2">
                 <label for="jelajahSort" class="form-label">Urutkan</label>
                 <select id="jelajahSort" name="sort" class="form-select">
-                    <option value="rekomendasi" {{ request('sort') === 'rekomendasi' ? 'selected' : '' }}>Rekomendasi</option>
+                    <option value="rekomendasi" {{ request('sort', 'rekomendasi') === 'rekomendasi' ? 'selected' : '' }}>Rekomendasi</option>
                     <option value="terbaru" {{ request('sort') === 'terbaru' ? 'selected' : '' }}>Terbaru</option>
                     <option value="harga_asc" {{ request('sort') === 'harga_asc' ? 'selected' : '' }}>Harga Terendah</option>
                 </select>
@@ -108,12 +108,19 @@
             <div class="col-12 col-md-6 col-xl-4">
                 <article class="card-toba card-interactive h-100 d-flex flex-column">
                     <div class="position-relative">
-                        <img src="{{ $item->url_foto_utama }}"
-                             alt="{{ $item->nama }}"
-                             class="img-cover-16x10"
-                             width="640"
-                             height="400"
-                             loading="lazy">
+                        @if($item->url_foto_utama)
+                            <img src="{{ $item->url_foto_utama }}"
+                                 alt="{{ $item->nama }}"
+                                 class="img-cover-16x10"
+                                 width="640"
+                                 height="400"
+                                 loading="lazy">
+                        @else
+                            <div class="img-cover-16x10 d-flex flex-column align-items-center justify-content-center p-3 text-center">
+                                <i class="bi bi-cup-hot fs-3 text-maroon mb-1" aria-hidden="true"></i>
+                                <span class="small text-muted-toba">Foto kedai belum tersedia</span>
+                            </div>
+                        @endif
                         <div class="position-absolute top-0 start-0 p-2 d-flex flex-wrap gap-1">
                             @if($item->is_otentik_batak)
                                 <span class="badge-otentik">Otentik Batak</span>
@@ -287,16 +294,23 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     openBtn.addEventListener('click', function () {
+        var escapeCompare = function (val) {
+            return String(val || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        };
         var html = '<div class="row g-3">';
         selected.forEach(function (s) {
             html += '<div class="col-md-4"><div class="surface-warm p-3 rounded-3 h-100">' +
-                '<h3 class="h6 mb-2">' + s.nama + '</h3>' +
-                '<p class="small mb-1"><strong>Wilayah:</strong> ' + s.kabupaten + '</p>' +
-                '<p class="small mb-1"><strong>Status Halal:</strong> ' + s.halal + '</p>' +
-                '<p class="small mb-1"><strong>Harga:</strong> ' + s.harga + '</p>' +
-                '<p class="small mb-1"><strong>Skor:</strong> ' + s.rating + '</p>' +
-                '<p class="small mb-1"><strong>Jam Buka:</strong> ' + s.jam + ' WIB</p>' +
-                '<p class="small mb-0"><strong>Menu Andalan:</strong> ' + s.menu + '</p>' +
+                '<h3 class="h6 mb-2">' + escapeCompare(s.nama) + '</h3>' +
+                '<p class="small mb-1"><strong>Wilayah:</strong> ' + escapeCompare(s.kabupaten) + '</p>' +
+                '<p class="small mb-1"><strong>Status Halal:</strong> ' + escapeCompare(s.halal) + '</p>' +
+                '<p class="small mb-1"><strong>Harga:</strong> ' + escapeCompare(s.harga) + '</p>' +
+                '<p class="small mb-1"><strong>Skor:</strong> ' + escapeCompare(s.rating) + '</p>' +
+                '<p class="small mb-1"><strong>Jam Buka:</strong> ' + escapeCompare(s.jam) + ' WIB</p>' +
+                '<p class="small mb-0"><strong>Menu Andalan:</strong> ' + escapeCompare(s.menu) + '</p>' +
                 '</div></div>';
         });
         html += '</div>';

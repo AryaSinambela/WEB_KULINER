@@ -365,13 +365,16 @@
                         @if($ulasan->fotos->count() > 0)
                             <div class="d-flex flex-wrap gap-2 mb-3">
                                 @foreach($ulasan->fotos as $fUlasan)
-                                    <img src="{{ asset('storage/' . $fUlasan->path_foto) }}"
-                                         width="96"
-                                         height="96"
-                                         loading="lazy"
-                                         class="rounded-3 object-fit-cover border"
-                                         style="width: 96px; height: 96px;"
-                                         alt="Foto ulasan {{ $destinasi->nama }}">
+                                    @php $uFotoUrl = $fUlasan->url_foto ?? ($fUlasan->path_foto ? asset('storage/' . $fUlasan->path_foto) : null); @endphp
+                                    @if($uFotoUrl)
+                                        <img src="{{ $uFotoUrl }}"
+                                             width="96"
+                                             height="96"
+                                             loading="lazy"
+                                             class="rounded-3 object-fit-cover border"
+                                             style="width: 96px; height: 96px;"
+                                             alt="Foto ulasan {{ $destinasi->nama }}">
+                                    @endif
                                 @endforeach
                             </div>
                         @endif

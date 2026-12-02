@@ -293,6 +293,9 @@ class ItineraryController extends Controller
 
     public function duplicate(Itinerary $itinerary)
     {
+        $isOwner = (int) $itinerary->user_id === (int) Auth::id();
+        abort_if(!$itinerary->is_publik && !$isOwner && !Auth::user()->isAdmin(), 403);
+
         $itinerary->load('items');
 
         $newItinerary = Itinerary::create([
@@ -326,6 +329,9 @@ class ItineraryController extends Controller
 
     public function storeKomentar(Request $request, Itinerary $itinerary)
     {
+        $isOwner = (int) $itinerary->user_id === (int) Auth::id();
+        abort_if(!$itinerary->is_publik && !$isOwner && !Auth::user()->isAdmin(), 403);
+
         $validated = $request->validate([
             'komentar' => 'required|string|min:4|max:600',
         ]);

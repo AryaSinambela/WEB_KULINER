@@ -107,11 +107,11 @@
                                 </div>
                                 <div class="col-md-7">
                                     <label for="menu_nama" class="form-label">Nama Menu Makanan / Minuman</label>
-                                    <input type="text" id="menu_nama" name="nama_menu" class="form-control" required placeholder="Contoh: Naniura Ikan Mas Khas Samosir">
+                                    <input type="text" id="menu_nama" name="nama_menu" value="{{ old('nama_menu') }}" class="form-control" required placeholder="Contoh: Naniura Ikan Mas Khas Samosir">
                                 </div>
                                 <div class="col-md-5">
                                     <label for="menu_harga" class="form-label">Perkiraan Harga (Rp)</label>
-                                    <input type="number" id="menu_harga" name="harga" class="form-control" min="0" required placeholder="35000">
+                                    <input type="number" id="menu_harga" name="harga" value="{{ old('harga') }}" class="form-control" min="0" required placeholder="35000">
                                 </div>
                                 <div class="col-md-6">
                                     <label for="menu_pusaka" class="form-label">Kaitkan ke Hidangan Pusaka (opsional)</label>
@@ -131,12 +131,12 @@
                                 <div class="col-12">
                                     <label for="menu_deskripsi" class="form-label">Deskripsi Rasa &amp; Penyajian</label>
                                     <textarea id="menu_deskripsi" name="deskripsi_menu" rows="3" class="form-control" required
-                                              placeholder="Jelaskan komponen bumbu, porsi, serta status kehalalannya."></textarea>
+                                              placeholder="Jelaskan komponen bumbu, porsi, serta status kehalalannya.">{{ old('deskripsi_menu') }}</textarea>
                                 </div>
                                 <div class="col-12">
                                     <label for="menu_cerita" class="form-label">Catatan Asal-Usul / Tradisi Lokal (opsional untuk Kurator)</label>
                                     <textarea id="menu_cerita" name="cerita_opsional" rows="2" class="form-control"
-                                              placeholder="Informasi tambahan seputar sejarah menu di kedai ini untuk ditinjau Kurator."></textarea>
+                                              placeholder="Informasi tambahan seputar sejarah menu di kedai ini untuk ditinjau Kurator.">{{ old('cerita_opsional') }}</textarea>
                                 </div>
                                 <div class="col-12">
                                     <button type="submit" class="btn btn-maroon">Kirim Usulan Menu ke Kurator</button>
@@ -153,21 +153,21 @@
                             <div class="row g-3">
                                 <div class="col-md-7">
                                     <label for="kedai_nama" class="form-label">Nama Kedai / Lapo / Rumah Makan</label>
-                                    <input type="text" id="kedai_nama" name="nama_kedai" class="form-control" required placeholder="Contoh: Kedai Ombus Oppung Silalahi">
+                                    <input type="text" id="kedai_nama" name="nama_kedai" value="{{ old('nama_kedai') }}" class="form-control" required placeholder="Contoh: Kedai Ombus Oppung Silalahi">
                                 </div>
                                 <div class="col-md-5">
                                     <label for="kedai_halal" class="form-label">Status Kehalalan</label>
                                     <select id="kedai_halal" name="status_halal" class="form-select" required>
-                                        <option value="halal">100% Halal</option>
-                                        <option value="halal_friendly">Halal-Friendly (Bebas Babi/Lard)</option>
-                                        <option value="non_halal">Non-Halal (Kuliner Adat)</option>
+                                        <option value="halal" {{ old('status_halal') === 'halal' ? 'selected' : '' }}>100% Halal</option>
+                                        <option value="halal_friendly" {{ old('status_halal') === 'halal_friendly' ? 'selected' : '' }}>Halal-Friendly (Bebas Babi/Lard)</option>
+                                        <option value="non_halal" {{ old('status_halal') === 'non_halal' ? 'selected' : '' }}>Non-Halal (Kuliner Adat)</option>
                                     </select>
                                 </div>
                                 <div class="col-md-6">
                                     <label for="kedai_wilayah" class="form-label">Kecamatan &amp; Kabupaten</label>
                                     <select id="kedai_wilayah" name="wilayah_id" class="form-select" required>
                                         @foreach($wilayahs as $w)
-                                            <option value="{{ $w->id }}">{{ $w->kabupaten }} - {{ $w->nama_kecamatan }}</option>
+                                            <option value="{{ $w->id }}" {{ (string) old('wilayah_id') === (string) $w->id ? 'selected' : '' }}>{{ $w->kabupaten }} - {{ $w->nama_kecamatan }}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -175,42 +175,42 @@
                                     <label for="kedai_kategori" class="form-label">Kategori Sajian</label>
                                     <select id="kedai_kategori" name="kategori_id" class="form-select" required>
                                         @foreach($kategoris as $k)
-                                            <option value="{{ $k->id }}">{{ $k->nama }}</option>
+                                            <option value="{{ $k->id }}" {{ (string) old('kategori_id') === (string) $k->id ? 'selected' : '' }}>{{ $k->nama }}</option>
                                         @endforeach
                                     </select>
                                 </div>
                                 <div class="col-12">
                                     <label for="kedai_alamat" class="form-label">Alamat atau Patokan Lokasi</label>
-                                    <input type="text" id="kedai_alamat" name="alamat" class="form-control" required placeholder="Contoh: Jalan Sisingamangaraja dekat Pasar Onan Balige">
+                                    <input type="text" id="kedai_alamat" name="alamat" value="{{ old('alamat') }}" class="form-control" required placeholder="Contoh: Jalan Sisingamangaraja dekat Pasar Onan Balige">
                                 </div>
                                 <div class="col-md-3">
                                     <label for="kedai_hmin" class="form-label">Harga Min (Rp)</label>
-                                    <input type="number" id="kedai_hmin" name="harga_min" class="form-control" min="0" value="15000">
+                                    <input type="number" id="kedai_hmin" name="harga_min" class="form-control" min="0" value="{{ old('harga_min', 15000) }}">
                                 </div>
                                 <div class="col-md-3">
                                     <label for="kedai_hmax" class="form-label">Harga Max (Rp)</label>
-                                    <input type="number" id="kedai_hmax" name="harga_max" class="form-control" min="0" value="40000">
+                                    <input type="number" id="kedai_hmax" name="harga_max" class="form-control" min="0" value="{{ old('harga_max', 40000) }}">
                                 </div>
                                 <div class="col-md-3">
                                     <label for="kedai_buka" class="form-label">Jam Buka</label>
-                                    <input type="time" id="kedai_buka" name="jam_buka" class="form-control" value="08:00">
+                                    <input type="time" id="kedai_buka" name="jam_buka" class="form-control" value="{{ old('jam_buka', '08:00') }}">
                                 </div>
                                 <div class="col-md-3">
                                     <label for="kedai_tutup" class="form-label">Jam Tutup</label>
-                                    <input type="time" id="kedai_tutup" name="jam_tutup" class="form-control" value="20:00">
+                                    <input type="time" id="kedai_tutup" name="jam_tutup" class="form-control" value="{{ old('jam_tutup', '20:00') }}">
                                 </div>
                                 <div class="col-md-7">
                                     <label for="kedai_menu_awal" class="form-label">1 Menu Andalan Kedai (opsional)</label>
-                                    <input type="text" id="kedai_menu_awal" name="menu_awal" class="form-control" placeholder="Contoh: Ikan Nila Bakar Andaliman">
+                                    <input type="text" id="kedai_menu_awal" name="menu_awal" value="{{ old('menu_awal') }}" class="form-control" placeholder="Contoh: Ikan Nila Bakar Andaliman">
                                 </div>
                                 <div class="col-md-5">
                                     <label for="kedai_harga_awal" class="form-label">Harga Menu Andalan</label>
-                                    <input type="number" id="kedai_harga_awal" name="harga_menu_awal" class="form-control" min="0" placeholder="30000">
+                                    <input type="number" id="kedai_harga_awal" name="harga_menu_awal" value="{{ old('harga_menu_awal') }}" class="form-control" min="0" placeholder="30000">
                                 </div>
                                 <div class="col-12">
                                     <label for="kedai_deskripsi" class="form-label">Gambaran Singkat Kedai &amp; Suasana</label>
                                     <textarea id="kedai_deskripsi" name="deskripsi" rows="3" class="form-control" required
-                                              placeholder="Jelaskan keunikan racikan atau sejarah singkat berdirinya kedai ini."></textarea>
+                                              placeholder="Jelaskan keunikan racikan atau sejarah singkat berdirinya kedai ini.">{{ old('deskripsi') }}</textarea>
                                 </div>
                                 <div class="col-12">
                                     <button type="submit" class="btn btn-maroon">Kirim Usulan Kedai Baru</button>

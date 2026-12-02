@@ -19,11 +19,18 @@
     <div class="row g-4 align-items-start mb-5">
         <div class="col-lg-5">
             <div class="card-toba">
-                <img src="{{ $pusaka->url_foto }}"
-                     alt="{{ $pusaka->nama }}"
-                     class="img-cover-4x3"
-                     width="800"
-                     height="600">
+                @if($pusaka->url_foto)
+                    <img src="{{ $pusaka->url_foto }}"
+                         alt="{{ $pusaka->nama }}"
+                         class="img-cover-4x3"
+                         width="800"
+                         height="600">
+                @else
+                    <div class="img-cover-4x3 d-flex flex-column align-items-center justify-content-center p-4 text-center">
+                        <i class="bi bi-journal-richtext fs-1 text-maroon mb-2" aria-hidden="true"></i>
+                        <span class="small text-muted-toba">{{ $pusaka->nama }}</span>
+                    </div>
+                @endif
             </div>
         </div>
 
@@ -177,12 +184,19 @@
             @forelse($kedaiPenyaji as $kedai)
                 <div class="col-12 col-md-6 col-xl-4">
                     <article class="card-toba card-interactive h-100 d-flex flex-column">
-                        <img src="{{ $kedai->url_foto_utama }}"
-                             alt="{{ $kedai->nama }}"
-                             class="img-cover-16x10"
-                             width="640"
-                             height="400"
-                             loading="lazy">
+                        @if($kedai->url_foto_utama)
+                            <img src="{{ $kedai->url_foto_utama }}"
+                                 alt="{{ $kedai->nama }}"
+                                 class="img-cover-16x10"
+                                 width="640"
+                                 height="400"
+                                 loading="lazy">
+                        @else
+                            <div class="img-cover-16x10 d-flex flex-column align-items-center justify-content-center p-3 text-center">
+                                <i class="bi bi-cup-hot fs-3 text-maroon mb-1" aria-hidden="true"></i>
+                                <span class="small text-muted-toba">Foto kedai belum tersedia</span>
+                            </div>
+                        @endif
                         <div class="p-3 p-md-4 d-flex flex-column flex-grow-1">
                             <div class="d-flex flex-wrap gap-1 mb-2">
                                 <span class="{{ $kedai->badge_halal_class }}">{{ $kedai->badge_halal_short }}</span>

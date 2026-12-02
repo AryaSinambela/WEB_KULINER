@@ -34,6 +34,7 @@ class PenggunaController extends Controller
 
         $validated['password'] = Hash::make($validated['password']);
         $validated['poin_kontribusi'] = (int) ($validated['poin_kontribusi'] ?? 0);
+        $validated['is_aktif'] = true;
         User::create($validated);
 
         return back()->with('success', 'Pengguna baru berhasil ditambahkan.');

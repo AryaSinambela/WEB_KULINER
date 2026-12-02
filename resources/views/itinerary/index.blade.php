@@ -232,6 +232,7 @@
                     </div>
                     <div class="col-md-6 d-flex align-items-end">
                         <div class="form-check form-switch mb-2">
+                            <input type="hidden" name="is_publik" value="0">
                             <input class="form-check-input" type="checkbox" id="modalPublik" name="is_publik" value="1" checked>
                             <label class="form-check-label small fw-semibold" for="modalPublik">Buka untuk saran warga lokal (Publik)</label>
                         </div>

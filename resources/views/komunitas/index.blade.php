@@ -46,6 +46,17 @@
                     @endauth
                 </div>
 
+                @if($errors->any())
+                    <div class="alert alert-danger rounded-3 mb-3 small" role="alert">
+                        <strong>Periksa kembali isian Anda:</strong>
+                        <ul class="mb-0 mt-1 ps-3">
+                            @foreach($errors->all() as $err)
+                                <li>{{ $err }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 @auth
                     <div class="collapse mb-4 {{ $errors->hasAny(['judul', 'isi', 'topik']) ? 'show' : '' }}" id="formTanyaBaru">
                         <form action="{{ route('komunitas.tanya.store') }}" method="POST" class="surface-warm p-3 p-md-4 rounded-3">
@@ -54,14 +65,14 @@
                             <div class="row g-3">
                                 <div class="col-md-8">
                                     <label for="tanya_judul" class="form-label">Judul Pertanyaan</label>
-                                    <input type="text" id="tanya_judul" name="judul" class="form-control" required
+                                    <input type="text" id="tanya_judul" name="judul" value="{{ old('judul') }}" class="form-control" required
                                            placeholder="Contoh: Di mana saksang atau arsik yang aman untuk rombongan halal di Samosir?">
                                 </div>
                                 <div class="col-md-4">
                                     <label for="tanya_topik" class="form-label">Topik</label>
                                     <select id="tanya_topik" name="topik" class="form-select" required>
                                         @foreach($topikList as $t)
-                                            <option value="{{ $t }}">{{ $t }}</option>
+                                            <option value="{{ $t }}" {{ old('topik') === $t ? 'selected' : '' }}>{{ $t }}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -70,7 +81,7 @@
                                     <select id="tanya_kabupaten" name="kabupaten" class="form-select">
                                         <option value="">Lintas Kawasan Toba</option>
                                         @foreach($kabupatens as $kab)
-                                            <option value="{{ $kab }}">{{ $kab }}</option>
+                                            <option value="{{ $kab }}" {{ old('kabupaten') === $kab ? 'selected' : '' }}>{{ $kab }}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -79,14 +90,14 @@
                                     <select id="tanya_destinasi" name="destinasi_id" class="form-select">
                                         <option value="">Umum / Tidak Spesifik Kedai</option>
                                         @foreach($destinasis as $d)
-                                            <option value="{{ $d->id }}">{{ $d->nama }}</option>
+                                            <option value="{{ $d->id }}" {{ (string) old('destinasi_id') === (string) $d->id ? 'selected' : '' }}>{{ $d->nama }}</option>
                                         @endforeach
                                     </select>
                                 </div>
                                 <div class="col-12">
                                     <label for="tanya_isi" class="form-label">Detail Pertanyaan</label>
                                     <textarea id="tanya_isi" name="isi" rows="3" class="form-control" required
-                                              placeholder="Ceritakan waktu berkunjung, jumlah rombongan, atau pantangan makanan agar warga lokal bisa menjawab tepat."></textarea>
+                                              placeholder="Ceritakan waktu berkunjung, jumlah rombongan, atau pantangan makanan agar warga lokal bisa menjawab tepat.">{{ old('isi') }}</textarea>
                                 </div>
                                 <div class="col-12">
                                     <button type="submit" class="btn btn-maroon">Terbitkan Pertanyaan</button>

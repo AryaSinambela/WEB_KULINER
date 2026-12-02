@@ -50,7 +50,8 @@
                 </div>
                 <div class="col-md-6 d-flex align-items-end">
                     <div class="form-check form-switch mb-2">
-                        <input class="form-check-input" type="checkbox" id="createPublik" name="is_publik" value="1" checked>
+                        <input type="hidden" name="is_publik" value="0">
+                        <input class="form-check-input" type="checkbox" id="createPublik" name="is_publik" value="1" {{ old('is_publik', '1') == '1' ? 'checked' : '' }}>
                         <label class="form-check-label small fw-semibold" for="createPublik">Izinkan warga lokal memberi tips di rencana ini (Publik)</label>
                     </div>
                 </div>

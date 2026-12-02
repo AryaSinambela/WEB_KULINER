@@ -230,14 +230,16 @@ class VerifikasiController extends Controller
         $usulan->catatan_admin = $request->input('catatan_admin', 'Disetujui dan diterbitkan oleh Dewan Kurator.');
         $usulan->save();
 
-        $usulan->user?->increment('poin_kontribusi');
+        if ($usulan->user) {
+            $usulan->user->increment('poin_kontribusi');
 
-        Notifikasi::create([
-            'user_id' => $usulan->user_id,
-            'tipe' => 'usulan_disetujui',
-            'judul' => 'Kontribusi Kuliner Anda Diterbitkan',
-            'pesan' => 'Usulan "' . $usulan->judul . '" telah disahkan Dewan Kurator (+1 Poin Reputasi).',
-        ]);
+            Notifikasi::create([
+                'user_id' => $usulan->user_id,
+                'tipe' => 'usulan_disetujui',
+                'judul' => 'Kontribusi Kuliner Anda Diterbitkan',
+                'pesan' => 'Usulan "' . $usulan->judul . '" telah disahkan Dewan Kurator (+1 Poin Reputasi).',
+            ]);
+        }
 
         return back()->with('success', 'Usulan kontribusi berhasil disahkan dan langsung tayang.');
     }
@@ -255,12 +257,14 @@ class VerifikasiController extends Controller
             'ditinjau_pada' => now(),
         ]);
 
-        Notifikasi::create([
-            'user_id' => $usulan->user_id,
-            'tipe' => 'usulan_revisi',
-            'judul' => 'Usulan Anda Memerlukan Revisi Ringan',
-            'pesan' => 'Catatan Kurator untuk "' . $usulan->judul . '": ' . $validated['catatan_admin'],
-        ]);
+        if ($usulan->user) {
+            Notifikasi::create([
+                'user_id' => $usulan->user_id,
+                'tipe' => 'usulan_revisi',
+                'judul' => 'Usulan Anda Memerlukan Revisi Ringan',
+                'pesan' => 'Catatan Kurator untuk "' . $usulan->judul . '": ' . $validated['catatan_admin'],
+            ]);
+        }
 
         return back()->with('success', 'Catatan revisi telah dikirim ke pengusul.');
     }
