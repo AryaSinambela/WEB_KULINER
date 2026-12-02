@@ -198,13 +198,8 @@
         </div>
 
         <div class="row g-4">
-<<<<<<< HEAD
-            @foreach($sorotanOtentik as $item)
-                <div class="col-md-6 col-lg-3">
-=======
             @forelse($sorotanOtentik as $item)
                 <div class="col-12 col-sm-6 col-lg-3">
->>>>>>> 396f9dfc8540511f180b8538d4c6dbfa2b434dbb
                     <div class="card-toba h-100 overflow-hidden d-flex flex-column">
                         <div class="destinasi-card-img-wrap">
                             <!-- Placeholder Fallback Elemen (selalu ada di latar belakang jika gambar kosong / gagal dimuat) -->
@@ -225,16 +220,6 @@
                                      onerror="this.onerror=null; this.remove();">
                             @endif
 
-<<<<<<< HEAD
-                            <!-- Lencana / Badge -->
-                            <div class="destinasi-badge-wrap d-flex flex-wrap gap-1">
-                                <span class="badge-otentik shadow-sm" style="font-size: 9.5px;">★ KULINER OTENTIK BATAK</span>
-                                <span class="badge {{ $item->badge_halal_class }} rounded-pill shadow-sm" style="font-size: 9.5px;">{{ $item->badge_halal_short }}</span>
-                                <span class="badge bg-success rounded-pill shadow-sm" style="font-size: 9px;">BUKA • {{ $item->jam_buka ? substr($item->jam_buka, 0, 5) : '08:00' }} WIB</span>
-                            </div>
-                        </div>
-                        <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between min-w-0">
-=======
                             {{-- Maksimal 2 badge terpisah kiri-atas & kanan-atas agar foto lega --}}
                             <span class="badge-otentik position-absolute top-0 start-0 m-2 shadow-sm" style="z-index: 3; font-size: 9.5px;">
                                 ★ Otentik
@@ -245,7 +230,6 @@
                         </div>
 
                         <div class="p-3 p-xl-4 d-flex flex-column flex-grow-1 justify-content-between" style="min-width: 0;">
->>>>>>> 396f9dfc8540511f180b8538d4c6dbfa2b434dbb
                             <div>
                                 <small class="text-muted d-block mb-1 text-truncate" style="font-size: 11.5px;">
                                     <i class="bi bi-geo-alt-fill text-maroon"></i> {{ $item->wilayah->nama_kecamatan ?? '' }}, Kab. {{ $item->wilayah->kabupaten ?? '' }}
@@ -257,19 +241,6 @@
                                     {{ $item->deskripsi }}
                                 </p>
                             </div>
-<<<<<<< HEAD
-                            <div class="pt-2 border-top" style="border-color: var(--toba-border) !important;">
-                                <div class="d-flex justify-content-between align-items-center small mb-2">
-                                    <span><strong class="text-maroon">Rp {{ number_format($item->harga_min ?? 15000, 0, ',', '.') }}</strong> <span class="text-muted" style="font-size:11px;">/ porsi</span></span>
-                                    <span class="badge-otentik py-1 px-2" style="font-size: 10.5px;">★ {{ $item->rating_lokal ?: '4.9' }} (Lokal)</span>
-                                </div>
-                                <div class="d-flex gap-2">
-                                    <a href="{{ route('destinasi.show', $item) }}" class="btn btn-toba-primary btn-sm flex-grow-1 py-1" style="font-size: 12px;">
-                                        Buka Toko
-                                    </a>
-                                    <a href="{{ route('itinerary.index') }}" class="btn btn-toba-secondary btn-sm px-2 py-1" title="Lihat Daftar Rencana Kunjungan" style="font-size: 12px;">
-                                        <i class="bi bi-bookmark-plus-fill"></i>
-=======
 
                             <div class="pt-3 border-top" style="border-color: var(--toba-border) !important;">
                                 <div class="d-flex justify-content-between align-items-center gap-2 small mb-3">
@@ -285,7 +256,6 @@
                                     </a>
                                     <a href="{{ route('itinerary.index') }}" class="btn btn-toba-secondary btn-sm px-3 py-2 d-inline-flex align-items-center justify-content-center" title="Lihat Rencana Kunjungan">
                                         <i class="bi bi-bookmark-plus"></i>
->>>>>>> 396f9dfc8540511f180b8538d4c6dbfa2b434dbb
                                     </a>
                                 </div>
                             </div>

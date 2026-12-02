@@ -643,8 +643,8 @@ nav[role="navigation"] svg {
     min-width: 0;
     overflow-wrap: break-word;
     word-break: break-word;
-<<<<<<< HEAD
-=======
+
+
 }
 
 /* =========================================================
@@ -685,5 +685,5 @@ nav[role="navigation"] svg {
 
 .destinasi-list-mode .destinasi-list-only {
     display: block;
->>>>>>> 396f9dfc8540511f180b8538d4c6dbfa2b434dbb
+
 }
