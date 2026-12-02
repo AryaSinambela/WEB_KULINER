@@ -33,6 +33,7 @@ class UlasanController extends Controller
             'rating_harga'       => 'nullable|integer|min:1|max:5',
             'rating_keotentikan' => 'nullable|integer|min:1|max:5',
             'komentar'           => 'required|string|min:10|max:1000',
+            'fotos'              => 'nullable|array|max:5',
             'fotos.*'            => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
@@ -68,20 +69,20 @@ class UlasanController extends Controller
 
     public function edit(Ulasan $ulasan)
     {
-        abort_if($ulasan->user_id !== Auth::id(), 403);
+        abort_if((int) $ulasan->user_id !== (int) Auth::id(), 403);
         $destinasi = $ulasan->destinasi;
         return view('ulasan.create', compact('destinasi', 'ulasan'));
     }
 
     public function update(Request $request, Ulasan $ulasan)
     {
-        abort_if($ulasan->user_id !== Auth::id(), 403);
+        abort_if((int) $ulasan->user_id !== (int) Auth::id(), 403);
         return $this->store($request, $ulasan->destinasi);
     }
 
     public function destroy(Ulasan $ulasan)
     {
-        abort_if($ulasan->user_id !== Auth::id(), 403);
+        abort_if((int) $ulasan->user_id !== (int) Auth::id(), 403);
         $ulasan->delete();
         return back()->with('success', 'Ulasan berhasil dihapus.');
     }

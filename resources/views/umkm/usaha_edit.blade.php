@@ -78,11 +78,11 @@
                     </div>
                     <div class="col-6 col-md-3">
                         <label class="form-label small fw-bold">Jam Buka</label>
-                        <input type="time" name="jam_buka" value="{{ old('jam_buka', $destinasi->jam_buka ? substr($destinasi->jam_buka, 0, 5) : '08:00') }}" class="form-control">
+                        <input type="time" name="jam_buka" value="{{ old('jam_buka', $destinasi?->jam_buka ? substr($destinasi->jam_buka, 0, 5) : '08:00') }}" class="form-control">
                     </div>
                     <div class="col-6 col-md-3">
                         <label class="form-label small fw-bold">Jam Tutup</label>
-                        <input type="time" name="jam_tutup" value="{{ old('jam_tutup', $destinasi->jam_tutup ? substr($destinasi->jam_tutup, 0, 5) : '20:00') }}" class="form-control">
+                        <input type="time" name="jam_tutup" value="{{ old('jam_tutup', $destinasi?->jam_tutup ? substr($destinasi->jam_tutup, 0, 5) : '20:00') }}" class="form-control">
                     </div>
                 </div>
 

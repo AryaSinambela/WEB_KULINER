@@ -8,6 +8,7 @@ use App\Models\Destinasi;
 use App\Models\MenuDestinasi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class MenuController extends Controller
 {
@@ -46,7 +47,7 @@ class MenuController extends Controller
 
         if ($request->hasFile('path_foto')) {
             $file = $request->file('path_foto');
-            $filename = \Illuminate\Support\Str::slug($validated['nama_menu']) . '-' . time() . '.' . $file->getClientOriginalExtension();
+            $filename = (Str::slug($validated['nama_menu']) ?: 'menu') . '-' . time() . '.' . $file->extension();
             $file->move(public_path('images/menu'), $filename);
             $validated['path_foto'] = 'images/menu/' . $filename;
         }
@@ -74,7 +75,7 @@ class MenuController extends Controller
 
     public function update(Request $request, MenuDestinasi $menu)
     {
-        abort_if($menu->destinasi->pemilik_id !== Auth::id(), 403);
+        abort_if((int) $menu->destinasi?->pemilik_id !== (int) Auth::id(), 403);
 
         $validated = $request->validate([
             'nama_menu'     => 'required|string|max:255',
@@ -94,10 +95,18 @@ class MenuController extends Controller
         ];
 
         if ($request->hasFile('path_foto')) {
+            $oldFoto = $menu->path_foto;
             $file = $request->file('path_foto');
-            $filename = \Illuminate\Support\Str::slug($validated['nama_menu']) . '-' . time() . '.' . $file->getClientOriginalExtension();
+            $filename = (Str::slug($validated['nama_menu']) ?: 'menu') . '-' . time() . '.' . $file->extension();
             $file->move(public_path('images/menu'), $filename);
             $menuData['path_foto'] = 'images/menu/' . $filename;
+
+            if ($oldFoto && str_starts_with($oldFoto, 'images/') && !str_contains($oldFoto, '..') && $oldFoto !== $menuData['path_foto']) {
+                $oldPath = public_path($oldFoto);
+                if (is_file($oldPath)) {
+                    @unlink($oldPath);
+                }
+            }
         }
 
         $menu->update($menuData);
@@ -130,7 +139,7 @@ class MenuController extends Controller
 
     public function destroy(MenuDestinasi $menu)
     {
-        abort_if($menu->destinasi->pemilik_id !== Auth::id(), 403);
+        abort_if((int) $menu->destinasi?->pemilik_id !== (int) Auth::id(), 403);
         $menu->delete();
         return back()->with('success', 'Menu berhasil dihapus.');
     }

@@ -277,12 +277,12 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label small fw-bold text-uppercase text-muted">Status Kehalalan</label>
+                            <label class="form-label small fw-bold text-uppercase text-muted">Klasifikasi Halal</label>
                             <select id="mapHalal" class="form-select form-select-sm bg-light border-0">
                                 <option value="">Semua Status Halal</option>
-                                <option value="halal" {{ request('status_halal') === 'halal' ? 'selected' : '' }}>100% Halal / Muslim Friendly</option>
-                                <option value="halal_friendly" {{ request('status_halal') === 'halal_friendly' ? 'selected' : '' }}>Halal-Friendly (Bebas Babi/Lard)</option>
-                                <option value="non_halal" {{ request('status_halal') === 'non_halal' ? 'selected' : '' }}>Non-Halal (Menu Tradisi)</option>
+                                <option value="halal" {{ request('status_halal') === 'halal' ? 'selected' : '' }}>✓ 100% Halal</option>
+                                <option value="halal_friendly" {{ request('status_halal') === 'halal_friendly' ? 'selected' : '' }}>◐ Halal-Friendly</option>
+                                <option value="non_halal" {{ request('status_halal') === 'non_halal' ? 'selected' : '' }}>● Non-Halal (Adat)</option>
                             </select>
                         </div>
 
