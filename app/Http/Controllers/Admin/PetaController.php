@@ -7,11 +7,10 @@ use App\Models\Destinasi;
 use App\Models\KategoriMakanan;
 use App\Models\Wilayah;
 use App\Models\WisataAlam;
-use Illuminate\Http\Request;
 
 class PetaController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
         $wilayahs = Wilayah::withCount('destinasi')->orderBy('kabupaten')->get();
         $kategoris = KategoriMakanan::withCount('destinasi')->get();

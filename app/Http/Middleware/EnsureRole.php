@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureRole
@@ -15,10 +16,18 @@ class EnsureRole
         }
 
         if (!$request->user()->is_aktif) {
-            \Illuminate\Support\Facades\Auth::logout();
+            Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-            return redirect()->route('login')->withErrors(['email' => 'Akun Anda sedang dinonaktifkan / diblokir oleh Administrator.']);
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Akun Anda sedang dinonaktifkan / diblokir oleh Administrator.',
+                ], 403);
+            }
+
+            return redirect()->route('login')
+                ->withErrors(['email' => 'Akun Anda sedang dinonaktifkan / diblokir oleh Administrator.']);
         }
 
         return $next($request);

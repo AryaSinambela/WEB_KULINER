@@ -18,17 +18,11 @@ class Notifikasi extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    /**
-     * Accessor untuk mengecek apakah notifikasi sudah dibaca.
-     */
     public function getDibacaAttribute(): bool
     {
         return !is_null($this->dibaca_pada);
     }
 
-    /**
-     * Scope untuk notifikasi yang belum dibaca.
-     */
     public function scopeBelumDibaca($query)
     {
         return $query->whereNull('dibaca_pada');

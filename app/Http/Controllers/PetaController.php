@@ -74,18 +74,28 @@ class PetaController extends Controller
             });
         }
 
-        // Filter Buka Sekarang berdasarkan jam_buka dan jam_tutup
         if ($request->boolean('buka_sekarang')) {
             $now = Carbon::now('Asia/Jakarta')->format('H:i:s');
             $query->whereNotNull('jam_buka')
                   ->whereNotNull('jam_tutup')
-                  ->where('jam_buka', '<=', $now)
-                  ->where('jam_tutup', '>=', $now);
+                  ->where(function ($timeQuery) use ($now) {
+                      $timeQuery->where(function ($sameDay) use ($now) {
+                          $sameDay->whereColumn('jam_buka', '<=', 'jam_tutup')
+                                  ->where('jam_buka', '<=', $now)
+                                  ->where('jam_tutup', '>=', $now);
+                      })->orWhere(function ($crossMidnight) use ($now) {
+                          // Tangani jam operasional melewati tengah malam (mis. 18:00-02:00).
+                          $crossMidnight->whereColumn('jam_buka', '>', 'jam_tutup')
+                                        ->where(function ($wrap) use ($now) {
+                                            $wrap->where('jam_buka', '<=', $now)
+                                                 ->orWhere('jam_tutup', '>=', $now);
+                                        });
+                      });
+                  });
         }
 
         $destinasi = $query->get();
 
-        // Filter Radius (Haversine formula jika user mengirimkan lat, lng, dan radius km)
         if ($request->filled(['lat', 'lng', 'radius']) && (float) $request->radius > 0) {
             $lat = (float) $request->lat;
             $lng = (float) $request->lng;
@@ -108,7 +118,7 @@ class PetaController extends Controller
             return [
                 'id' => $item->id,
                 'nama' => $item->nama,
-                'pemilik' => $item->pemilik->nama ?? 'Mitra Kuliner Toba',
+                'kontributor' => $item->pemilik->nama ?? 'Komunitas Toba Kuliner',
                 'menu_andalan' => $item->menus->pluck('nama_menu')->take(3)->values(),
                 'alamat' => $item->alamat,
                 'kecamatan' => $item->wilayah->nama_kecamatan ?? '',
@@ -121,13 +131,17 @@ class PetaController extends Controller
                 'harga_max' => $item->harga_max,
                 'jam_buka' => $item->jam_buka ? substr($item->jam_buka, 0, 5) : null,
                 'jam_tutup' => $item->jam_tutup ? substr($item->jam_tutup, 0, 5) : null,
+                'is_buka_sekarang' => $item->is_buka_sekarang,
+                'kabar_lapangan' => $item->kabar_lapangan,
                 'is_otentik_batak' => (bool) $item->is_otentik_batak,
                 'status_halal' => $item->status_halal,
                 'label_halal' => $item->label_halal,
                 'badge_halal_short' => $item->badge_halal_short,
                 'badge_halal_class' => $item->badge_halal_class,
-                'rating_wisatawan' => $item->rating_wisatawan ?: 0,
-                'rating_lokal' => $item->rating_lokal ?: 0,
+                'rating_wisatawan' => $item->rating_wisatawan,
+                'rating_lokal' => $item->rating_lokal,
+                'skor_berbobot' => $item->skor_berbobot,
+                'jumlah_ulasan' => $item->ulasans->count(),
                 'foto' => $item->url_foto_utama,
                 'jarak_km' => $item->jarak_km ?? null,
                 'url_detail' => route('destinasi.show', $item->id),
@@ -135,10 +149,14 @@ class PetaController extends Controller
             ];
         });
 
-        // Muat juga titik Wisata Alam Kaldera Toba sebagai layer pelengkap
         $wisataAlamQuery = WisataAlam::with('wilayah');
         if ($request->filled('wilayah_id')) {
             $wisataAlamQuery->where('wilayah_id', $request->wilayah_id);
+        }
+        if ($request->filled('kabupaten')) {
+            $wisataAlamQuery->whereHas('wilayah', function ($w) use ($request) {
+                $w->where('kabupaten', $request->kabupaten);
+            });
         }
         $wisataAlam = $wisataAlamQuery->get()->map(function ($wa) {
             return [

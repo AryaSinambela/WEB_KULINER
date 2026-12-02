@@ -15,7 +15,7 @@ class AuthController extends Controller
     public function store(Request $request)
     {
         $credentials = $request->validate([
-            'email'    => 'required|email',
+            'email' => 'required|email',
             'password' => 'required',
         ]);
 
@@ -24,19 +24,17 @@ class AuthController extends Controller
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
-                return back()->withErrors(['email' => 'Akun Anda sedang dinonaktifkan / diblokir oleh Administrator.'])->onlyInput('email');
+                return back()->withErrors(['email' => 'Akun Anda sedang dinonaktifkan oleh Administrator.'])->onlyInput('email');
             }
 
             $request->session()->regenerate();
-            $role = Auth::user()->role;
 
-            if ($role === 'admin') {
+            if (Auth::user()->isAdmin()) {
                 return redirect()->intended(route('admin.dashboard'));
             }
-            if ($role === 'umkm') {
-                return redirect()->intended(route('umkm.dashboard'));
-            }
-            return redirect()->intended(route('home'))->with('success', 'Horas! Selamat datang kembali, ' . Auth::user()->nama . '.');
+
+            return redirect()->intended(route('home'))
+                ->with('success', 'Horas! Selamat datang kembali, ' . Auth::user()->nama . '.');
         }
 
         return back()->withErrors(['email' => 'Email atau kata sandi tidak sesuai.'])->onlyInput('email');

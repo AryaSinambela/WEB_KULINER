@@ -1,101 +1,141 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Rekap Wilayah — Konsol Admin')
+@section('title', 'Ringkasan Kurasi | Konsol Dewan Kurator')
 
 @section('content')
-<div class="container py-4">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+<div class="container py-4 py-lg-5">
+    @include('partials.admin-nav')
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
         <div>
-            <small class="fw-bold text-uppercase" style="color: var(--toba-primary);">PORTAL ADMINISTRATOR &amp; DEWAN KURATOR</small>
-            <h1 class="h3 fw-bold mb-0">Dashboard Rekap Wilayah &amp; Analisis Gastronomi</h1>
+            <h1 class="h3 mb-1">Konsol Dewan Kurator Toba Kuliner</h1>
+            <p class="small text-muted-toba mb-0">Tinjau kontribusi pengguna, kelola Cerita Induk Hidangan Pusaka, dan pantau sebaran kedai.</p>
         </div>
-        <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('admin.verifikasi.index') }}" class="btn btn-toba-primary btn-sm px-3">
-                Antrean Verifikasi ({{ $rekap['destinasi_menunggu'] + $rekap['label_menunggu'] }})
-            </a>
-            <a href="{{ route('admin.peta') }}" class="btn btn-toba-secondary btn-sm px-3"><i class="bi bi-map-fill text-danger me-1"></i> Peta Sebaran</a>
-            <a href="{{ route('admin.ulasan.index') }}" class="btn btn-toba-secondary btn-sm px-3">Moderasi Ulasan</a>
-            <a href="{{ route('admin.master') }}" class="btn btn-toba-secondary btn-sm px-3">Master Data</a>
-            <a href="{{ route('admin.pengguna.index') }}" class="btn btn-toba-secondary btn-sm px-3">Pengguna</a>
-            <a href="{{ route('admin.profil') }}" class="btn btn-toba-secondary btn-sm px-3">Log Kurator</a>
-        </div>
+        <a href="{{ route('admin.verifikasi.index') }}" class="btn btn-maroon btn-sm">
+            Buka Meja Kurator ({{ $rekap['usulan_menunggu'] + $rekap['destinasi_menunggu'] + $rekap['label_menunggu'] }} Antrean)
+        </a>
     </div>
 
-    <!-- 4 Kartu Metrik Utama -->
-    <div class="row g-4 mb-4">
+    {{-- Keputusan Kurator Teratas: Antrean Usulan Pengguna Menunggu Persetujuan --}}
+    <section class="surface-flat p-3 p-md-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h2 class="h5 mb-0">Antrean Kontribusi Pengguna Terbaru ({{ $rekap['usulan_menunggu'] }})</h2>
+                <p class="small text-muted-toba mb-0">Usulan kedai baru, menu baru, pelengkap cerita daerah, dan nominasi Label Otentik.</p>
+            </div>
+            <a href="{{ route('admin.verifikasi.index') }}" class="btn btn-outline-maroon btn-sm">Kelola Semua di Meja Kurator</a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle small table-mobile-cards mb-0">
+                <thead>
+                    <tr>
+                        <th>Judul Usulan</th>
+                        <th>Jenis</th>
+                        <th>Pengusul</th>
+                        <th>Dukungan</th>
+                        <th class="text-end">Tindakan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($usulanMenunggu as $u)
+                        <tr>
+                            <td data-label="Judul Usulan">
+                                <strong>{{ $u->judul }}</strong>
+                                <span class="d-block text-muted-toba">{{ \Illuminate\Support\Str::limit($u->ringkasan, 80) }}</span>
+                            </td>
+                            <td data-label="Jenis"><span class="badge-otentik">{{ $u->label_jenis }}</span></td>
+                            <td data-label="Pengusul">{{ $u->user->nama ?? 'Pengguna' }}</td>
+                            <td data-label="Dukungan">{{ $u->jumlah_dukungan }} validasi</td>
+                            <td data-label="Tindakan" class="text-end">
+                                <a href="{{ route('admin.verifikasi.index') }}" class="btn btn-maroon btn-sm">Tinjau &amp; Sahkan</a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="text-center text-muted-toba py-3">Seluruh usulan kontribusi pengguna sudah selesai ditinjau.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    {{-- 4 Kartu Metrik Faktual --}}
+    <div class="row g-3 mb-4">
         <div class="col-6 col-lg-3">
-            <div class="card-toba p-3">
-                <small class="text-muted fw-bold text-uppercase">Destinasi Terpublikasi</small>
-                <h2 class="fw-bold mt-1 mb-0" style="color: var(--toba-primary);">{{ $rekap['total_destinasi'] }}</h2>
-                <small class="text-muted">Aktif pada peta interaktif</small>
+            <div class="surface-flat p-3">
+                <span class="small text-muted-toba d-block">Kedai Terpublikasi</span>
+                <strong class="h3 text-maroon mb-0">{{ $rekap['total_destinasi'] }}</strong>
+                <span class="small text-muted-toba d-block">{{ $rekap['total_otentik'] }} Otentik Batak</span>
             </div>
         </div>
         <div class="col-6 col-lg-3">
-            <div class="card-toba p-3">
-                <small class="text-muted fw-bold text-uppercase">Otentik Batak</small>
-                <h2 class="fw-bold mt-1 mb-0 text-warning">{{ $rekap['total_otentik'] }}</h2>
-                <small class="text-muted">Tersertifikasi dewan adat</small>
+            <div class="surface-flat p-3">
+                <span class="small text-muted-toba d-block">Hidangan Pusaka</span>
+                <strong class="h3 text-maroon mb-0">{{ $rekap['total_pusaka'] }}</strong>
+                <span class="small text-muted-toba d-block">Cerita Induk Terkurasi</span>
             </div>
         </div>
         <div class="col-6 col-lg-3">
-            <div class="card-toba p-3">
-                <small class="text-muted fw-bold text-uppercase">Menunggu Kurasi</small>
-                <h2 class="fw-bold mt-1 mb-0 text-danger">{{ $rekap['destinasi_menunggu'] + $rekap['label_menunggu'] }}</h2>
-                <small class="text-muted">{{ $rekap['destinasi_menunggu'] }} destinasi • {{ $rekap['label_menunggu'] }} label</small>
+            <div class="surface-flat p-3">
+                <span class="small text-muted-toba d-block">Antrean Kurasi</span>
+                <strong class="h3 text-maroon mb-0">{{ $rekap['usulan_menunggu'] + $rekap['destinasi_menunggu'] + $rekap['label_menunggu'] }}</strong>
+                <span class="small text-muted-toba d-block">{{ $rekap['usulan_menunggu'] }} usulan | {{ $rekap['destinasi_menunggu'] }} kedai</span>
             </div>
         </div>
         <div class="col-6 col-lg-3">
-            <div class="card-toba p-3">
-                <small class="text-muted fw-bold text-uppercase">Rata-rata Rating</small>
-                <h2 class="fw-bold mt-1 mb-0 text-dark">★ {{ $rekap['rata_rating'] ?: '4.8' }}</h2>
-                <small class="text-muted">Skala kepuasan 5.0</small>
+            <div class="surface-flat p-3">
+                <span class="small text-muted-toba d-block">Rata-rata Ulasan</span>
+                <strong class="h3 text-maroon mb-0">{{ $rekap['rata_rating'] !== null ? number_format($rekap['rata_rating'], 1) . '/5' : 'Belum ada' }}</strong>
+                <span class="small text-muted-toba d-block">{{ $rekap['total_ulasan'] }} ulasan tampil</span>
             </div>
         </div>
     </div>
 
     <div class="row g-4">
-        <!-- Sebaran Destinasi per Kecamatan -->
         <div class="col-lg-6">
-            <div class="card-toba p-4 h-100">
-                <h5 class="fw-bold mb-3">Sebaran Destinasi per Kecamatan &amp; Kabupaten</h5>
-                <div class="table-responsive">
-                    <table class="table table-sm align-middle small">
-                        <thead class="table-light">
+            <div class="surface-flat p-3 p-md-4 h-100">
+                <h2 class="h5 mb-3">Sebaran Kedai per Kecamatan</h2>
+                <table class="table table-sm align-middle small table-mobile-cards mb-0">
+                    <thead>
+                        <tr>
+                            <th>Kecamatan</th>
+                            <th>Kabupaten</th>
+                            <th class="text-end">Kedai</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($sebaranWilayah as $w)
                             <tr>
-                                <th>Kecamatan</th>
-                                <th>Kabupaten</th>
-                                <th class="text-end">Jumlah Destinasi</th>
+                                <td data-label="Kecamatan" class="fw-semibold">{{ $w->nama_kecamatan }}</td>
+                                <td data-label="Kabupaten">{{ $w->kabupaten }}</td>
+                                <td data-label="Kedai" class="text-end"><span class="badge-otentik">{{ $w->destinasi_count }}</span></td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($sebaranWilayah as $w)
-                                <tr>
-                                    <td class="fw-semibold">{{ $w->nama_kecamatan }}</td>
-                                    <td>{{ $w->kabupaten }}</td>
-                                    <td class="text-end"><span class="badge bg-dark rounded-pill">{{ $w->destinasi_count }}</span></td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                        @empty
+                            <tr><td colspan="3" class="text-center text-muted-toba py-3">Belum ada data wilayah.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
 
-        <!-- Kategori Kuliner Terpopuler -->
         <div class="col-lg-6">
-            <div class="card-toba p-4 h-100">
-                <h5 class="fw-bold mb-3">Distribusi Kategori Kuliner</h5>
-                @foreach($kategoriPopuler as $kat)
+            <div class="surface-flat p-3 p-md-4 h-100">
+                <h2 class="h5 mb-3">Distribusi Kategori Sajian</h2>
+                @forelse($kategoriPopuler as $kat)
                     <div class="mb-3">
                         <div class="d-flex justify-content-between small mb-1">
                             <span class="fw-semibold">{{ $kat->nama }}</span>
-                            <span class="text-muted">{{ $kat->destinasi_count }} Destinasi</span>
+                            <span class="text-muted-toba">{{ $kat->destinasi_count }} Kedai</span>
                         </div>
                         <div class="progress" style="height: 8px;">
-                            <div class="progress-bar" style="width: {{ min($kat->destinasi_count * 20, 100) }}%; background-color: var(--toba-primary);"></div>
+                            <div class="progress-bar" style="width: {{ min($kat->destinasi_count * 15, 100) }}%; background-color: var(--toba-primary);"></div>
                         </div>
                     </div>
-                @endforeach
+                @empty
+                    <p class="small text-muted-toba mb-0">Belum ada data kategori.</p>
+                @endforelse
             </div>
         </div>
     </div>

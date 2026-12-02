@@ -23,15 +23,17 @@ class PenggunaController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nama'          => 'required|string|max:255',
-            'email'         => 'required|email|unique:users,email',
+            'nama' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
             'nomor_telepon' => 'nullable|string|max:20',
-            'role'          => 'required|in:admin,umkm,wisatawan',
-            'tipe_penilai'  => 'required|in:wisatawan,lokal',
-            'password'      => 'required|string|min:8',
+            'role' => 'required|in:admin,wisatawan',
+            'tipe_penilai' => 'required|in:wisatawan,lokal',
+            'poin_kontribusi' => 'nullable|integer|min:0',
+            'password' => 'required|string|min:8',
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
+        $validated['poin_kontribusi'] = (int) ($validated['poin_kontribusi'] ?? 0);
         User::create($validated);
 
         return back()->with('success', 'Pengguna baru berhasil ditambahkan.');
@@ -45,10 +47,11 @@ class PenggunaController extends Controller
     public function update(Request $request, User $user)
     {
         $validated = $request->validate([
-            'nama'         => 'required|string|max:255',
-            'role'         => 'required|in:admin,umkm,wisatawan',
+            'nama' => 'required|string|max:255',
+            'role' => 'required|in:admin,wisatawan',
             'tipe_penilai' => 'required|in:wisatawan,lokal',
-            'is_aktif'     => 'nullable|boolean',
+            'poin_kontribusi' => 'nullable|integer|min:0',
+            'is_aktif' => 'nullable|boolean',
         ]);
 
         if (isset($validated['is_aktif']) && $user->id === auth()->id()) {
@@ -75,7 +78,7 @@ class PenggunaController extends Controller
         }
 
         $user->update(['is_aktif' => !$user->is_aktif]);
-        $status = $user->is_aktif ? 'diaktifkan kembali' : 'berhasil dinonaktifkan (diblokir)';
+        $status = $user->is_aktif ? 'diaktifkan kembali' : 'berhasil dinonaktifkan';
 
         return back()->with('success', "Status akses akun {$user->nama} {$status}.");
     }

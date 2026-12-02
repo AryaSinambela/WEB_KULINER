@@ -32,9 +32,9 @@ class DashboardController extends Controller
             return redirect()->route('umkm.menunggu');
         }
 
-        $totalDilihat =$destinasi->statistik->sum('profil_dilihat');
-        $totalKlikRute =$destinasi->statistik->sum('klik_rute');
-        $totalUlasan =$destinasi->ulasans->count();
+        $totalDilihat = $destinasi->statistik->sum('profil_dilihat');
+        $totalKlikRute = $destinasi->statistik->sum('klik_rute');
+        $totalUlasan = $destinasi->ulasans->count();
 
         return view('umkm.dashboard', compact('destinasi', 'totalDilihat', 'totalKlikRute', 'totalUlasan'));
     }

@@ -1,186 +1,185 @@
 @extends('layouts.app')
 
-@section('title', 'Manajemen Pengguna & Mitra — Konsol Admin')
+@section('title', 'Manajemen Pengguna & Kurator | Konsol Admin')
 
 @section('content')
-<div class="container py-4">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+<div class="container py-4 py-lg-5">
+    @include('partials.admin-nav')
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
         <div>
-            <a href="{{ route('admin.dashboard') }}" class="text-decoration-none small text-muted"><i class="bi bi-arrow-left"></i> Kembali ke Dashboard Admin</a>
-            <h1 class="h3 fw-bold mb-0 mt-1">Manajemen Pengguna, Warga Lokal, &amp; Mitra Toko</h1>
+            <h1 class="h3 mb-1">Manajemen Pengguna Komunitas &amp; Kurator</h1>
+            <p class="small text-muted-toba mb-0">Sistem menggunakan 2 peran: Pengguna Komunitas (Wisatawan / Warga Lokal) dan Dewan Kurator Admin.</p>
         </div>
-        <button type="button" class="btn btn-toba-primary btn-sm px-4 py-2" data-bs-toggle="modal" data-bs-target="#modalTambahPengguna">
-            <i class="bi bi-person-plus-fill me-1"></i> Tambah Pengguna Baru
+        <button type="button" class="btn btn-maroon btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambahPengguna">
+            + Tambah Pengguna Baru
         </button>
     </div>
 
-    <div class="card-toba p-4">
-        <div class="table-responsive">
-            <table class="table align-middle small">
-                <thead class="table-light">
-                    <tr>
-                        <th>Nama Pengguna</th>
-                        <th>Email &amp; Telepon</th>
-                        <th>Peran Sistem</th>
-                        <th>Bobot Penilai</th>
-                        <th>Status Akun</th>
-                        <th class="text-end">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($penggunas as $u)
-                        <tr>
-                            <td class="fw-bold">{{ $u->nama }}</td>
-                            <td>
-                                {{ $u->email }}
-                                @if($u->nomor_telepon)
-                                    <br><span class="text-muted" style="font-size: 11px;">{{ $u->nomor_telepon }}</span>
-                                @endif
-                            </td>
-                            <td><span class="badge bg-dark">{{ strtoupper($u->role) }}</span></td>
-                            <td>
-                                @if($u->tipe_penilai === 'lokal')
-                                    <span class="badge-otentik">Warga Lokal (1.5x)</span>
-                                @else
-                                    <span class="badge bg-light text-dark border">Wisatawan (1.0x)</span>
-                                @endif
-                            </td>
-                            <td>
-                                @if($u->is_aktif)
-                                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Aktif</span>
-                                @else
-                                    <span class="badge bg-danger"><i class="bi bi-slash-circle me-1"></i>Diblokir</span>
-                                @endif
-                            </td>
-                            <td class="text-end text-nowrap">
-                                <button type="button" class="btn btn-sm btn-toba-secondary" data-bs-toggle="modal" data-bs-target="#modalEditUser{{ $u->id }}">
-                                    <i class="bi bi-pencil-square"></i> Edit
-                                </button>
-                                @if($u->id !== auth()->id())
-                                    <form action="{{ route('admin.pengguna.blokir', $u) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ $u->is_aktif ? 'Blokir akses pengguna ini?' : 'Aktifkan kembali akun pengguna ini?' }}')">
-                                        @csrf @method('PATCH')
-                                        @if($u->is_aktif)
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Blokir Akses Pengguna">
-                                                <i class="bi bi-lock-fill"></i> Blokir
-                                            </button>
-                                        @else
-                                            <button type="submit" class="btn btn-sm btn-outline-success" title="Aktifkan Kembali">
-                                                <i class="bi bi-unlock-fill"></i> Aktifkan
-                                            </button>
-                                        @endif
-                                    </form>
-                                    <form action="{{ route('admin.pengguna.destroy', $u) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus permanen pengguna ini?')">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Hapus Akun"><i class="bi bi-trash"></i></button>
-                                    </form>
-                                @else
-                                    <span class="badge bg-success ms-1">Anda (Admin Aktif)</span>
-                                @endif
+    @if($errors->any())
+        <div class="alert alert-danger small mb-4" role="alert">
+            <ul class="mb-0 ps-3">
+                @foreach($errors->all() as $err)
+                    <li>{{ $err }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-                                <!-- Modal Edit Pengguna -->
-                                <div class="modal fade text-start" id="modalEditUser{{ $u->id }}" tabindex="-1">
-                                    <div class="modal-dialog modal-dialog-centered">
-                                        <form action="{{ route('admin.pengguna.update', $u) }}" method="POST" class="modal-content rounded-4 border-0">
-                                            @csrf @method('PUT')
-                                            <div class="modal-header">
-                                                <h6 class="modal-title fw-bold">Edit Pengguna: {{ $u->nama }}</h6>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    <div class="surface-flat p-3 p-md-4">
+        <table class="table align-middle small table-mobile-cards mb-0">
+            <thead>
+                <tr>
+                    <th>Nama Pengguna</th>
+                    <th>Email</th>
+                    <th>Peran Sistem</th>
+                    <th>Latar Belakang &amp; Poin</th>
+                    <th>Status</th>
+                    <th class="text-end">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($penggunas as $u)
+                    <tr>
+                        <td data-label="Nama"><strong>{{ $u->nama }}</strong></td>
+                        <td data-label="Email">{{ $u->email }}</td>
+                        <td data-label="Peran">
+                            <span class="badge-otentik">{{ $u->isAdmin() ? 'Admin Kurator' : 'Pengguna Komunitas' }}</span>
+                        </td>
+                        <td data-label="Reputasi">
+                            {{ $u->tipe_penilai === 'lokal' ? 'Warga Lokal (1.5x)' : 'Wisatawan (1.0x)' }}
+                            | {{ $u->poin_kontribusi ?? 0 }} poin ({{ $u->label_pangkat }})
+                        </td>
+                        <td data-label="Status">
+                            <span class="{{ $u->is_aktif ? 'badge-halal-murni' : 'badge-non-halal' }}">
+                                {{ $u->is_aktif ? 'Aktif' : 'Dinonaktifkan' }}
+                            </span>
+                        </td>
+                        <td data-label="Aksi" class="text-end">
+                            <div class="d-flex flex-wrap gap-1 justify-content-end">
+                                <button type="button" class="btn btn-subtle btn-sm" data-bs-toggle="modal" data-bs-target="#modalEditUser{{ $u->id }}">Edit</button>
+                                @if($u->id !== auth()->id())
+                                    <form action="{{ route('admin.pengguna.blokir', $u->id) }}" method="POST" onsubmit="return confirm('Ubah status akses akun ini?')">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="btn btn-outline-maroon btn-sm">{{ $u->is_aktif ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                                    </form>
+                                    <form action="{{ route('admin.pengguna.destroy', $u->id) }}" method="POST" onsubmit="return confirm('Hapus akun pengguna ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-subtle btn-sm text-danger">Hapus</button>
+                                    </form>
+                                @endif
+                            </div>
+
+                            <div class="modal fade text-start" id="modalEditUser{{ $u->id }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <form action="{{ route('admin.pengguna.update', $u->id) }}" method="POST" class="modal-content">
+                                        @csrf
+                                        @method('PUT')
+                                        <div class="modal-header">
+                                            <h2 class="modal-title h5">Edit Akun: {{ $u->nama }}</h2>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="mb-3">
+                                                <label for="editUserNama{{ $u->id }}" class="form-label">Nama Lengkap</label>
+                                                <input type="text" id="editUserNama{{ $u->id }}" name="nama" value="{{ $u->nama }}" class="form-control" required>
                                             </div>
-                                            <div class="modal-body">
-                                                <div class="mb-3">
-                                                    <label class="form-label small fw-bold">Nama Lengkap *</label>
-                                                    <input type="text" name="nama" value="{{ $u->nama }}" class="form-control" required>
+                                            <div class="row g-2 mb-3">
+                                                <div class="col-6">
+                                                    <label for="editUserRole{{ $u->id }}" class="form-label">Peran Sistem (2 Peran)</label>
+                                                    <select id="editUserRole{{ $u->id }}" name="role" class="form-select">
+                                                        <option value="wisatawan" {{ $u->role !== 'admin' ? 'selected' : '' }}>Pengguna Komunitas</option>
+                                                        <option value="admin" {{ $u->role === 'admin' ? 'selected' : '' }}>Dewan Kurator Admin</option>
+                                                    </select>
                                                 </div>
-                                                <div class="row g-2 mb-3">
-                                                    <div class="col-6">
-                                                        <label class="form-label small fw-bold">Peran Sistem</label>
-                                                        <select name="role" class="form-select">
-                                                            <option value="wisatawan" {{ $u->role === 'wisatawan' ? 'selected' : '' }}>Wisatawan / Penilai</option>
-                                                            <option value="umkm" {{ $u->role === 'umkm' ? 'selected' : '' }}>Mitra Toko UMKM</option>
-                                                            <option value="admin" {{ $u->role === 'admin' ? 'selected' : '' }}>Administrator / Kurator</option>
-                                                        </select>
-                                                    </div>
-                                                    <div class="col-6">
-                                                        <label class="form-label small fw-bold">Bobot Penilai</label>
-                                                        <select name="tipe_penilai" class="form-select">
-                                                            <option value="wisatawan" {{ $u->tipe_penilai === 'wisatawan' ? 'selected' : '' }}>Wisatawan (1.0x)</option>
-                                                            <option value="lokal" {{ $u->tipe_penilai === 'lokal' ? 'selected' : '' }}>Warga Lokal (1.5x)</option>
-                                                        </select>
-                                                    </div>
+                                                <div class="col-6">
+                                                    <label for="editUserTipe{{ $u->id }}" class="form-label">Bobot Penilai</label>
+                                                    <select id="editUserTipe{{ $u->id }}" name="tipe_penilai" class="form-select">
+                                                        <option value="wisatawan" {{ $u->tipe_penilai === 'wisatawan' ? 'selected' : '' }}>Wisatawan (1.0x)</option>
+                                                        <option value="lokal" {{ $u->tipe_penilai === 'lokal' ? 'selected' : '' }}>Warga Lokal (1.5x)</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="row g-2">
+                                                <div class="col-6">
+                                                    <label for="editUserPoin{{ $u->id }}" class="form-label">Poin Kontribusi</label>
+                                                    <input type="number" id="editUserPoin{{ $u->id }}" name="poin_kontribusi" value="{{ $u->poin_kontribusi ?? 0 }}" min="0" class="form-control">
                                                 </div>
                                                 @if($u->id !== auth()->id())
-                                                    <div>
-                                                        <label class="form-label small fw-bold">Status Akses Akun</label>
-                                                        <select name="is_aktif" class="form-select">
-                                                            <option value="1" {{ $u->is_aktif ? 'selected' : '' }}>Aktif (Dapat Mengakses Sistem)</option>
-                                                            <option value="0" {{ !$u->is_aktif ? 'selected' : '' }}>Diblokir / Dinonaktifkan</option>
+                                                    <div class="col-6">
+                                                        <label for="editUserStatus{{ $u->id }}" class="form-label">Status Akses</label>
+                                                        <select id="editUserStatus{{ $u->id }}" name="is_aktif" class="form-select">
+                                                            <option value="1" {{ $u->is_aktif ? 'selected' : '' }}>Aktif</option>
+                                                            <option value="0" {{ !$u->is_aktif ? 'selected' : '' }}>Nonaktif</option>
                                                         </select>
                                                     </div>
                                                 @endif
                                             </div>
-                                            <div class="modal-footer">
-                                                <button type="submit" class="btn btn-toba-primary w-100">Simpan Perubahan</button>
-                                            </div>
-                                        </form>
-                                    </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="submit" class="btn btn-maroon w-100">Simpan Perubahan</button>
+                                        </div>
+                                    </form>
                                 </div>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6" class="text-center text-muted-toba py-4">Belum ada pengguna terdaftar.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
 </div>
 
-<!-- Modal Tambah Pengguna Baru -->
-<div class="modal fade" id="modalTambahPengguna" tabindex="-1">
+<div class="modal fade" id="modalTambahPengguna" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <form action="{{ route('admin.pengguna.store') }}" method="POST" class="modal-content rounded-4 border-0">
+        <form action="{{ route('admin.pengguna.store') }}" method="POST" class="modal-content">
             @csrf
             <div class="modal-header">
-                <h5 class="modal-title fw-bold">Tambah Pengguna Baru</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <h2 class="modal-title h5">Tambah Akun Baru</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
-                    <label class="form-label small fw-bold">Nama Lengkap *</label>
-                    <input type="text" name="nama" class="form-control" required>
+                    <label for="addUserNama" class="form-label">Nama Lengkap</label>
+                    <input type="text" id="addUserNama" name="nama" class="form-control" required>
                 </div>
                 <div class="row g-2 mb-3">
                     <div class="col-6">
-                        <label class="form-label small fw-bold">Email *</label>
-                        <input type="email" name="email" class="form-control" required>
+                        <label for="addUserEmail" class="form-label">Email</label>
+                        <input type="email" id="addUserEmail" name="email" class="form-control" required>
                     </div>
                     <div class="col-6">
-                        <label class="form-label small fw-bold">Nomor Telepon</label>
-                        <input type="text" name="nomor_telepon" class="form-control">
+                        <label for="addUserTelepon" class="form-label">Telepon</label>
+                        <input type="text" id="addUserTelepon" name="nomor_telepon" class="form-control">
                     </div>
                 </div>
                 <div class="row g-2 mb-3">
                     <div class="col-6">
-                        <label class="form-label small fw-bold">Peran Sistem *</label>
-                        <select name="role" class="form-select" required>
-                            <option value="wisatawan">Wisatawan / Penilai</option>
-                            <option value="umkm">Mitra Toko UMKM</option>
-                            <option value="admin">Administrator / Kurator</option>
+                        <label for="addUserRole" class="form-label">Peran Sistem (2 Peran)</label>
+                        <select id="addUserRole" name="role" class="form-select" required>
+                            <option value="wisatawan">Pengguna Komunitas</option>
+                            <option value="admin">Dewan Kurator Admin</option>
                         </select>
                     </div>
                     <div class="col-6">
-                        <label class="form-label small fw-bold">Bobot Penilai *</label>
-                        <select name="tipe_penilai" class="form-select" required>
+                        <label for="addUserTipe" class="form-label">Bobot Penilai</label>
+                        <select id="addUserTipe" name="tipe_penilai" class="form-select" required>
                             <option value="lokal">Warga Lokal (1.5x)</option>
                             <option value="wisatawan">Wisatawan (1.0x)</option>
                         </select>
                     </div>
                 </div>
                 <div class="mb-2">
-                    <label class="form-label small fw-bold">Kata Sandi Awal (Min. 8 Karakter) *</label>
-                    <input type="password" name="password" class="form-control" required minlength="8">
+                    <label for="addUserPassword" class="form-label">Kata Sandi Awal (Min. 8 Karakter)</label>
+                    <input type="password" id="addUserPassword" name="password" class="form-control" required minlength="8">
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="submit" class="btn btn-toba-primary w-100">Buat Akun Pengguna</button>
+                <button type="submit" class="btn btn-maroon w-100">Buat Akun</button>
             </div>
         </form>
     </div>

@@ -1,126 +1,143 @@
 @extends('layouts.app')
 
-@section('title', 'Master Data Kategori & Wilayah — Konsol Admin')
+@section('title', 'Master Data Kategori & Wilayah | Konsol Admin')
 
 @section('content')
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <small class="fw-bold text-uppercase" style="color: var(--toba-primary);">TAKSONOMI &amp; GEOSPASIAL KALDERA</small>
-            <h1 class="h3 fw-bold mb-0">Master Data: Kategori Kuliner &amp; Wilayah</h1>
-        </div>
-        <a href="{{ route('admin.dashboard') }}" class="btn btn-toba-secondary btn-sm">Kembali ke Dashboard</a>
+<div class="container py-4 py-lg-5">
+    @include('partials.admin-nav')
+
+    <div class="mb-4">
+        <h1 class="h3 mb-1">Master Data: Kategori Sajian &amp; Wilayah Kaldera Toba</h1>
+        <p class="small text-muted-toba mb-0">Kelola kategori makanan dan daftar kecamatan pada 7 kabupaten Danau Toba.</p>
     </div>
 
+    @if($errors->any())
+        <div class="alert alert-danger small mb-4" role="alert">
+            <ul class="mb-0 ps-3">
+                @foreach($errors->all() as $err)
+                    <li>{{ $err }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <div class="row g-4">
-        <!-- Kelola Kategori Makanan -->
         <div class="col-lg-6">
-            <div class="card-toba p-4">
-                <h5 class="fw-bold mb-3">Kategori Kuliner ({{ $kategoris->count() }})</h5>
-                <form action="{{ route('admin.kategori.store') }}" method="POST" class="input-group mb-3">
+            <section class="surface-flat p-3 p-md-4 h-100">
+                <h2 class="h5 mb-3">Kategori Sajian ({{ $kategoris->count() }})</h2>
+                <form action="{{ route('admin.kategori.store') }}" method="POST" class="d-flex gap-2 mb-3">
                     @csrf
-                    <input type="text" name="nama" class="form-control" placeholder="Nama kategori baru..." required>
-                    <button type="submit" class="btn btn-toba-primary">Tambah</button>
+                    <label for="newKatNama" class="visually-hidden">Nama kategori baru</label>
+                    <input type="text" id="newKatNama" name="nama" class="form-control" placeholder="Nama kategori baru" required>
+                    <button type="submit" class="btn btn-maroon flex-shrink-0">Tambah</button>
                 </form>
 
-                <ul class="list-group list-group-flush small">
-                    @foreach($kategoris as $kat)
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                            <span><strong>{{ $kat->nama }}</strong> <span class="text-muted">({{ $kat->destinasi_count }} toko)</span></span>
-                            <div class="d-flex gap-2 align-items-center">
-                                <button type="button" class="btn btn-sm btn-link text-decoration-none p-0" style="color: var(--toba-primary);" data-bs-toggle="modal" data-bs-target="#modalEditKat{{ $kat->id }}">Edit</button>
+                <div class="d-flex flex-column gap-2">
+                    @forelse($kategoris as $kat)
+                        <div class="surface-warm p-2 px-3 rounded-3 d-flex justify-content-between align-items-center gap-2 small">
+                            <span><strong>{{ $kat->nama }}</strong> ({{ $kat->destinasi_count }} kedai)</span>
+                            <div class="d-flex gap-1">
+                                <button type="button" class="btn btn-subtle btn-sm" data-bs-toggle="modal" data-bs-target="#modalEditKat{{ $kat->id }}">Edit</button>
                                 @if($kat->destinasi_count === 0)
-                                    <form action="{{ route('admin.kategori.destroy', $kat) }}" method="POST" onsubmit="return confirm('Hapus kategori ini?')">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-link text-danger text-decoration-none p-0">Hapus</button>
+                                    <form action="{{ route('admin.kategori.destroy', $kat->id) }}" method="POST" onsubmit="return confirm('Hapus kategori ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-subtle btn-sm text-danger">Hapus</button>
                                     </form>
                                 @endif
                             </div>
 
-                            <!-- Modal Edit Kategori -->
-                            <div class="modal fade" id="modalEditKat{{ $kat->id }}" tabindex="-1">
+                            <div class="modal fade" id="modalEditKat{{ $kat->id }}" tabindex="-1" aria-hidden="true">
                                 <div class="modal-dialog modal-dialog-centered modal-sm">
-                                    <form action="{{ route('admin.kategori.update', $kat) }}" method="POST" class="modal-content rounded-4 border-0">
-                                        @csrf @method('PUT')
+                                    <form action="{{ route('admin.kategori.update', $kat->id) }}" method="POST" class="modal-content">
+                                        @csrf
+                                        @method('PUT')
                                         <div class="modal-header">
-                                            <h6 class="modal-title fw-bold">Edit Kategori</h6>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            <h3 class="modal-title h6">Edit Kategori</h3>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                                         </div>
                                         <div class="modal-body">
-                                            <input type="text" name="nama" value="{{ $kat->nama }}" class="form-control form-control-sm" required>
+                                            <label for="editKatNama{{ $kat->id }}" class="form-label">Nama Kategori</label>
+                                            <input type="text" id="editKatNama{{ $kat->id }}" name="nama" value="{{ $kat->nama }}" class="form-control" required>
                                         </div>
                                         <div class="modal-footer">
-                                            <button type="submit" class="btn btn-toba-primary btn-sm w-100">Simpan</button>
+                                            <button type="submit" class="btn btn-maroon w-100">Simpan</button>
                                         </div>
                                     </form>
                                 </div>
                             </div>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
+                        </div>
+                    @empty
+                        <p class="small text-muted-toba mb-0">Belum ada kategori terdaftar.</p>
+                    @endforelse
+                </div>
+            </section>
         </div>
 
-        <!-- Kelola Wilayah Kecamatan & Kabupaten -->
         <div class="col-lg-6">
-            <div class="card-toba p-4">
-                <h5 class="fw-bold mb-3">Struktur Wilayah Kaldera Toba ({{ $wilayahs->count() }})</h5>
+            <section class="surface-flat p-3 p-md-4 h-100">
+                <h2 class="h5 mb-3">Wilayah Kaldera Toba ({{ $wilayahs->count() }})</h2>
                 <form action="{{ route('admin.wilayah.store') }}" method="POST" class="row g-2 mb-3">
                     @csrf
                     <div class="col-5">
-                        <input type="text" name="nama_kecamatan" class="form-control form-control-sm" placeholder="Kecamatan" required>
+                        <label for="newWilKecamatan" class="visually-hidden">Nama Kecamatan</label>
+                        <input type="text" id="newWilKecamatan" name="nama_kecamatan" class="form-control" placeholder="Kecamatan" required>
                     </div>
                     <div class="col-4">
-                        <input type="text" name="kabupaten" class="form-control form-control-sm" placeholder="Kabupaten" required>
+                        <label for="newWilKabupaten" class="visually-hidden">Nama Kabupaten</label>
+                        <input type="text" id="newWilKabupaten" name="kabupaten" class="form-control" placeholder="Kabupaten" required>
                     </div>
                     <div class="col-3">
-                        <button type="submit" class="btn btn-toba-primary btn-sm w-100">Tambah</button>
+                        <button type="submit" class="btn btn-maroon w-100">Tambah</button>
                     </div>
                 </form>
 
-                <ul class="list-group list-group-flush small">
-                    @foreach($wilayahs as $w)
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                            <span><strong>{{ $w->nama_kecamatan }}</strong> — Kab. {{ $w->kabupaten }} <span class="text-muted">({{ $w->destinasi_count }} toko)</span></span>
-                            <div class="d-flex gap-2 align-items-center">
-                                <button type="button" class="btn btn-sm btn-link text-decoration-none p-0" style="color: var(--toba-primary);" data-bs-toggle="modal" data-bs-target="#modalEditWil{{ $w->id }}">Edit</button>
+                <div class="d-flex flex-column gap-2">
+                    @forelse($wilayahs as $w)
+                        <div class="surface-warm p-2 px-3 rounded-3 d-flex justify-content-between align-items-center gap-2 small">
+                            <span><strong>{{ $w->nama_kecamatan }}</strong>, {{ $w->kabupaten }} ({{ $w->destinasi_count }})</span>
+                            <div class="d-flex gap-1">
+                                <button type="button" class="btn btn-subtle btn-sm" data-bs-toggle="modal" data-bs-target="#modalEditWil{{ $w->id }}">Edit</button>
                                 @if($w->destinasi_count === 0)
-                                    <form action="{{ route('admin.wilayah.destroy', $w) }}" method="POST" onsubmit="return confirm('Hapus wilayah ini?')">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-link text-danger text-decoration-none p-0">Hapus</button>
+                                    <form action="{{ route('admin.wilayah.destroy', $w->id) }}" method="POST" onsubmit="return confirm('Hapus wilayah ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-subtle btn-sm text-danger">Hapus</button>
                                     </form>
                                 @endif
                             </div>
 
-                            <!-- Modal Edit Wilayah -->
-                            <div class="modal fade" id="modalEditWil{{ $w->id }}" tabindex="-1">
+                            <div class="modal fade" id="modalEditWil{{ $w->id }}" tabindex="-1" aria-hidden="true">
                                 <div class="modal-dialog modal-dialog-centered modal-sm">
-                                    <form action="{{ route('admin.wilayah.update', $w) }}" method="POST" class="modal-content rounded-4 border-0">
-                                        @csrf @method('PUT')
+                                    <form action="{{ route('admin.wilayah.update', $w->id) }}" method="POST" class="modal-content">
+                                        @csrf
+                                        @method('PUT')
                                         <div class="modal-header">
-                                            <h6 class="modal-title fw-bold">Edit Wilayah</h6>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            <h3 class="modal-title h6">Edit Wilayah</h3>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                                         </div>
                                         <div class="modal-body">
                                             <div class="mb-2">
-                                                <label class="form-label small fw-bold">Kecamatan</label>
-                                                <input type="text" name="nama_kecamatan" value="{{ $w->nama_kecamatan }}" class="form-control form-control-sm" required>
+                                                <label for="editWilKec{{ $w->id }}" class="form-label">Kecamatan</label>
+                                                <input type="text" id="editWilKec{{ $w->id }}" name="nama_kecamatan" value="{{ $w->nama_kecamatan }}" class="form-control" required>
                                             </div>
                                             <div>
-                                                <label class="form-label small fw-bold">Kabupaten</label>
-                                                <input type="text" name="kabupaten" value="{{ $w->kabupaten }}" class="form-control form-control-sm" required>
+                                                <label for="editWilKab{{ $w->id }}" class="form-label">Kabupaten</label>
+                                                <input type="text" id="editWilKab{{ $w->id }}" name="kabupaten" value="{{ $w->kabupaten }}" class="form-control" required>
                                             </div>
                                         </div>
                                         <div class="modal-footer">
-                                            <button type="submit" class="btn btn-toba-primary btn-sm w-100">Simpan</button>
+                                            <button type="submit" class="btn btn-maroon w-100">Simpan</button>
                                         </div>
                                     </form>
                                 </div>
                             </div>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
+                        </div>
+                    @empty
+                        <p class="small text-muted-toba mb-0">Belum ada wilayah terdaftar.</p>
+                    @endforelse
+                </div>
+            </section>
         </div>
     </div>
 </div>

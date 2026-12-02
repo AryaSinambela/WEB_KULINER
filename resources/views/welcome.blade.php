@@ -1,8 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Beranda — Toba Kuliner')
+@section('title', 'Beranda | Toba Kuliner: Ensiklopedia Rasa & Komunitas Danau Toba')
 
 @section('content')
+<<<<<<< Updated upstream
 <!-- 1. HERO SECTION -->
 <section class="hero-toba section-toba">
     <div class="container-toba">
@@ -29,12 +30,52 @@
                         <div class="col-sm-4">
                             <select name="kabupaten" class="form-select form-select-sm toba-input-soft py-2">
                                 <option value="">Semua Wilayah</option>
+=======
+@php
+    $heroFeatured = $sorotanOtentik->first();
+    $karakterLabels = [
+        'kuah_hangat' => 'Kuah Hangat',
+        'asam_segar' => 'Asam Segar',
+        'bakar_panggang' => 'Panggang & Asap',
+        'kudapan_kopi' => 'Kudapan & Kopi',
+    ];
+    $daftarHari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+@endphp
+
+{{-- 1. HERO ASIMETRIS 7:5 --}}
+<section class="py-4 py-lg-5 border-bottom" style="background-color: var(--toba-surface-container);">
+    <div class="container">
+        <div class="row g-4 g-lg-5 align-items-center">
+            <div class="col-lg-7">
+                <h1 class="mb-3">
+                    Kenali Cerita di Balik Rasa, Temukan Kedainya Bersama Warga Lokal
+                </h1>
+                <p class="text-muted-toba mb-4">
+                    Platform etnogastronomi 7 Kabupaten Kaldera Toba yang memadukan kisah adat <em>Dalihan Na Tolu</em>, kejelasan status Halal hingga Non-Halal, serta ruang tanya-jawab langsung antara wisatawan dan warga lokal.
+                </p>
+
+                <form action="{{ route('jelajah') }}" method="GET" class="surface-flat p-3 p-md-4 mb-3" role="search" aria-label="Pencarian kuliner Danau Toba">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-12">
+                            <label for="heroSearchInput" class="form-label">Cari hidangan pusaka atau nama kedai</label>
+                            <input type="text"
+                                   id="heroSearchInput"
+                                   name="q"
+                                   class="form-control"
+                                   placeholder="Contoh: Arsik, Naniura, Mie Gomak, atau Pasar Balige">
+                        </div>
+                        <div class="col-sm-4">
+                            <label for="heroKabupaten" class="form-label">Kabupaten</label>
+                            <select id="heroKabupaten" name="kabupaten" class="form-select">
+                                <option value="">Semua Kabupaten</option>
+>>>>>>> Stashed changes
                                 @foreach($wilayahs as $kab)
                                     <option value="{{ $kab }}">{{ $kab }}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div class="col-sm-4">
+<<<<<<< Updated upstream
                             <select name="otentik" class="form-select form-select-sm toba-input-soft py-2">
                                 <option value="">Semua Kategori &amp; Status</option>
                                 <option value="1">Hanya Otentik Batak</option>
@@ -43,11 +84,25 @@
                         <div class="col-sm-4">
                             <button type="submit" class="btn btn-toba-primary btn-sm w-100 py-2">
                                 Cari Kuliner <i class="bi bi-arrow-right ms-1"></i>
+=======
+                            <label for="heroStatusHalal" class="form-label">Klasifikasi Halal</label>
+                            <select id="heroStatusHalal" name="status_halal" class="form-select">
+                                <option value="">Semua Status</option>
+                                <option value="halal">100% Halal</option>
+                                <option value="halal_friendly">Halal-Friendly</option>
+                                <option value="non_halal">Non-Halal (Adat)</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-maroon w-100">
+                                <i class="bi bi-search" aria-hidden="true"></i> Cari Kedai
+>>>>>>> Stashed changes
                             </button>
                         </div>
                     </div>
                 </form>
 
+<<<<<<< Updated upstream
                 <!-- Pintasan Jelajah -->
                 <div class="d-flex flex-wrap align-items-center gap-2 small mb-5">
                     <span class="text-muted me-1">Populer:</span>
@@ -71,10 +126,38 @@
                     <div>
                         <h4 class="fw-bold mb-0 text-maroon">7 Kabupaten</h4>
                         <small class="text-muted">Lingkar Kaldera</small>
+=======
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <a href="{{ route('pusaka.index') }}" class="chip-toba active">Pencocok Rasa Interaktif</a>
+                    <a href="{{ route('komunitas.index') }}" class="chip-toba">Tanya Warga Lokal</a>
+                    <a href="{{ route('peta') }}" class="chip-toba">Peta Budaya &amp; Rute</a>
+                    <a href="{{ route('jelajah', ['otentik' => 1]) }}" class="chip-toba">Kedai Otentik Batak</a>
+                </div>
+
+                <div class="row g-2 g-md-3">
+                    <div class="col-4">
+                        <div class="surface-flat p-2 p-md-3">
+                            <span class="h4 d-block fw-bold text-maroon mb-0">{{ number_format($stats['pusaka'], 0, ',', '.') }}</span>
+                            <span class="small text-muted-toba">Hidangan Pusaka</span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="surface-flat p-2 p-md-3">
+                            <span class="h4 d-block fw-bold text-maroon mb-0">{{ number_format($stats['destinasi'], 0, ',', '.') }}</span>
+                            <span class="small text-muted-toba">Kedai Terkurasi</span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="surface-flat p-2 p-md-3">
+                            <span class="h4 d-block fw-bold text-maroon mb-0">{{ number_format($stats['diskusi'], 0, ',', '.') }}</span>
+                            <span class="small text-muted-toba">Topik Tanya Lokal</span>
+                        </div>
+>>>>>>> Stashed changes
                     </div>
                 </div>
             </div>
 
+<<<<<<< Updated upstream
             <!-- Kolom Kanan Hero Visual Editorial -->
             <div class="col-lg-5">
                 <div class="position-relative">
@@ -143,14 +226,51 @@
                                     <i class="bi bi-arrow-right"></i>
                                 </div>
                             </div>
+=======
+            <div class="col-lg-5">
+                <div class="card-toba p-2 p-md-3" style="background-color: var(--toba-primary);">
+                    <div class="position-relative rounded-3 overflow-hidden">
+                        <span class="badge-otentik position-absolute top-0 start-0 m-3" style="z-index: 2;">
+                            Kurasi Etnogastronomi
+                        </span>
+                        <img src="{{ \App\Models\FotoDestinasi::resolveImageUrl('images/hero/hero-arsik-toba.jpg') }}"
+                             alt="{{ $heroFeatured ? $heroFeatured->nama . ', sajian kuliner kawasan Danau Toba' : 'Sajian Arsik Ikan Mas khas Danau Toba' }}"
+                             width="640"
+                             height="400"
+                             fetchpriority="high"
+                             class="img-cover-16x10 rounded-3">
+                    </div>
+
+                    <div class="surface-flat p-3 mt-2 d-flex justify-content-between align-items-center gap-2">
+                        <div class="min-w-0">
+                            @if($heroFeatured)
+                                <a href="{{ route('destinasi.show', $heroFeatured->id) }}" class="fw-bold text-decoration-none d-block text-truncate" style="color: var(--toba-on-surface);">
+                                    {{ $heroFeatured->nama }}
+                                </a>
+                                <span class="small text-muted-toba d-block text-truncate">
+                                    {{ $heroFeatured->wilayah->nama_kecamatan ?? '' }}, {{ $heroFeatured->wilayah->kabupaten ?? 'Kawasan Toba' }}
+                                </span>
+                            @else
+                                <a href="{{ route('pusaka.index') }}" class="fw-bold text-decoration-none d-block" style="color: var(--toba-on-surface);">
+                                    Arsik Ikan Mas &amp; Naniura
+                                </a>
+                                <span class="small text-muted-toba d-block">7 Kabupaten Kawasan Danau Toba</span>
+                            @endif
+>>>>>>> Stashed changes
                         </div>
-                    </a>
+                        @if($heroFeatured && $heroFeatured->rating_lokal !== null)
+                            <span class="badge-otentik text-nowrap">{{ number_format($heroFeatured->rating_lokal, 1) }}/5 Lokal</span>
+                        @else
+                            <span class="badge-otentik text-nowrap">Terkurasi</span>
+                        @endif
+                    </div>
                 </div>
-            @endforeach
+            </div>
         </div>
     </div>
 </section>
 
+<<<<<<< Updated upstream
 <!-- 3. SOROTAN DESTINASI "OTENTIK BATAK" (3 KOLOM BERSIH & LEGA) -->
 <section class="section-toba bg-surface-soft">
     <div class="container-toba">
@@ -162,10 +282,105 @@
             </div>
             <a href="{{ route('jelajah', ['otentik' => 1]) }}" class="fw-semibold text-decoration-none small text-maroon text-nowrap">
                 Lihat Semua {{ max($stats['destinasi'], 10) }}+ Destinasi <i class="bi bi-arrow-right ms-1"></i>
+=======
+{{-- 2. FITUR INTERAKTIF: PENCOCOK RASA CEPAT & HARI ONAN HARI INI --}}
+<section class="py-4 py-lg-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="surface-flat p-3 p-md-4 h-100">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                        <div>
+                            <h2 class="h4 mb-1">Pencocok Rasa Cepat</h2>
+                            <p class="small text-muted-toba mb-0">Bingung mulai dari hidangan apa? Pilih preferensi Anda untuk rekomendasi langsung.</p>
+                        </div>
+                        <a href="{{ route('pusaka.index') }}" class="btn btn-outline-maroon btn-sm flex-shrink-0">Buka Versi Lengkap</a>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Pilih karakter hidangan cepat">
+                        @foreach($karakterLabels as $kKey => $kName)
+                            <button type="button" class="chip-toba js-home-karakter {{ $loop->first ? 'active' : '' }}" data-karakter="{{ $kKey }}">
+                                {{ $kName }}
+                            </button>
+                        @endforeach
+                    </div>
+
+                    <div id="homeMatcherResults" class="row g-3">
+                        @forelse($pusakaList as $p)
+                            <div class="col-md-6 home-pusaka-item" data-karakter="{{ $p->karakter_rasa }}">
+                                <div class="surface-warm p-3 rounded-3 h-100 d-flex flex-column">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="{{ $p->badge_halal_class }}">{{ $p->label_halal }}</span>
+                                        <span class="small fw-semibold">Rp {{ number_format($p->kisaran_harga, 0, ',', '.') }}</span>
+                                    </div>
+                                    <h3 class="h6 mb-1 mt-1">{{ $p->nama }}</h3>
+                                    <p class="small text-muted-toba mb-2">{{ \Illuminate\Support\Str::limit($p->subjudul, 90) }}</p>
+                                    <a href="{{ route('pusaka.show', $p->slug) }}" class="small fw-bold text-maroon mt-auto">
+                                        Baca Makna Adat &amp; Kedai Penyaji
+                                    </a>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="col-12">
+                                <p class="small text-muted-toba mb-0">Belum ada hidangan pusaka terdaftar.</p>
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="surface-flat p-3 p-md-4 h-100 d-flex flex-column">
+                    <span class="badge-otentik align-self-start mb-2">Kalender Pasar Pekan (Hari Onan)</span>
+                    <h2 class="h4 mb-1">Hari Onan Aktif: {{ $hariIni }}</h2>
+                    <p class="small text-muted-toba mb-3">Jadwal pasar mingguan di sekitar Danau Toba tempat berburu kudapan pagi dan rempah segar.</p>
+
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        @foreach($daftarHari as $h)
+                            <button type="button" class="chip-toba js-home-onan {{ $hariIni === $h ? 'active' : '' }}" data-hari="{{ $h }}" style="min-height: 38px; font-size: 0.8rem;">
+                                {{ $h }}
+                            </button>
+                        @endforeach
+                    </div>
+
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        @forelse($pasarOnanList as $onan)
+                            <div class="surface-warm p-3 rounded-3 home-onan-card" data-hari="{{ $onan->hari_pekan }}">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <strong class="small">{{ $onan->nama_pasar }}</strong>
+                                    <span class="badge-otentik">{{ $onan->hari_pekan }}</span>
+                                </div>
+                                <span class="d-block small text-muted-toba">{{ $onan->jam_aktif }}</span>
+                                <span class="d-block small mt-1">{{ $onan->sajian_khas }}</span>
+                            </div>
+                        @empty
+                            <p class="small text-muted-toba mb-0">Belum ada jadwal Onan.</p>
+                        @endforelse
+                    </div>
+
+                    <a href="{{ route('pusaka.index') }}" class="btn btn-subtle btn-sm mt-auto">Lihat Jadwal Lengkap 7 Kabupaten</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{-- 3. KEDAI OTENTIK TERKURASI --}}
+<section class="py-4 py-lg-5 border-top" style="background-color: var(--toba-surface-container);">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-4">
+            <div>
+                <h2 class="h3 mb-1">Kedai dengan Kurasi Otentik Batak</h2>
+                <p class="small text-muted-toba mb-0">Diverifikasi oleh Dewan Kurator berdasarkan keaslian resep, pemakaian rempah lokal, dan catatan komunitas.</p>
+            </div>
+            <a href="{{ route('jelajah', ['otentik' => 1]) }}" class="btn btn-outline-maroon btn-sm">
+                Jelajahi {{ $stats['destinasi'] }} Kedai
+>>>>>>> Stashed changes
             </a>
         </div>
 
         <div class="row g-4">
+<<<<<<< Updated upstream
             @forelse($sorotanOtentik->take(6) as $item)
                 <div class="col-12 col-md-6 col-lg-4">
                     <article class="card-toba h-100 d-flex flex-column position-relative">
@@ -188,10 +403,34 @@
 
                             <!-- Cukup 1 Badge Status Halal di Pojok Foto -->
                             <span class="badge {{ $item->badge_halal_class }} rounded-pill position-absolute top-0 end-0 m-3 shadow-sm" style="z-index: 3; font-size: 11px; font-weight: 600;">
+=======
+            @forelse($sorotanOtentik as $item)
+                <div class="col-12 col-md-6 col-xl-3">
+                    <article class="card-toba card-interactive h-100 d-flex flex-column">
+                        <div class="position-relative">
+                            <img src="{{ $item->url_foto_utama }}"
+                                 alt="{{ $item->nama }}"
+                                 class="img-cover-16x10"
+                                 width="480"
+                                 height="300"
+                                 loading="lazy">
+                            <span class="{{ $item->badge_halal_class }} position-absolute top-0 end-0 m-2">
+>>>>>>> Stashed changes
                                 {{ $item->badge_halal_short }}
                             </span>
                         </div>
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <span class="small text-muted-toba mb-1">
+                                {{ $item->kategori->nama ?? 'Kuliner' }} | {{ $item->wilayah->kabupaten ?? 'Toba' }}
+                            </span>
+                            <h3 class="h5 mb-2">
+                                <a href="{{ route('destinasi.show', $item->id) }}" class="text-decoration-none" style="color: var(--toba-on-surface);">
+                                    {{ $item->nama }}
+                                </a>
+                            </h3>
+                            <p class="small text-muted-toba mb-3">{{ \Illuminate\Support\Str::limit($item->deskripsi, 95) }}</p>
 
+<<<<<<< Updated upstream
                         <!-- Konten Kartu -->
                         <div class="p-4 d-flex flex-column flex-grow-1 justify-content-between">
                             <div>
@@ -224,21 +463,40 @@
                                 <span class="small fw-semibold text-maroon">
                                     Baca Cerita <i class="bi bi-arrow-right ms-1"></i>
                                 </span>
+=======
+                            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center gap-2">
+                                <span class="small fw-semibold text-maroon">
+                                    Rp {{ number_format($item->harga_min ?? 15000, 0, ',', '.') }}
+                                </span>
+                                @if($item->rating_lokal !== null)
+                                    <span class="badge-otentik">{{ number_format($item->rating_lokal, 1) }}/5 Lokal</span>
+                                @else
+                                    <span class="badge-otentik">Baru</span>
+                                @endif
+>>>>>>> Stashed changes
                             </div>
+                            <a href="{{ route('destinasi.show', $item->id) }}" class="btn btn-maroon btn-sm w-100 mt-2">
+                                Buka Kedai &amp; Cerita
+                            </a>
                         </div>
                     </article>
                 </div>
             @empty
                 <div class="col-12">
+<<<<<<< Updated upstream
                     <div class="p-5 text-center text-muted small rounded-4 border" style="border-color: var(--toba-border) !important;">
                         Belum ada destinasi otentik Batak yang ditampilkan saat ini.
                     </div>
+=======
+                    <div class="surface-flat p-4 text-center">Belum ada kedai berlabel Otentik Batak.</div>
+>>>>>>> Stashed changes
                 </div>
             @endforelse
         </div>
     </div>
 </section>
 
+<<<<<<< Updated upstream
 <!-- 4. GEOSPASIAL & RUTE RASA (PETA EKSPLORASI 7 KABUPATEN LINGKAR DANAU) -->
 <section class="section-toba">
     <div class="container-toba">
@@ -420,6 +678,61 @@
                                 Sudah terdaftar? <strong class="text-maroon">Masuk Portal Mitra</strong>
                             </a>
                         </div>
+=======
+{{-- 4. INTERAKSI KOMUNITAS & KONTRIBUSI PENGGUNA --}}
+<section class="py-4 py-lg-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="surface-flat p-3 p-md-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h4 mb-0">Tanya Warga Lokal Terbaru</h2>
+                        <a href="{{ route('komunitas.index') }}" class="small fw-bold">Semua Diskusi</a>
+                    </div>
+                    <div class="d-flex flex-column gap-3">
+                        @forelse($diskusiTerbaru as $tanya)
+                            <div class="surface-warm p-3 rounded-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="badge-otentik">{{ $tanya->topik }}</span>
+                                    <span class="small text-muted-toba">{{ $tanya->jawabans->count() }} jawaban</span>
+                                </div>
+                                <h3 class="h6 mb-1">{{ $tanya->judul }}</h3>
+                                <p class="small text-muted-toba mb-0">{{ \Illuminate\Support\Str::limit($tanya->isi, 100) }}</p>
+                            </div>
+                        @empty
+                            <p class="small text-muted-toba mb-0">Belum ada diskusi komunitas.</p>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="surface-flat p-3 p-md-4 h-100 d-flex flex-column">
+                    <span class="badge-otentik align-self-start mb-2">Peran Kolaborasi 2 Arah</span>
+                    <h2 class="h4 mb-2">Punya Info Kedai Baru, Menu Khas, atau Pembaruan Jam Buka?</h2>
+                    <p class="small text-muted-toba mb-3">
+                        Toba Kuliner kini digerakkan bersama oleh Pengguna Komunitas (Wisatawan &amp; Warga Lokal) dan Dewan Kurator. Anda dapat mengusulkan kedai baru, menambahkan menu beserta ceritanya, maupun menyunting info lapangan melalui fitur Wiki-Edit.
+                    </p>
+
+                    <div class="row g-2 mb-4">
+                        <div class="col-12 col-sm-6">
+                            <div class="surface-warm p-3 rounded-3 h-100">
+                                <strong class="d-block small mb-1">Pengguna Komunitas</strong>
+                                <span class="d-block small text-muted-toba">Bertanya, mengulas jujur, mencatat Paspor Rasa, serta mengusulkan &amp; menyunting info kedai.</span>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <div class="surface-warm p-3 rounded-3 h-100">
+                                <strong class="d-block small mb-1">Dewan Kurator Admin</strong>
+                                <span class="d-block small text-muted-toba">Menjaga mutu Cerita Induk Hidangan Pusaka, menyetujui usulan, dan mengesahkan Label Otentik.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-auto">
+                        <a href="{{ route('kontribusi.index') }}" class="btn btn-maroon">Kirim Kontribusi Sekarang</a>
+                        <a href="{{ route('komunitas.index') }}" class="btn btn-outline-maroon">Masuk ke Ruang Komunitas</a>
+>>>>>>> Stashed changes
                     </div>
                 </div>
             </div>
@@ -431,81 +744,27 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const previewMapEl = document.getElementById('homePreviewMap');
-    if (previewMapEl) {
-        const petaUrl = "{{ route('peta') }}";
-        const pMap = L.map('homePreviewMap', {
-            scrollWheelZoom: false,
-            zoomControl: false
-        }).setView([2.4800, 98.9000], 9);
-
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 18,
-            attribution: '&copy; OpenStreetMap'
-        }).addTo(pMap);
-
-        pMap.on('click', function () {
-            window.location.href = petaUrl;
-        });
-
-        function createHomePin(bgColor, iconClass) {
-            return L.divIcon({
-                className: '',
-                html: `<div style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${bgColor};border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.35);">
-                         <i class="bi ${iconClass}" style="transform:rotate(45deg);color:#fff;font-size:12px;"></i>
-                       </div>`,
-                iconSize: [28, 28],
-                iconAnchor: [14, 28],
-                tooltipAnchor: [0, -26]
-            });
-        }
-
-        fetch("{{ route('peta.data') }}")
-            .then(r => r.json())
-            .then(res => {
-                const bounds = [];
-
-                res.data.forEach(item => {
-                    bounds.push([item.latitude, item.longitude]);
-                    const pinColor = item.is_otentik_batak ? '#C9A24B' : '#8B1E2D';
-                    const pinIcon = item.is_otentik_batak ? 'bi-award-fill' : 'bi-shop';
-
-                    const marker = L.marker([item.latitude, item.longitude], {
-                        icon: createHomePin(pinColor, pinIcon)
-                    }).addTo(pMap);
-
-                    marker.bindTooltip(`<strong>${item.nama}</strong><br><small>${item.kecamatan}, ${item.kabupaten} (Klik ke Peta Kuliner)</small>`, {
-                        direction: 'top'
-                    });
-
-                    marker.on('click', function (e) {
-                        L.DomEvent.stopPropagation(e);
-                        window.location.href = `${petaUrl}?q=${encodeURIComponent(item.nama)}`;
-                    });
-                });
-
-                if (res.wisata_alam) {
-                    res.wisata_alam.forEach(wa => {
-                        const waMarker = L.marker([wa.latitude, wa.longitude], {
-                            icon: createHomePin('#198754', 'bi-tree-fill')
-                        }).addTo(pMap);
-
-                        waMarker.bindTooltip(`<strong>${wa.nama}</strong><br><small>Wisata Alam • Klik ke Peta Kuliner</small>`, {
-                            direction: 'top'
-                        });
-
-                        waMarker.on('click', function (e) {
-                            L.DomEvent.stopPropagation(e);
-                            window.location.href = petaUrl;
-                        });
-                    });
-                }
-
-                if (bounds.length > 0) {
-                    pMap.fitBounds(bounds, { padding: [25, 25] });
-                }
-            });
+    var kBtns = document.querySelectorAll('.js-home-karakter');
+    var pCards = document.querySelectorAll('.home-pusaka-item');
+    function filterHomeKarakter(k) {
+        kBtns.forEach(function (b) { b.classList.toggle('active', b.dataset.karakter === k); });
+        pCards.forEach(function (c) { c.classList.toggle('d-none', k && c.dataset.karakter !== k); });
     }
+    kBtns.forEach(function (b) {
+        b.addEventListener('click', function () { filterHomeKarakter(this.dataset.karakter); });
+    });
+    if (kBtns.length) filterHomeKarakter(kBtns[0].dataset.karakter);
+
+    var oBtns = document.querySelectorAll('.js-home-onan');
+    var oCards = document.querySelectorAll('.home-onan-card');
+    function filterHomeOnan(hari) {
+        oBtns.forEach(function (b) { b.classList.toggle('active', b.dataset.hari === hari); });
+        oCards.forEach(function (c) { c.classList.toggle('d-none', hari && c.dataset.hari !== hari); });
+    }
+    oBtns.forEach(function (b) {
+        b.addEventListener('click', function () { filterHomeOnan(this.dataset.hari); });
+    });
+    filterHomeOnan(@json($hariIni));
 });
 </script>
 @endpush

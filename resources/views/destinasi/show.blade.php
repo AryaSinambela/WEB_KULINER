@@ -1,68 +1,103 @@
 @extends('layouts.app')
 
-@section('title', $destinasi->nama . ' — Detail & Cerita Budaya')
+@section('title', $destinasi->nama . ' | Detail, Cerita, & Diskusi Kedai Toba Kuliner')
 
 @section('content')
-<div class="container-toba py-4 py-lg-5">
-    <!-- Breadcrumb -->
-    <nav aria-label="breadcrumb" class="small mb-3">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-decoration-none text-muted">Beranda</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('jelajah') }}" class="text-decoration-none text-muted">Jelajah Destinasi</a></li>
-            <li class="breadcrumb-item active fw-semibold text-dark">{{ $destinasi->nama }}</li>
+@php
+    $kabarOpsi = [
+        'Masih Buka & Lengkap',
+        'Menu Utama Hampir Habis',
+        'Sudah Habis Hari Ini',
+        'Antrean Cukup Ramai',
+        'Buka Khusus Hari Onan',
+    ];
+    $jumlahWisatawan = $destinasi->ulasans->where('tipe_penilai', 'wisatawan')->count();
+    $jumlahLokal = $destinasi->ulasans->where('tipe_penilai', 'lokal')->count();
+@endphp
+
+<div class="container py-4 py-lg-5">
+    <nav aria-label="Breadcrumb" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('jelajah') }}">Jelajah Kedai</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ $destinasi->nama }}</li>
         </ol>
     </nav>
 
-    <!-- Header Card Destinasi -->
-    <div class="card-toba card-toba-static p-4 p-lg-5 mb-4">
+    {{-- Header Kedai & Kabar Lapangan --}}
+    <div class="surface-flat p-3 p-md-4 p-lg-5 mb-4">
         <div class="row g-4 align-items-start">
             <div class="col-lg-8">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                    <span class="badge-maroon-soft">{{ $destinasi->kategori->nama ?? 'Kuliner Toba' }}</span>
+                    <span class="badge-otentik">{{ $destinasi->kategori->nama ?? 'Kuliner Toba' }}</span>
                     @if($destinasi->is_otentik_batak)
-                        <span class="badge-otentik"><i class="bi bi-award-fill text-warning me-1"></i> Otentik Batak Terverifikasi</span>
+                        <span class="badge-otentik">
+                            <i class="bi bi-award-fill" aria-hidden="true"></i> Otentik Batak Terkurasi
+                        </span>
                     @endif
-                    <span class="badge {{ $destinasi->badge_halal_class }} rounded-pill px-3 py-1">{{ $destinasi->label_halal }}</span>
+                    <span class="{{ $destinasi->badge_halal_class }}">{{ $destinasi->label_halal }}</span>
                 </div>
 
-                <h1 class="h2 fw-bold mb-2">{{ $destinasi->nama }}</h1>
-                <p class="small text-muted mb-3">
-                    <i class="bi bi-person-badge-fill text-maroon me-1"></i> Dikelola oleh <strong>{{ $destinasi->pemilik->nama ?? 'Keluarga Peracik Tradisi Toba' }}</strong>
-                    <span class="mx-2">•</span>
-                    <i class="bi bi-geo-alt-fill text-maroon me-1"></i>{{ $destinasi->alamat }}
+                <h1 class="mb-2">{{ $destinasi->nama }}</h1>
+                <p class="small text-muted-toba mb-3">
+                    <i class="bi bi-person-check text-maroon me-1" aria-hidden="true"></i>
+                    Didokumentasikan oleh <strong>{{ $destinasi->pemilik->nama ?? 'Komunitas Toba Kuliner' }}</strong>
+                    |
+                    <i class="bi bi-geo-alt text-maroon me-1" aria-hidden="true"></i>
+                    {{ $destinasi->alamat }}
                 </p>
-                <p class="text-muted mb-4" style="line-height: 1.7;">{{ $destinasi->deskripsi }}</p>
 
-                <div class="row g-3 pt-3 border-top small" style="border-color: var(--toba-border) !important;">
+                <p class="mb-4">{{ $destinasi->deskripsi }}</p>
+
+                {{-- 4 Statistik Faktual Kedai --}}
+                <div class="row g-3 pt-3 border-top small">
                     <div class="col-6 col-md-3">
-                        <span class="text-muted d-block"><i class="bi bi-geo-alt-fill text-maroon"></i> WILAYAH</span>
-                        <strong class="text-dark">{{ $destinasi->wilayah->nama_kecamatan ?? '' }}, {{ $destinasi->wilayah->kabupaten ?? '' }}</strong>
+                        <span class="text-muted-toba d-block fw-semibold">Wilayah</span>
+                        <strong>{{ $destinasi->wilayah->nama_kecamatan ?? '' }}, {{ $destinasi->wilayah->kabupaten ?? '' }}</strong>
                     </div>
                     <div class="col-6 col-md-3">
-                        <span class="text-muted d-block"><i class="bi bi-clock-fill text-success"></i> JAM BUKA TOKO</span>
-                        <strong class="text-dark">
+                        <span class="text-muted-toba d-block fw-semibold">Jam Operasional</span>
+                        <strong>
                             {{ $destinasi->jam_buka ? substr($destinasi->jam_buka, 0, 5) : '08:00' }} - {{ $destinasi->jam_tutup ? substr($destinasi->jam_tutup, 0, 5) : '20:00' }} WIB
                         </strong>
                     </div>
                     <div class="col-6 col-md-3">
-                        <span class="text-muted d-block"><i class="bi bi-star-fill text-warning"></i> RATING WISATAWAN</span>
-                        <strong class="text-dark fs-6">{{ $destinasi->rating_wisatawan ?: '4.7' }}</strong>
-                        <span class="text-muted">({{ $destinasi->ulasans->where('tipe_penilai', 'wisatawan')->count() }} ulasan)</span>
+                        <span class="text-muted-toba d-block fw-semibold">Rating Wisatawan</span>
+                        <strong>{{ $destinasi->rating_wisatawan !== null ? number_format($destinasi->rating_wisatawan, 1) . '/5' : 'Belum diulas' }}</strong>
+                        <span class="text-muted-toba d-block">({{ $jumlahWisatawan }} ulasan)</span>
                     </div>
                     <div class="col-6 col-md-3">
-                        <span class="text-muted d-block"><i class="bi bi-patch-check-fill text-warning"></i> SKOR LOKAL (1.5x)</span>
-                        <strong class="fs-6" style="color: var(--toba-primary);">{{ $destinasi->rating_lokal ?: '4.9' }}</strong>
-                        <span class="text-muted">({{ $destinasi->ulasans->where('tipe_penilai', 'lokal')->count() }} warga)</span>
+                        <span class="text-muted-toba d-block fw-semibold">Skor Warga Lokal (1.5x)</span>
+                        <strong class="text-maroon">{{ $destinasi->rating_lokal !== null ? number_format($destinasi->rating_lokal, 1) . '/5' : 'Belum diulas' }}</strong>
+                        <span class="text-muted-toba d-block">({{ $jumlahLokal }} warga lokal)</span>
                     </div>
+                </div>
+
+                {{-- Tombol Kontribusi Komunitas (Lapisan 2) --}}
+                <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
+                    <a href="{{ route('kontribusi.index', ['jenis' => 'tambah_menu', 'destinasi_id' => $destinasi->id]) }}"
+                       class="btn btn-outline-maroon btn-sm">
+                        <i class="bi bi-plus-circle" aria-hidden="true"></i> Usulkan Menu Baru
+                    </a>
+                    <a href="{{ route('kontribusi.index', ['jenis' => 'sunting_kedai', 'destinasi_id' => $destinasi->id]) }}"
+                       class="btn btn-subtle btn-sm">
+                        <i class="bi bi-pencil-square" aria-hidden="true"></i> Sunting Jam/Harga (Wiki-Edit)
+                    </a>
+                    @if(!$destinasi->is_otentik_batak)
+                        <a href="{{ route('kontribusi.index', ['jenis' => 'nominasi_otentik', 'destinasi_id' => $destinasi->id]) }}"
+                           class="btn btn-subtle btn-sm">
+                            <i class="bi bi-award" aria-hidden="true"></i> Nominasikan Otentik Batak
+                        </a>
+                    @endif
                 </div>
             </div>
 
-            <!-- Panel Aksi Kanan -->
+            {{-- Panel Kanan: Harga, Aksi Utama, & Kabar Lapangan 1-Klik --}}
             <div class="col-lg-4">
-                <div class="p-3 p-md-4 rounded-4 border" style="background-color: var(--toba-neutral); border-color: var(--toba-border) !important;">
+                <div class="surface-warm p-3 p-md-4 rounded-3">
                     <div class="d-flex justify-content-between align-items-center mb-3 small">
-                        <span class="text-muted">Kisaran Harga Menu:</span>
-                        <strong class="fs-6" style="color: var(--toba-primary);">
+                        <span class="text-muted-toba">Kisaran Harga:</span>
+                        <strong class="text-maroon fs-6">
                             Rp {{ number_format($destinasi->harga_min ?? 15000, 0, ',', '.') }} - {{ number_format($destinasi->harga_max ?? 50000, 0, ',', '.') }}
                         </strong>
                     </div>
@@ -70,44 +105,71 @@
                     @php
                         $halalDesc = match($destinasi->status_halal) {
                             'halal' => 'Seluruh bahan, bumbu, dan proses penyajian memenuhi standar halal.',
-                            'non_halal' => 'Menyajikan olahan tradisi berbahan non-halal (khas adat Batak).',
-                            default => 'Tidak menggunakan daging babi atau lard; umum di lapau ikan/kopi Toba.',
+                            'non_halal' => 'Menyajikan olahan tradisi berbahan non-halal khas adat Batak.',
+                            default => 'Tidak menggunakan daging babi atau lemak babi; umum di kedai ikan dan kopi Toba.',
                         };
                     @endphp
-                    <div class="p-2 px-3 rounded-3 bg-white border small mb-3" style="border-color: var(--toba-border) !important;">
-                        <strong class="d-block text-dark mb-1" style="font-size: 11.5px;">
-                            <i class="bi bi-info-circle text-maroon me-1"></i> Klasifikasi: {{ $destinasi->badge_halal_short }}
-                        </strong>
-                        <span class="text-muted d-block" style="font-size: 11.5px; line-height: 1.45;">{{ $halalDesc }}</span>
+                    <div class="surface-flat p-3 mb-3 small">
+                        <strong class="d-block mb-1">{{ $destinasi->label_halal }}</strong>
+                        <span class="text-muted-toba d-block">{{ $halalDesc }}</span>
                     </div>
 
-                    <div class="d-grid gap-2">
+                    <div class="d-grid gap-2 mb-3">
                         @auth
-                            <button type="button" class="btn btn-toba-primary py-2" data-bs-toggle="modal" data-bs-target="#modalSimpanRencana">
-                                <i class="bi bi-bookmark-plus-fill me-1"></i> Simpan ke Rencana Kunjungan
+                            <button type="button" class="btn btn-maroon" data-bs-toggle="modal" data-bs-target="#modalSimpanRencana">
+                                <i class="bi bi-bookmark-plus" aria-hidden="true"></i> Simpan ke Rencana Kunjungan
                             </button>
-                            <a href="{{ route('ulasan.create', $destinasi) }}" class="btn btn-toba-secondary py-2">
-                                <i class="bi bi-pencil-square me-1"></i> Beri Rating &amp; Ulasan
+                            <a href="{{ route('ulasan.create', $destinasi->id) }}" class="btn btn-outline-maroon">
+                                <i class="bi bi-star" aria-hidden="true"></i> Beri Ulasan &amp; Rating
                             </a>
                         @else
-                            <button type="button" class="btn btn-toba-primary py-2" data-bs-toggle="modal" data-bs-target="#modalLoginPrompt">
-                                <i class="bi bi-bookmark-plus-fill me-1"></i> Simpan ke Rencana Kunjungan
+                            <button type="button" class="btn btn-maroon" data-bs-toggle="modal" data-bs-target="#modalLoginPrompt">
+                                <i class="bi bi-bookmark-plus" aria-hidden="true"></i> Simpan ke Rencana Kunjungan
                             </button>
-                            <button type="button" class="btn btn-toba-secondary py-2" data-bs-toggle="modal" data-bs-target="#modalLoginPrompt">
-                                <i class="bi bi-pencil-square me-1"></i> Beri Rating &amp; Ulasan
+                            <button type="button" class="btn btn-outline-maroon" data-bs-toggle="modal" data-bs-target="#modalLoginPrompt">
+                                <i class="bi bi-star" aria-hidden="true"></i> Beri Ulasan &amp; Rating
                             </button>
                         @endauth
 
-                        <a href="{{ route('destinasi.rute', $destinasi) }}" target="_blank" class="btn btn-toba-outlined py-2">
-                            <i class="bi bi-sign-turn-right-fill me-1"></i> Petunjuk Rute ke Toko (Maps)
+                        <a href="{{ route('destinasi.rute', $destinasi->id) }}" target="_blank" rel="noopener noreferrer" class="btn btn-subtle">
+                            <i class="bi bi-sign-turn-right" aria-hidden="true"></i> Buka Rute Google Maps
                         </a>
+                    </div>
+
+                    {{-- Kabar Lapangan Terbaru (1-Klik Crowd Status) --}}
+                    <div class="surface-flat p-3">
+                        <h2 class="h6 mb-1">Kabar Kondisi Lapangan</h2>
+                        @if($destinasi->kabar_lapangan)
+                            <p class="small fw-semibold text-maroon mb-1">{{ $destinasi->kabar_lapangan }}</p>
+                            <p class="small text-muted-toba mb-2">
+                                Dilaporkan oleh {{ $destinasi->kabar_oleh ?? 'Komunitas' }}
+                                ({{ $destinasi->kabar_pada?->diffForHumans() ?? 'baru saja' }})
+                            </p>
+                        @else
+                            <p class="small text-muted-toba mb-2">Belum ada laporan kondisi antrean atau stok hari ini.</p>
+                        @endif
+
+                        @auth
+                            <form action="{{ route('destinasi.kabar', $destinasi->id) }}" method="POST">
+                                @csrf
+                                <label for="kabar_lapangan" class="form-label small">Perbarui kondisi kedai saat ini:</label>
+                                <div class="d-flex flex-column gap-2">
+                                    <select id="kabar_lapangan" name="kabar_lapangan" class="form-select">
+                                        @foreach($kabarOpsi as $opsi)
+                                            <option value="{{ $opsi }}" {{ $destinasi->kabar_lapangan === $opsi ? 'selected' : '' }}>{{ $opsi }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" class="btn btn-outline-maroon btn-sm">Laporkan Kondisi Lapangan</button>
+                                </div>
+                            </form>
+                        @endauth
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Galeri Foto Destinasi -->
+    {{-- Galeri Foto Kedai --}}
     @if($destinasi->fotos->count() > 0)
         @php $fotoCount = min($destinasi->fotos->count(), 3); @endphp
         <div class="row g-3 mb-4">
@@ -120,283 +182,329 @@
                     };
                 @endphp
                 <div class="{{ $colClass }}">
-                    <div class="rounded-4 overflow-hidden position-relative border" style="height: 260px; background: linear-gradient(135deg, #FAF5EA, #EBD5D8);">
-                        <div class="destinasi-placeholder-fallback">
-                            <div class="placeholder-icon-circle">
-                                <i class="bi bi-images"></i>
-                            </div>
-                            <span class="placeholder-title">{{ $destinasi->nama }}</span>
-                            <span class="placeholder-subtitle">Galeri Kuliner Toba</span>
-                        </div>
-                        @if(!empty($foto->url_foto))
-                            <img src="{{ $foto->url_foto }}" 
-                                 class="w-100 h-100 object-fit-cover position-absolute top-0 start-0 z-1" 
-                                 alt="{{ $destinasi->nama }}"
-                                 loading="lazy"
-                                 onerror="this.onerror=null; this.remove();">
-                        @endif
+                    <div class="card-toba h-100">
+                        <img src="{{ $foto->url_foto }}"
+                             alt="Foto {{ $destinasi->nama }}"
+                             width="640"
+                             height="360"
+                             class="img-cover-16x10"
+                             @if($loop->first) fetchpriority="high" @else loading="lazy" @endif>
                     </div>
                 </div>
             @endforeach
         </div>
     @endif
 
-    <!-- Tabs Konten Utama (Screen 8) -->
+    {{-- Navigasi Tab Konten Kedai --}}
     <ul class="nav nav-pills gap-2 mb-4" id="destinasiTab" role="tablist">
         <li class="nav-item" role="presentation">
-            <button class="nav-link active rounded-pill px-4 fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-menu" type="button">
-                <i class="bi bi-journal-richtext me-1"></i> Daftar Menu &amp; Cerita per Hidangan ({{ $destinasi->menus->count() }})
+            <button class="chip-toba active" id="btn-tab-menu" role="tab" aria-controls="tab-menu" aria-selected="true" data-bs-toggle="tab" data-bs-target="#tab-menu" type="button">
+                Daftar Menu ({{ $destinasi->menus->count() }})
             </button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link rounded-pill px-4 fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-budaya" type="button">
-                <i class="bi bi-book-half me-1"></i> Arsip Lengkap Cerita Budaya ({{ $destinasi->ceritaBudaya->count() }})
+            <button class="chip-toba" id="btn-tab-budaya" role="tab" aria-controls="tab-budaya" aria-selected="false" data-bs-toggle="tab" data-bs-target="#tab-budaya" type="button">
+                Cerita Budaya ({{ $destinasi->ceritaBudaya->count() }})
             </button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link rounded-pill px-4 fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-ulasan" type="button">
-                <i class="bi bi-chat-square-quote me-1"></i> Ulasan &amp; Rating ({{ $destinasi->ulasans->count() }})
+            <button class="chip-toba" id="btn-tab-ulasan" role="tab" aria-controls="tab-ulasan" aria-selected="false" data-bs-toggle="tab" data-bs-target="#tab-ulasan" type="button">
+                Ulasan &amp; Balasan ({{ $destinasi->ulasans->count() }})
             </button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link rounded-pill px-4 fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-lokasi" type="button">
-                <i class="bi bi-geo-alt me-1"></i> Lokasi &amp; Navigasi Peta
+            <button class="chip-toba" id="btn-tab-sunting" role="tab" aria-controls="tab-sunting" aria-selected="false" data-bs-toggle="tab" data-bs-target="#tab-sunting" type="button">
+                Riwayat Suntingan ({{ $riwayatSuntingan->count() }})
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="chip-toba" id="btn-tab-lokasi" role="tab" aria-controls="tab-lokasi" aria-selected="false" data-bs-toggle="tab" data-bs-target="#tab-lokasi" type="button">
+                Peta &amp; Rute Jalan
             </button>
         </li>
     </ul>
 
     <div class="tab-content">
-        <!-- TAB 1: MENU KULINER, HARGA & CERITA BUDAYA PER MENU -->
-        <div class="tab-pane fade show active" id="tab-menu">
+        {{-- TAB 1: MENU KULINER --}}
+        <div class="tab-pane fade show active" id="tab-menu" role="tabpanel" aria-labelledby="btn-tab-menu">
             <div class="row g-4">
                 @forelse($destinasi->menus as $idx => $menu)
                     @php
-                        // Cocokkan cerita budaya untuk menu ini berdasarkan nama menu atau urutan indeks
                         $ceritaMenu = $destinasi->ceritaBudaya->first(function($c) use ($menu) {
                             return str_contains(strtolower($c->judul), strtolower($menu->nama_menu));
-                        }) ?? $destinasi->ceritaBudaya->values()->get($idx) ?? $destinasi->ceritaBudaya->first();
+                        }) ?? $destinasi->ceritaBudaya->values()->get($idx);
                     @endphp
                     <div class="col-md-6">
-                        <div class="card-toba h-100 overflow-hidden d-flex flex-column">
-                            <div class="destinasi-card-img-wrap">
-                                <div class="destinasi-placeholder-fallback">
-                                    <div class="placeholder-icon-circle">
-                                        <i class="bi bi-cup-hot"></i>
-                                    </div>
-                                    <span class="placeholder-title">{{ $menu->nama_menu }}</span>
-                                    <span class="placeholder-subtitle">Menu Khas Toba</span>
+                        <article class="card-toba h-100 d-flex flex-column">
+                            @if(!empty($menu->url_foto))
+                                <img src="{{ $menu->url_foto }}"
+                                     alt="{{ $menu->nama_menu }}"
+                                     width="640"
+                                     height="360"
+                                     class="img-cover-16x10"
+                                     loading="lazy">
+                            @endif
+                            <div class="p-3 p-md-4 d-flex flex-column flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <h2 class="h5 mb-0">{{ $menu->nama_menu }}</h2>
+                                    <span class="badge-otentik text-nowrap">Rp {{ number_format($menu->harga ?? 0, 0, ',', '.') }}</span>
                                 </div>
-                                @if(!empty($menu->url_foto))
-                                    <img src="{{ $menu->url_foto }}" 
-                                         class="destinasi-card-img" 
-                                         alt="{{ $menu->nama_menu }}"
-                                         loading="lazy"
-                                         onerror="this.onerror=null; this.remove();">
-                                @endif
-                            </div>
-                            <div class="p-4 d-flex flex-column flex-grow-1 menu-card-body">
-                                <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
-                                    <h5 class="fw-bold mb-0 text-break flex-grow-1 min-w-0">{{ $menu->nama_menu }}</h5>
-                                    <span class="badge-maroon-soft fs-6 px-3 py-1 flex-shrink-0 text-nowrap" style="text-transform: none;">
-                                        Rp {{ number_format($menu->harga ?? 0, 0, ',', '.') }}
-                                    </span>
-                                </div>
+                                <p class="small text-muted-toba mb-3">{{ $menu->deskripsi }}</p>
 
-                                <p class="text-muted small mb-3 text-break" style="line-height: 1.6;">{{ $menu->deskripsi }}</p>
+                                <div class="d-flex flex-wrap gap-2 mb-3 small">
+                                    @if($menu->hidanganPusaka)
+                                        <a href="{{ route('pusaka.show', $menu->hidanganPusaka->slug) }}" class="badge-otentik text-decoration-none">
+                                            Tautan Pusaka: {{ $menu->hidanganPusaka->nama }}
+                                        </a>
+                                    @endif
+                                    @if($menu->kontributor)
+                                        <span class="text-muted-toba">Dicatat oleh {{ $menu->kontributor->nama }}</span>
+                                    @endif
+                                </div>
 
                                 @if($ceritaMenu)
                                     @php $collapseId = 'storyMenu-' . $menu->id . '-' . $idx; @endphp
-                                    <div class="mt-auto pt-2">
-                                        <button class="btn toba-story-toggle w-100 d-flex align-items-center justify-content-between text-start collapsed"
+                                    <div class="mt-auto">
+                                        <button class="btn btn-subtle btn-sm w-100 justify-content-between collapsed"
                                                 type="button"
                                                 data-bs-toggle="collapse"
                                                 data-bs-target="#{{ $collapseId }}"
                                                 aria-expanded="false"
                                                 aria-controls="{{ $collapseId }}">
-                                            <span class="d-flex align-items-center gap-2 small fw-semibold" style="color: var(--toba-primary);">
-                                                <i class="bi bi-book-half text-warning"></i>
-                                                <span>Cerita &amp; Filosofi Menu Ini</span>
-                                            </span>
-                                            <i class="bi bi-chevron-down toba-chevron small"></i>
+                                            <span>Cerita &amp; Filosofi Hidangan</span>
+                                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
                                         </button>
-
                                         <div class="collapse mt-2" id="{{ $collapseId }}">
-                                            <div class="p-3 rounded-4 border menu-story-box" style="border-color: var(--toba-border) !important;">
-                                                <h6 class="fw-bold small mb-2 text-break" style="color: var(--toba-primary);">{{ $ceritaMenu->judul }}</h6>
-                                                <div class="small text-muted mb-2 text-break" style="line-height: 1.6;">
-                                                    <strong class="text-dark d-block">Asal-Usul Sajian:</strong>
-                                                    {{ $ceritaMenu->asal_usul }}
-                                                </div>
-                                                <div class="small text-muted mb-2 text-break" style="line-height: 1.6;">
-                                                    <strong class="text-dark d-block">Makna dalam Adat Batak:</strong>
-                                                    {{ $ceritaMenu->makna_adat }}
-                                                </div>
-                                                @if($ceritaMenu->istilah_lokal)
-                                                    <div class="p-2 rounded-3 bg-white border small mt-2 text-break">
-                                                        <i class="bi bi-translate text-warning me-1"></i> <strong>Istilah Lokal:</strong> {{ $ceritaMenu->istilah_lokal }}
-                                                    </div>
-                                                @endif
+                                            <div class="story-callout small">
+                                                <h3 class="h6 mb-1">{{ $ceritaMenu->judul }}</h3>
+                                                <p class="mb-2">{{ $ceritaMenu->asal_usul }}</p>
+                                                <p class="mb-0"><strong>Makna Adat:</strong> {{ $ceritaMenu->makna_adat }}</p>
                                             </div>
                                         </div>
                                     </div>
                                 @endif
                             </div>
-                        </div>
+                        </article>
                     </div>
                 @empty
                     <div class="col-12">
-                        <div class="card-toba card-toba-static p-4 text-center text-muted">Daftar menu belum ditambahkan oleh pemilik toko.</div>
+                        <div class="surface-flat p-4 text-center">
+                            <p class="fw-bold mb-1">Belum ada daftar menu terdokumentasi di kedai ini.</p>
+                            <p class="small text-muted-toba mb-3">Pernah makan di sini? Bantu komunitas menambahkan menu yang tersedia.</p>
+                            <a href="{{ route('kontribusi.index', ['jenis' => 'tambah_menu', 'destinasi_id' => $destinasi->id]) }}" class="btn btn-maroon btn-sm">
+                                Usulkan Menu di Kedai Ini
+                            </a>
+                        </div>
                     </div>
                 @endforelse
             </div>
         </div>
 
-        <!-- TAB 2: ARSIP LENGKAP CERITA BUDAYA -->
-        <div class="tab-pane fade" id="tab-budaya">
+        {{-- TAB 2: CERITA BUDAYA --}}
+        <div class="tab-pane fade" id="tab-budaya" role="tabpanel" aria-labelledby="btn-tab-budaya">
             @forelse($destinasi->ceritaBudaya as $cerita)
-                <div class="card-toba card-toba-static p-4 p-lg-5 mb-3">
-                    <span class="badge-otentik mb-2 d-inline-block">NARASI KURASI BUDAYA • {{ strtoupper($destinasi->nama) }}</span>
-                    <h4 class="fw-bold mb-3">{{ $cerita->judul }}</h4>
+                <article class="surface-flat p-3 p-md-4 mb-3">
+                    <span class="badge-otentik mb-2">Arsip Cerita Budaya | {{ $destinasi->nama }}</span>
+                    <h2 class="h4 mb-3">{{ $cerita->judul }}</h2>
                     <div class="row g-4">
                         <div class="col-md-6">
-                            <h6 class="fw-bold text-uppercase small" style="color: var(--toba-primary);">Asal-Usul &amp; Sejarah Sajian</h6>
-                            <p class="text-muted small mb-0" style="line-height: 1.7;">{{ $cerita->asal_usul }}</p>
+                            <h3 class="h6 text-maroon">Asal-Usul &amp; Teknik Racik</h3>
+                            <p class="small mb-0">{{ $cerita->asal_usul }}</p>
                         </div>
                         <div class="col-md-6">
-                            <h6 class="fw-bold text-uppercase small" style="color: var(--toba-primary);">Makna dalam Adat Batak</h6>
-                            <p class="text-muted small mb-3" style="line-height: 1.7;">{{ $cerita->makna_adat }}</p>
-
+                            <h3 class="h6 text-maroon">Makna dalam Adat Batak</h3>
+                            <p class="small mb-2">{{ $cerita->makna_adat }}</p>
                             @if($cerita->istilah_lokal)
-                                <div class="p-3 rounded-3 border" style="background-color: var(--toba-neutral);">
-                                    <h6 class="fw-bold small mb-1"><i class="bi bi-translate me-1 text-warning"></i> Glosarium Istilah Lokal</h6>
-                                    <p class="small text-dark mb-0">{{ $cerita->istilah_lokal }}</p>
+                                <div class="story-callout small">
+                                    <strong>Glosarium Lokal:</strong> {{ $cerita->istilah_lokal }}
                                 </div>
                             @endif
                         </div>
                     </div>
-                </div>
+                </article>
             @empty
-                <div class="card-toba card-toba-static p-4 text-center text-muted">
-                    Belum ada catatan cerita budaya khusus untuk destinasi ini.
+                <div class="surface-flat p-4 text-center">
+                    <p class="small text-muted-toba mb-0">Belum ada catatan cerita budaya khusus pada kedai ini. Anda dapat melihat cerita induk pada menu Hidangan Pusaka.</p>
                 </div>
             @endforelse
         </div>
 
-        <!-- TAB 3: ULASAN & DUAL RATING -->
-        <div class="tab-pane fade" id="tab-ulasan">
+        {{-- TAB 3: ULASAN, REAKSI, & BALASAN DISKUSI --}}
+        <div class="tab-pane fade" id="tab-ulasan" role="tabpanel" aria-labelledby="btn-tab-ulasan">
             <div class="d-flex flex-column gap-3">
                 @forelse($destinasi->ulasans as $ulasan)
-                    <div class="card-toba card-toba-static p-4">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
+                    @php
+                        $cntMembantu = $ulasan->reaksis->where('jenis', 'membantu')->count();
+                        $cntOtentik = $ulasan->reaksis->where('jenis', 'otentik')->count();
+                        $cntIngin = $ulasan->reaksis->where('jenis', 'ingin_coba')->count();
+                    @endphp
+                    <article class="surface-flat p-3 p-md-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
                             <div>
-                                <h6 class="fw-bold mb-0">
-                                    {{ $ulasan->user->nama ?? 'Pengguna' }}
+                                <h2 class="h6 mb-0">
+                                    {{ $ulasan->user->nama ?? 'Pengguna Komunitas' }}
                                     @if($ulasan->tipe_penilai === 'lokal')
                                         <span class="badge-otentik ms-1">Warga Lokal (Bobot 1.5x)</span>
                                     @else
-                                        <span class="badge bg-light text-dark border ms-1">Wisatawan</span>
+                                        <span class="badge-halal-ramah ms-1">Wisatawan</span>
                                     @endif
-                                </h6>
-                                <small class="text-muted">{{ \Carbon\Carbon::parse($ulasan->created_at)->diffForHumans() }}</small>
+                                </h2>
+                                <span class="small text-muted-toba">{{ \Carbon\Carbon::parse($ulasan->created_at)->diffForHumans() }}</span>
                             </div>
-                            <span class="badge bg-warning text-dark fs-6">★ {{ $ulasan->rating_umum }}.0</span>
+                            <span class="badge-otentik">{{ $ulasan->rating_umum }}.0 / 5</span>
                         </div>
 
-                        <div class="d-flex flex-wrap gap-3 small text-muted mb-2">
+                        <div class="d-flex flex-wrap gap-3 small text-muted-toba mb-2">
                             @if($ulasan->rating_rasa) <span>Rasa: <strong>{{ $ulasan->rating_rasa }}/5</strong></span> @endif
                             @if($ulasan->rating_harga) <span>Harga: <strong>{{ $ulasan->rating_harga }}/5</strong></span> @endif
                             @if($ulasan->rating_keotentikan) <span>Keotentikan: <strong>{{ $ulasan->rating_keotentikan }}/5</strong></span> @endif
                         </div>
 
-                        <p class="mb-2">{{ $ulasan->komentar }}</p>
+                        <p class="mb-3">{{ $ulasan->komentar }}</p>
 
                         @if($ulasan->fotos->count() > 0)
-                            <div class="d-flex flex-wrap gap-2 mt-2">
+                            <div class="d-flex flex-wrap gap-2 mb-3">
                                 @foreach($ulasan->fotos as $fUlasan)
-                                    <img src="{{ asset('storage/' . $fUlasan->path_foto) }}" class="rounded-3 object-fit-cover border" style="width: 90px; height: 90px;" alt="Foto Ulasan">
+                                    <img src="{{ asset('storage/' . $fUlasan->path_foto) }}"
+                                         width="96"
+                                         height="96"
+                                         loading="lazy"
+                                         class="rounded-3 object-fit-cover border"
+                                         style="width: 96px; height: 96px;"
+                                         alt="Foto ulasan {{ $destinasi->nama }}">
                                 @endforeach
                             </div>
                         @endif
-                    </div>
+
+                        {{-- 3 Reaksi Kontekstual --}}
+                        <div class="d-flex flex-wrap gap-2 pb-3 border-bottom mb-3">
+                            @auth
+                                @foreach(['membantu' => 'Info Membantu', 'otentik' => 'Setuju Otentik', 'ingin_coba' => 'Ingin Coba'] as $rKey => $rLabel)
+                                    @php $rCount = match($rKey) { 'membantu' => $cntMembantu, 'otentik' => $cntOtentik, default => $cntIngin }; @endphp
+                                    <form action="{{ route('ulasan.reaksi', $ulasan->id) }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="jenis" value="{{ $rKey }}">
+                                        <button type="submit" class="btn btn-subtle btn-sm">
+                                            {{ $rLabel }} ({{ $rCount }})
+                                        </button>
+                                    </form>
+                                @endforeach
+                            @else
+                                <span class="small text-muted-toba">
+                                    Info Membantu ({{ $cntMembantu }}) | Setuju Otentik ({{ $cntOtentik }}) | Ingin Coba ({{ $cntIngin }})
+                                </span>
+                            @endauth
+                        </div>
+
+                        {{-- Balasan Berutas (Threaded Replies) --}}
+                        <div class="d-flex flex-column gap-2">
+                            @foreach($ulasan->balasans as $balas)
+                                <div class="surface-warm p-2 px-3 rounded-3 small">
+                                    <strong>{{ $balas->user->nama ?? 'Anggota Komunitas' }}</strong>:
+                                    {{ $balas->komentar }}
+                                </div>
+                            @endforeach
+
+                            @auth
+                                <form action="{{ route('ulasan.balas', $ulasan->id) }}" method="POST" class="d-flex flex-column flex-sm-row gap-2 mt-1">
+                                    @csrf
+                                    <label for="balas-{{ $ulasan->id }}" class="visually-hidden">Balas ulasan ini</label>
+                                    <input type="text" id="balas-{{ $ulasan->id }}" name="komentar" class="form-control" required
+                                           placeholder="Tulis tanggapan atau tanya detail ke pengulas ini...">
+                                    <button type="submit" class="btn btn-outline-maroon btn-sm flex-shrink-0">Balas</button>
+                                </form>
+                            @endauth
+                        </div>
+                    </article>
                 @empty
-                    <div class="card-toba p-4 text-center text-muted">
-                        Belum ada ulasan untuk destinasi ini. Jadilah yang pertama memberikan ulasan!
+                    <div class="surface-flat p-4 text-center">
+                        <p class="small text-muted-toba mb-2">Belum ada ulasan pengunjung pada kedai ini.</p>
+                        @auth
+                            <a href="{{ route('ulasan.create', $destinasi->id) }}" class="btn btn-maroon btn-sm">Jadilah Pengulas Pertama</a>
+                        @endauth
                     </div>
                 @endforelse
             </div>
         </div>
 
-        <!-- TAB 4: LOKASI & NAVIGASI PETA (A -> B GOOGLE MAPS STYLE) -->
-        <div class="tab-pane fade" id="tab-lokasi">
-            <div class="card-toba card-toba-static p-4">
+        {{-- TAB 4: RIWAYAT SUNTINGAN KOMUNITAS (WIKI-EDIT LOG) --}}
+        <div class="tab-pane fade" id="tab-sunting" role="tabpanel" aria-labelledby="btn-tab-sunting">
+            <div class="surface-flat p-3 p-md-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h2 class="h5 mb-1">Catatan Pembaruan Terbuka (Wiki-Edit &amp; Kurasi)</h2>
+                        <p class="small text-muted-toba mb-0">Menampilkan riwayat pembaruan jam buka, harga, menu, dan info lapangan yang telah disahkan.</p>
+                    </div>
+                    <a href="{{ route('kontribusi.index', ['jenis' => 'sunting_kedai', 'destinasi_id' => $destinasi->id]) }}" class="btn btn-outline-maroon btn-sm">
+                        Perbarui Info Kedai Ini
+                    </a>
+                </div>
+                <div class="d-flex flex-column gap-2">
+                    @forelse($riwayatSuntingan as $rev)
+                        <div class="surface-warm p-3 rounded-3 small">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong>{{ $rev->judul }}</strong>
+                                <span class="badge-halal-murni">{{ $rev->label_jenis }}</span>
+                            </div>
+                            <p class="mb-1">{{ $rev->ringkasan }}</p>
+                            <span class="text-muted-toba">
+                                Oleh {{ $rev->user->nama ?? 'Kontributor Komunitas' }} | {{ $rev->ditinjau_pada?->diffForHumans() ?? '' }}
+                            </span>
+                        </div>
+                    @empty
+                        <p class="small text-muted-toba mb-0">Belum ada riwayat suntingan komunitas tercatat pada kedai ini.</p>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+
+        {{-- TAB 5: PETA & NAVIGASI RUTE --}}
+        <div class="tab-pane fade" id="tab-lokasi" role="tabpanel" aria-labelledby="btn-tab-lokasi">
+            <div class="surface-flat p-3 p-md-4">
                 <div class="row g-3">
-                    <!-- Panel Kontrol Titik Awal (A) & Tujuan Toko (B) -->
                     <div class="col-lg-4">
-                        <div class="p-3 rounded-4 border h-100" style="background-color: var(--toba-neutral);">
-                            <h6 class="fw-bold mb-2" style="color: var(--toba-primary);">
-                                <i class="bi bi-sign-turn-right-fill me-1"></i> Navigasi Rute ke Toko Ini
-                            </h6>
-
-                            <!-- Titik Awal (A) -->
+                        <div class="surface-warm p-3 rounded-3 h-100">
+                            <h2 class="h5 mb-2">Navigasi Rute Menuju Kedai</h2>
                             <div class="mb-2">
-                                <label class="form-label small fw-bold text-primary mb-1">
-                                    <span class="badge bg-primary rounded-circle me-1">A</span> Titik Awal Keberangkatan *
-                                </label>
-                                <div class="input-group input-group-sm mb-1">
-                                    <input type="text" id="detailOriginInput" class="form-control" placeholder="Ketik kota/desa awal (mis. Parapat)...">
-                                    <button type="button" id="btnDetailSearchOrigin" class="btn btn-outline-primary" title="Cari Lokasi Awal">
-                                        <i class="bi bi-search"></i>
-                                    </button>
-                                    <button type="button" id="btnDetailRouteGps" class="btn btn-primary" title="Gunakan GPS Saya">
-                                        <i class="bi bi-crosshair"></i> GPS
-                                    </button>
+                                <label for="detailOriginInput" class="form-label">Titik Awal Keberangkatan (A)</label>
+                                <input type="text" id="detailOriginInput" class="form-control mb-2" placeholder="Ketik kota/desa awal (mis. Parapat)">
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" id="btnDetailSearchOrigin" class="btn btn-outline-maroon btn-sm flex-grow-1">Cari Titik Awal</button>
+                                    <button type="button" id="btnDetailRouteGps" class="btn btn-subtle btn-sm">Gunakan GPS</button>
                                 </div>
-                                <small class="text-muted d-block mt-1" style="font-size: 11px;">
-                                    *Anda juga bisa mengklik langsung di peta atau menggeser pin <strong>A</strong>.
-                                </small>
                             </div>
-
-                            <!-- Titik Tujuan (B - Toko Ini) -->
                             <div class="mb-3">
-                                <label class="form-label small fw-bold text-danger mb-1">
-                                    <span class="badge bg-danger rounded-circle me-1">B</span> Titik Tujuan (Toko Kuliner)
-                                </label>
-                                <input type="text" class="form-control form-control-sm bg-white fw-semibold" value="{{ $destinasi->nama }} ({{ $destinasi->alamat }})" readonly>
+                                <label for="detailDestReadonly" class="form-label">Tujuan Kedai (B)</label>
+                                <input type="text" id="detailDestReadonly" class="form-control" value="{{ $destinasi->nama }}" readonly>
                             </div>
-
                             <div class="d-grid gap-2 mb-3">
-                                <button type="button" id="btnDetailCalcRoute" class="btn btn-toba-primary btn-sm py-2">
-                                    <i class="bi bi-sign-turn-right-fill me-1"></i> Tampilkan Rute Jalan Raya
-                                </button>
-                                <a href="{{ route('destinasi.rute', $destinasi) }}" id="detailExternalGmaps" target="_blank" class="btn btn-toba-outlined btn-sm py-1">
-                                    <i class="bi bi-box-arrow-up-right me-1"></i> Buka di Aplikasi Google Maps
+                                <button type="button" id="btnDetailCalcRoute" class="btn btn-maroon">Tampilkan Rute Jalan Raya</button>
+                                <a href="{{ route('destinasi.rute', $destinasi->id) }}" id="detailExternalGmaps" target="_blank" rel="noopener noreferrer" class="btn btn-outline-maroon">
+                                    Buka di Google Maps
                                 </a>
                             </div>
-
-                            <!-- Ringkasan Jarak, Waktu, & Petunjuk Jalan -->
+                            <div id="detailRouteFeedback" class="alert alert-warning small py-2 px-3 d-none mb-2" role="status"></div>
                             <div id="detailRouteSummary" class="d-none">
                                 <div class="row g-2 text-center mb-2">
                                     <div class="col-6">
-                                        <div class="p-2 rounded-3 bg-white border">
-                                            <small class="text-muted d-block" style="font-size: 10px;">JARAK TEMPUH</small>
-                                            <strong class="text-danger" id="detailRouteDist">-</strong>
+                                        <div class="surface-flat p-2">
+                                            <span class="small text-muted-toba d-block">Jarak</span>
+                                            <strong id="detailRouteDist">-</strong>
                                         </div>
                                     </div>
                                     <div class="col-6">
-                                        <div class="p-2 rounded-3 bg-white border">
-                                            <small class="text-muted d-block" style="font-size: 10px;">WAKTU TEMPUH</small>
-                                            <strong class="text-success" id="detailRouteTime">-</strong>
+                                        <div class="surface-flat p-2">
+                                            <span class="small text-muted-toba d-block">Waktu</span>
+                                            <strong id="detailRouteTime">-</strong>
                                         </div>
                                     </div>
                                 </div>
-                                <div id="detailRouteSteps" class="rounded-3 border bg-white p-2 small overflow-auto" style="max-height: 150px; font-size: 11.5px;"></div>
+                                <div id="detailRouteSteps" class="surface-flat p-2 small overflow-auto" style="max-height: 160px;"></div>
                             </div>
                         </div>
                     </div>
-
-                    <!-- Kanvas Peta Rute Interaktif -->
                     <div class="col-lg-8">
-                        <div id="detailMap" style="height: 440px; border-radius: 14px;" class="border shadow-sm"></div>
+                        <div id="detailMap" class="map-canvas-box" style="height: 440px;" aria-label="Peta lokasi dan rute menuju {{ $destinasi->nama }}"></div>
                     </div>
                 </div>
             </div>
@@ -404,23 +512,19 @@
     </div>
 </div>
 
-<!-- MODAL SCREEN 9: SILAKAN MASUK UNTUK MELANJUTKAN (Untuk Guest) -->
 @guest
-<div class="modal fade" id="modalLoginPrompt" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="modalLoginPrompt" tabindex="-1" aria-labelledby="modalLoginPromptLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4 border-0 p-3 text-center">
+        <div class="modal-content p-3 text-center">
             <div class="modal-header border-0 pb-0">
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
             </div>
             <div class="modal-body">
-                <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 56px; height: 56px; background-color: var(--toba-secondary-light); color: var(--toba-primary);">
-                    <i class="bi bi-lock-fill fs-4"></i>
-                </div>
-                <h4 class="fw-bold">Silakan Masuk untuk Melanjutkan</h4>
-                <p class="text-muted small mb-4">Aksi ini memerlukan akun penjelajah Toba Kuliner untuk memberikan ulasan berbobot budaya atau menyimpan destinasi ke rencana perjalanan Anda.</p>
+                <h2 class="h4 fw-bold" id="modalLoginPromptLabel">Silakan Masuk untuk Melanjutkan</h2>
+                <p class="text-muted-toba small mb-4">Anda perlu masuk agar dapat memberi ulasan berbobot budaya, melaporkan kondisi lapangan, atau menyimpan kedai ke rencana perjalanan.</p>
                 <div class="d-grid gap-2">
-                    <a href="{{ route('login') }}" class="btn btn-toba-primary py-2">Masuk ke Akun Saya</a>
-                    <a href="{{ route('register') }}" class="btn btn-toba-secondary py-2">Daftar Akun Baru</a>
+                    <a href="{{ route('login') }}" class="btn btn-maroon">Masuk ke Akun</a>
+                    <a href="{{ route('register') }}" class="btn btn-outline-maroon">Daftar Akun Baru</a>
                 </div>
             </div>
         </div>
@@ -428,14 +532,13 @@
 </div>
 @endguest
 
-<!-- MODAL SCREEN 10: SIMPAN KE RENCANA KUNJUNGAN (Untuk Semua Pengguna yang Login) -->
 @auth
-<div class="modal fade" id="modalSimpanRencana" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="modalSimpanRencana" tabindex="-1" aria-labelledby="modalSimpanRencanaLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4 border-0">
-            <div class="modal-header border-bottom">
-                <h5 class="modal-title fw-bold">Simpan Toko ke Rencana Kunjungan</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5 fw-bold" id="modalSimpanRencanaLabel">Simpan Kedai ke Rencana Kunjungan</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
             </div>
             <div class="modal-body">
                 @if($itineraries->count() > 0)
@@ -443,7 +546,7 @@
                         @csrf
                         <input type="hidden" name="destinasi_id" value="{{ $destinasi->id }}">
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">Pilih Rencana Perjalanan Anda</label>
+                            <label for="selectItineraryId" class="form-label">Pilih Rencana Perjalanan Anda</label>
                             <select id="selectItineraryId" name="itinerary_id" class="form-select" required>
                                 @foreach($itineraries as $itin)
                                     <option value="{{ $itin->id }}" data-action-url="{{ route('itinerary.stop', $itin->id) }}">
@@ -454,21 +557,19 @@
                         </div>
                         <div class="row g-2 mb-3">
                             <div class="col-6">
-                                <label class="form-label small fw-bold">Hari Ke-</label>
-                                <input type="number" name="hari" value="1" min="1" class="form-control">
+                                <label for="stopHari" class="form-label">Hari Ke-</label>
+                                <input type="number" id="stopHari" name="hari" value="1" min="1" class="form-control">
                             </div>
                             <div class="col-6">
-                                <label class="form-label small fw-bold">Perkiraan Waktu Tiba</label>
-                                <input type="time" name="waktu_tiba" value="12:00" class="form-control">
+                                <label for="stopWaktuTiba" class="form-label">Perkiraan Tiba</label>
+                                <input type="time" id="stopWaktuTiba" name="waktu_tiba" value="12:00" class="form-control">
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">Catatan Khusus / Pesanan</label>
-                            <input type="text" name="catatan" class="form-control" placeholder="Contoh: Pesan mie gomak kuah andaliman">
+                            <label for="stopCatatan" class="form-label">Catatan Khusus</label>
+                            <input type="text" id="stopCatatan" name="catatan" class="form-control" placeholder="Contoh: Pesan andaliman terpisah">
                         </div>
-                        <button type="submit" class="btn btn-toba-primary w-100 py-2">
-                            <i class="bi bi-check2-circle me-1"></i> Tambahkan Toko ke Rencana Ini
-                        </button>
+                        <button type="submit" class="btn btn-maroon w-100">Tambahkan ke Rencana Ini</button>
                     </form>
                     <hr>
                 @endif
@@ -476,25 +577,25 @@
                 <form action="{{ route('itinerary.store') }}" method="POST">
                     @csrf
                     <input type="hidden" name="destinasi_id" value="{{ $destinasi->id }}">
-                    <label class="form-label small fw-bold text-muted">Atau Buat Rencana Perjalanan Baru &amp; Langsung Simpan Toko Ini:</label>
-                    <div class="row g-2 mb-2">
-                        <div class="col-12">
-                            <input type="text" name="judul" class="form-control" placeholder="Judul rencana baru (mis. Jelajah Balige & Samosir)" required>
+                    <div class="mb-2">
+                        <label for="newItinJudul" class="form-label">Atau Buat Rencana Baru</label>
+                        <input type="text" id="newItinJudul" name="judul" class="form-control" placeholder="Judul rencana baru" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label for="newItinTanggal" class="form-label">Tanggal</label>
+                            <input type="date" id="newItinTanggal" name="tanggal_kunjungan" value="{{ date('Y-m-d') }}" class="form-control">
                         </div>
                         <div class="col-6">
-                            <input type="date" name="tanggal_kunjungan" value="{{ date('Y-m-d') }}" class="form-control form-control-sm">
-                        </div>
-                        <div class="col-6">
-                            <select name="moda" class="form-select form-select-sm">
+                            <label for="newItinModa" class="form-label">Moda</label>
+                            <select id="newItinModa" name="moda" class="form-select">
                                 <option value="Mobil">Mobil</option>
                                 <option value="Motor">Motor</option>
                                 <option value="Kapal Feri & Darat">Kapal Feri &amp; Darat</option>
                             </select>
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-toba-secondary w-100 py-2">
-                        <i class="bi bi-plus-circle me-1"></i> Buat Rencana Baru &amp; Simpan Toko
-                    </button>
+                    <button type="submit" class="btn btn-outline-maroon w-100">Buat Rencana Baru &amp; Simpan Kedai</button>
                 </form>
             </div>
         </div>
@@ -505,7 +606,9 @@
 
 @push('scripts')
 <script>
+document.addEventListener('DOMContentLoaded', function () {
     const tabLokasiBtn = document.querySelector('[data-bs-target="#tab-lokasi"]');
+    const feedbackEl = document.getElementById('detailRouteFeedback');
     let detailMapInit = false;
     let dMap = null;
     let dRouteLayer = null;
@@ -514,6 +617,17 @@
 
     const destLat = {{ (float) $destinasi->latitude }};
     const destLng = {{ (float) $destinasi->longitude }};
+
+    function showDetailFeedback(message, type = 'warning') {
+        if (!feedbackEl) return;
+        if (!message) {
+            feedbackEl.classList.add('d-none');
+            feedbackEl.textContent = '';
+            return;
+        }
+        feedbackEl.className = `alert alert-${type} small py-2 px-3 mb-2`;
+        feedbackEl.textContent = message;
+    }
 
     function createBadgePin(letter, bgColor) {
         return L.divIcon({
@@ -527,10 +641,11 @@
     function drawOsrmDetailRoute(startLat, startLng, originLabel = null) {
         if (!dMap) return;
         dOriginCoords = { lat: startLat, lng: startLng };
+        showDetailFeedback('Menghitung rute jalan raya...', 'info');
 
         if (dOriginMarker) dMap.removeLayer(dOriginMarker);
         dOriginMarker = L.marker([startLat, startLng], {
-            icon: createBadgePin('A', '#0d6efd'),
+            icon: createBadgePin('A', '#8B1E2D'),
             draggable: true
         }).addTo(dMap);
 
@@ -541,28 +656,33 @@
 
         if (originLabel) {
             document.getElementById('detailOriginInput').value = originLabel;
-            dOriginMarker.bindPopup(`<strong>Titik Awal (A): ${originLabel}</strong><br><small>Geser pin A untuk mengubah titik awal</small>`);
+            dOriginMarker.bindPopup(`<strong>Titik Awal (A): ${originLabel}</strong>`);
         } else {
             fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${startLat}&lon=${startLng}`)
-                .then(r => r.json())
+                .then(r => { if (!r.ok) throw new Error(); return r.json(); })
                 .then(d => {
                     const addr = d.display_name ? d.display_name.split(',').slice(0, 3).join(',') : `${startLat.toFixed(4)}, ${startLng.toFixed(4)}`;
                     document.getElementById('detailOriginInput').value = addr;
                     dOriginMarker.bindPopup(`<strong>Titik Awal (A): ${addr}</strong>`);
-                }).catch(() => {});
+                })
+                .catch(() => {
+                    const coordText = `${startLat.toFixed(4)}, ${startLng.toFixed(4)}`;
+                    document.getElementById('detailOriginInput').value = coordText;
+                    dOriginMarker.bindPopup(`<strong>Titik Awal (A): ${coordText}</strong>`);
+                });
         }
 
         document.getElementById('detailExternalGmaps').href = `https://www.google.com/maps/dir/?api=1&origin=${startLat},${startLng}&destination=${destLat},${destLng}`;
 
         fetch(`https://router.project-osrm.org/route/v1/driving/${startLng},${startLat};${destLng},${destLat}?overview=full&geometries=geojson&steps=true`)
-            .then(r => r.json())
+            .then(r => { if (!r.ok) throw new Error('OSRM error'); return r.json(); })
             .then(res => {
                 dRouteLayer.clearLayers();
                 if (res.routes && res.routes.length > 0) {
                     const route = res.routes[0];
                     L.geoJSON(route.geometry, { style: { color: '#ffffff', weight: 8, opacity: 0.9 } }).addTo(dRouteLayer);
                     const line = L.geoJSON(route.geometry, {
-                        style: { color: '#0d6efd', weight: 5, opacity: 0.95 }
+                        style: { color: '#8B1E2D', weight: 5, opacity: 0.95 }
                     }).addTo(dRouteLayer);
                     dMap.fitBounds(line.getBounds(), { padding: [45, 45] });
 
@@ -573,14 +693,23 @@
                     const steps = route.legs?.[0]?.steps || [];
                     const stepsContainer = document.getElementById('detailRouteSteps');
                     if (steps.length > 0) {
-                        stepsContainer.innerHTML = `<strong class="d-block mb-1 text-dark">Panduan Arah Jalan:</strong>` +
+                        stepsContainer.innerHTML = `<strong class="d-block mb-1">Panduan Arah Jalan:</strong>` +
                             steps.map((s, i) => {
                                 const dText = s.distance >= 1000 ? (s.distance / 1000).toFixed(1) + ' km' : Math.round(s.distance) + ' m';
                                 const road = s.name ? ` ke <strong>${s.name}</strong>` : '';
-                                return `<div class="py-1 border-bottom">${i + 1}. Ikuti jalur${road} <span class="text-muted">(${dText})</span></div>`;
+                                return `<div class="py-1 border-bottom">${i + 1}. Ikuti jalur${road} (${dText})</div>`;
                             }).join('');
                     }
+                    showDetailFeedback('');
+                } else {
+                    throw new Error('No route found');
                 }
+            })
+            .catch(() => {
+                dRouteLayer.clearLayers();
+                const fallbackLine = L.polyline([[startLat, startLng], [destLat, destLng]], { color: '#8B1E2D', weight: 3, dashArray: '6, 8' }).addTo(dRouteLayer);
+                dMap.fitBounds(fallbackLine.getBounds(), { padding: [45, 45] });
+                showDetailFeedback('Rute OSRM sedang tidak terjangkau. Ditampilkan garis estimasi; gunakan Google Maps untuk navigasi penuh.', 'warning');
             });
     }
 
@@ -595,15 +724,15 @@
             const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png');
 
             L.control.layers({
-                "🗺️ Peta Jalan (OSM)": osm,
-                "🛰️ Satelit + Jalan (Hybrid)": satHybrid,
-                "⛰️ Topografi Kaldera": topo
+                "Peta Jalan (OSM)": osm,
+                "Satelit & Jalan (Hybrid)": satHybrid,
+                "Topografi Kaldera": topo
             }).addTo(dMap);
 
             dRouteLayer = L.layerGroup().addTo(dMap);
-            L.marker([destLat, destLng], { icon: createBadgePin('B', '#dc3545') })
+            L.marker([destLat, destLng], { icon: createBadgePin('B', '#231815') })
                 .addTo(dMap)
-                .bindPopup("<strong>Tujuan (B): {{ addslashes($destinasi->nama) }}</strong><br><small>Klik titik mana saja di peta untuk menetapkan Titik Awal (A)</small>")
+                .bindPopup("<strong>Tujuan (B): {{ addslashes($destinasi->nama) }}</strong>")
                 .openPopup();
 
             dMap.on('click', function (e) {
@@ -621,15 +750,19 @@
             else drawOsrmDetailRoute(2.3338, 99.0664, 'Pusat Kota Balige');
             return;
         }
+        showDetailFeedback('Mencari lokasi titik awal...', 'info');
         fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q + ' Sumatera Utara')}&limit=1`)
-            .then(r => r.json())
+            .then(r => { if (!r.ok) throw new Error(); return r.json(); })
             .then(res => {
                 if (res.length > 0) {
                     const shortName = res[0].display_name.split(',').slice(0, 2).join(',');
                     drawOsrmDetailRoute(parseFloat(res[0].lat), parseFloat(res[0].lon), shortName);
                 } else {
-                    alert('Lokasi titik awal tidak ditemukan. Silakan pilih dari dropdown atau klik langsung di peta.');
+                    showDetailFeedback('Lokasi tidak ditemukan. Coba kata kunci lain atau klik langsung di peta.', 'warning');
                 }
+            })
+            .catch(() => {
+                showDetailFeedback('Layanan pencarian alamat gagal dihubungi. Silakan klik langsung pada peta.', 'danger');
             });
     }
 
@@ -638,16 +771,19 @@
 
     document.getElementById('btnDetailRouteGps')?.addEventListener('click', function () {
         if (!navigator.geolocation) {
-            alert('Geolokasi tidak didukung browser Anda. Silakan klik titik awal langsung pada peta.');
+            showDetailFeedback('Geolokasi tidak didukung browser ini.', 'warning');
             return;
         }
+        showDetailFeedback('Mendeteksi posisi GPS...', 'info');
         navigator.geolocation.getCurrentPosition(
             pos => drawOsrmDetailRoute(pos.coords.latitude, pos.coords.longitude, 'Lokasi GPS Saya'),
-            () => drawOsrmDetailRoute(2.3338, 99.0664, 'Pusat Kota Balige')
+            () => {
+                showDetailFeedback('Izin GPS tidak tersedia. Menggunakan Pusat Kota Balige sebagai titik awal.', 'warning');
+                drawOsrmDetailRoute(2.3338, 99.0664, 'Pusat Kota Balige');
+            }
         );
     });
 
-    // Dynamic action untuk form tambah stop ke itinerary terpilih menggunakan data-action-url
     const formStop = document.getElementById('formTambahStop');
     const selectItin = document.getElementById('selectItineraryId');
     if (formStop && selectItin) {
@@ -660,5 +796,6 @@
         updateAction();
         selectItin.addEventListener('change', updateAction);
     }
+});
 </script>
 @endpush

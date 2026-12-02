@@ -5,14 +5,14 @@ namespace App\Http\Controllers\Umkm;
 use App\Http\Controllers\Controller;
 use App\Models\Destinasi;
 use App\Models\WisataAlam;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class PetaController extends Controller
 {
     public function index()
     {
         $destinasi = Destinasi::with(['wilayah', 'kategori'])
-            ->where('pemilik_id', auth()->id())
+            ->where('pemilik_id', Auth::id())
             ->first();
 
         if (!$destinasi) {
@@ -20,7 +20,6 @@ class PetaController extends Controller
                 ->with('error', 'Silakan lengkapi profil destinasi usaha Anda terlebih dahulu.');
         }
 
-        // Ambil destinasi sekitar & titik wisata alam di wilayah/kaldera untuk analisis posisi strategis
         $sekitarKuliner = Destinasi::with(['wilayah', 'kategori'])
             ->where('status_verifikasi', 'disetujui')
             ->where('id', '!=', $destinasi->id)

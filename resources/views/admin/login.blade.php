@@ -1,26 +1,30 @@
 @extends('layouts.app')
 
-@section('title', 'Masuk Konsol Kurator & Administrator — Toba Kuliner')
+@section('title', 'Masuk Konsol Dewan Kurator | Toba Kuliner')
 
 @section('content')
-<div class="container py-5" style="max-width: 460px;">
-    <div class="card-toba p-4 p-md-5">
-        <span class="badge bg-dark mb-2 d-inline-block"><i class="bi bi-shield-lock-fill text-warning me-1"></i> DEWAN KURATOR &amp; ADMIN</span>
-        <h4 class="fw-bold mb-1">Konsol Administrator</h4>
-        <p class="text-muted small mb-4">Akses khusus verifikasi toko, akreditasi Label Otentik Batak, dan pemantauan peta sebaran Kaldera Toba.</p>
+<div class="container py-5" style="max-width: 480px;">
+    <div class="surface-flat p-4 p-md-5">
+        <h1 class="h4 mb-1">Konsol Dewan Kurator &amp; Administrator</h1>
+        <p class="text-muted-toba small mb-4">
+            Khusus Dewan Kurator untuk mengelola Cerita Induk Hidangan Pusaka, menyetujui usulan pengguna, dan mengesahkan Label Otentik Batak.
+        </p>
+
+        @if($errors->any())
+            <div class="alert alert-danger small py-2" role="alert">{{ $errors->first() }}</div>
+        @endif
 
         <form action="{{ route('admin.login') }}" method="POST">
             @csrf
             <div class="mb-3">
-                <label class="form-label small fw-bold">Email Kurator / Admin *</label>
-                <input type="email" name="email" value="{{ old('email', 'admin@tobakuliner.id') }}" class="form-control" required>
-                @error('email') <small class="text-danger">{{ $message }}</small> @enderror
+                <label for="adminLoginEmail" class="form-label">Email Kurator / Admin</label>
+                <input type="email" id="adminLoginEmail" name="email" value="{{ old('email') }}" class="form-control" placeholder="nama@email.com" required autofocus>
             </div>
             <div class="mb-4">
-                <label class="form-label small fw-bold">Kata Sandi *</label>
-                <input type="password" name="password" value="password123" class="form-control" required>
+                <label for="adminLoginPassword" class="form-label">Kata Sandi</label>
+                <input type="password" id="adminLoginPassword" name="password" class="form-control" placeholder="Masukkan kata sandi" required>
             </div>
-            <button type="submit" class="btn btn-toba-primary w-100 py-2">Masuk Konsol Admin</button>
+            <button type="submit" class="btn btn-maroon w-100">Masuk Konsol Kurator</button>
         </form>
     </div>
 </div>

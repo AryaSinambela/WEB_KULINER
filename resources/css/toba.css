@@ -1,66 +1,461 @@
-@import url('https://fonts.googleapis.com/css2?family=Epilogue:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap');
-
 :root {
-    /* Toba Culinary Heritage & Mapping Design Tokens */
     --toba-primary: #8B1E2D;
-    --toba-primary-dark: #6B0119;
-    --toba-primary-hover: #6E1623;
-    --toba-primary-fixed: #FFDADA;
-    --toba-secondary: #C9A24B;
-    --toba-secondary-container: #FDD275;
-    --toba-secondary-light: #FDF7E7;
-    --toba-on-secondary: #7A5A1A;
-    --toba-tertiary: #2B1B17;
-    --toba-on-surface: #1D1C15;
-    --toba-muted: #6B5A52;
-    --toba-neutral: #FAF5EA;
+    --toba-primary-hover: #6E1622;
+    --toba-primary-soft: #FAEBED;
+    --toba-on-primary: #FFFFFF;
+
+    --toba-on-surface: #231815;
+    --toba-muted: #594A42;
+
+    --toba-bg: #FAF5EA;
     --toba-surface: #FFFFFF;
+<<<<<<< Updated upstream
     --toba-surface-low: #F6F0E4;
     --toba-surface-container: #F2EDE3;
     --toba-surface-high: #EDE8DD;
     --toba-border: #E6DEC8;
     --page-padding-x: clamp(1.25rem, 4.5vw, 4.5rem);
+=======
+    --toba-surface-container: #F2ECE0;
+    --toba-border: #DFD5C5;
+
+    --toba-gold-border: #B88928;
+    --toba-gold-bg: #FDF6E2;
+    --toba-gold-text: #6E4E08;
+
+    --toba-halal-bg: #E6F4EC;
+    --toba-halal-text: #115E38;
+    --toba-halal-border: #A8DBC0;
+
+    --toba-ramah-bg: #FDF6E2;
+    --toba-ramah-text: #6E4E08;
+    --toba-ramah-border: #DEC07A;
+
+    --toba-nonhalal-bg: #FCE8EB;
+    --toba-nonhalal-text: #7A1624;
+    --toba-nonhalal-border: #EBBAC2;
+
+    --toba-footer-bg: #1F1412;
+    --toba-footer-text: #F5EFE6;
+    --toba-footer-muted: #D4C8BC;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-pill: 999px;
+
+    --shadow-card: 0 2px 10px rgba(35, 24, 21, 0.05);
+    --shadow-hover: 0 8px 22px rgba(35, 24, 21, 0.1);
+    --shadow-float: 0 12px 30px rgba(35, 24, 21, 0.16);
+
+    --font-heading: 'Epilogue', system-ui, -apple-system, sans-serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+[data-theme="dark"] {
+    --toba-primary: #E27A87;
+    --toba-primary-hover: #EE97A2;
+    --toba-primary-soft: #381A1F;
+    --toba-on-primary: #1C1012;
+
+    --toba-on-surface: #F5EFE6;
+    --toba-muted: #C9BEB2;
+
+    --toba-bg: #161210;
+    --toba-surface: #211B18;
+    --toba-surface-container: #2C2420;
+    --toba-border: #3D332D;
+
+    --toba-gold-border: #CCA043;
+    --toba-gold-bg: #352810;
+    --toba-gold-text: #F4CC6B;
+
+    --toba-halal-bg: #133625;
+    --toba-halal-text: #8CE0B1;
+    --toba-halal-border: #256143;
+
+    --toba-ramah-bg: #352810;
+    --toba-ramah-text: #F4CC6B;
+    --toba-ramah-border: #6E521F;
+
+    --toba-nonhalal-bg: #3B151B;
+    --toba-nonhalal-text: #F7A8B2;
+    --toba-nonhalal-border: #732A35;
+
+    --toba-footer-bg: #110D0B;
+    --toba-footer-text: #F5EFE6;
+    --toba-footer-muted: #C9BEB2;
+
+    --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.3);
+    --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.55);
+>>>>>>> Stashed changes
 }
 
 *, *::before, *::after {
     box-sizing: border-box;
 }
 
-html, body {
-    max-width: 100vw;
-    width: 100%;
-    min-height: 100vh;
+html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+}
+
+body {
+    font-family: var(--font-body);
+    font-size: clamp(0.9375rem, 0.9rem + 0.2vw, 1rem);
+    line-height: 1.6;
+    background-color: var(--toba-bg);
+    color: var(--toba-on-surface);
     margin: 0;
+<<<<<<< Updated upstream
     padding: 0;
     background-color: var(--toba-neutral);
     color: var(--toba-tertiary);
     font-family: 'Inter', sans-serif;
     font-size: 14px;
     line-height: 1.55;
+=======
+    overflow-x: clip;
+>>>>>>> Stashed changes
     -webkit-font-smoothing: antialiased;
-    overflow-x: clip;
 }
 
-main, section, nav, footer {
-    max-width: 100%;
-    overflow-x: clip;
+@media (max-width: 991.98px) {
+    body {
+        padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    }
 }
 
-img, svg, iframe, .leaflet-container {
-    max-width: 100%;
-}
-
-h1, h2, h3, h4, h5, h6, .font-headline {
-    font-family: 'Epilogue', sans-serif;
-    color: var(--toba-tertiary);
+h1, h2, h3, h4, h5, h6,
+.font-heading {
+    font-family: var(--font-heading);
+    color: var(--toba-on-surface);
     letter-spacing: -0.02em;
-    word-wrap: break-word;
+    font-weight: 700;
+}
+
+h1, .h1-display {
+    font-size: clamp(1.75rem, 1.35rem + 1.8vw, 2.65rem);
+    line-height: 1.18;
+}
+
+h2, .h2-section {
+    font-size: clamp(1.375rem, 1.15rem + 1vw, 1.9rem);
+    line-height: 1.25;
+}
+
+h3, .h3-card {
+    font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem);
+    line-height: 1.3;
+}
+
+p, li {
+    max-width: 72ch;
+}
+
+a {
+    color: var(--toba-primary);
+}
+
+a:hover {
+    color: var(--toba-primary-hover);
+}
+
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+a[href],
+select:not(:disabled),
+summary,
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled) {
+    cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+.disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+:focus-visible {
+    outline: 2px solid var(--toba-primary) !important;
+    outline-offset: 2px !important;
+}
+
+.skip-link {
+    position: absolute;
+    left: 12px;
+    top: -100px;
+    z-index: 2000;
+    background: var(--toba-primary);
+    color: var(--toba-on-primary);
+    padding: 0.65rem 1.1rem;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    top: 12px;
+    color: var(--toba-on-primary);
+}
+
+/* Garis struktural tiga warna Gorga Sitompi: hitam, marun, gading/emas */
+.gorga-trim {
+    height: 4px;
+    width: 100%;
+    background: linear-gradient(
+        90deg,
+        #231815 0%, #231815 33%,
+        #8B1E2D 33%, #8B1E2D 67%,
+        #B88928 67%, #B88928 100%
+    );
+}
+
+.navbar-toba {
+    background-color: var(--toba-surface);
+    border-bottom: 1px solid var(--toba-border);
+    min-height: 68px;
+}
+
+.navbar-toba .nav-link {
+    color: var(--toba-on-surface);
+    font-weight: 600;
+    font-size: 0.92rem;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 0.85rem;
+    border-radius: var(--radius-sm);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navbar-toba .nav-link:hover {
+    background-color: var(--toba-surface-container);
+    color: var(--toba-primary);
+}
+
+.navbar-toba .nav-link.active {
+    color: var(--toba-primary);
+    background-color: var(--toba-primary-soft);
+    font-weight: 700;
+}
+
+/* Target sentuh minimum >= 44px untuk aksesibilitas seluler */
+.btn,
+.form-control,
+.form-select,
+.page-link {
+    min-height: 44px;
+    border-radius: var(--radius-sm);
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    font-weight: 600;
+    padding: 0.55rem 1.1rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-sm {
+    min-height: 44px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.875rem;
+}
+
+.btn-icon-tap {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+}
+
+.btn-maroon {
+    background-color: var(--toba-primary);
+    border: 1px solid var(--toba-primary);
+    color: var(--toba-on-primary);
+}
+
+.btn-maroon:hover,
+.btn-maroon:focus {
+    background-color: var(--toba-primary-hover);
+    border-color: var(--toba-primary-hover);
+    color: var(--toba-on-primary);
+}
+
+.btn-outline-maroon {
+    background-color: transparent;
+    border: 1px solid var(--toba-primary);
+    color: var(--toba-primary);
+}
+
+.btn-outline-maroon:hover,
+.btn-outline-maroon:focus {
+    background-color: var(--toba-primary);
+    border-color: var(--toba-primary);
+    color: var(--toba-on-primary);
+}
+
+.btn-subtle {
+    background-color: var(--toba-surface-container);
+    border: 1px solid var(--toba-border);
+    color: var(--toba-on-surface);
+}
+
+.btn-subtle:hover,
+.btn-subtle:focus {
+    border-color: var(--toba-primary);
+    color: var(--toba-primary);
+}
+
+/* Permukaan & kartu selektif (MOTION 1) */
+.surface-flat {
+    background-color: var(--toba-surface);
+    border: 1px solid var(--toba-border);
+    border-radius: var(--radius-md);
+}
+
+.surface-warm {
+    background-color: var(--toba-surface-container);
+    border: 1px solid var(--toba-border);
+    border-radius: var(--radius-md);
+}
+
+.card-toba {
+    background-color: var(--toba-surface);
+    border: 1px solid var(--toba-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+}
+
+.card-interactive {
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+    border-color: var(--toba-gold-border);
+}
+
+.story-callout {
+    background-color: var(--toba-gold-bg);
+    border: 1px solid var(--toba-gold-border);
+    border-left: 4px solid var(--toba-primary);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.15rem;
+    color: var(--toba-on-surface);
+}
+
+/* Lencana status kehalalan & keotentikan dengan kontras WCAG AA */
+.badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.72rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.badge-otentik {
+    background-color: var(--toba-gold-bg);
+    color: var(--toba-gold-text);
+    border: 1px solid var(--toba-gold-border);
+    border-radius: var(--radius-pill);
+    padding: 0.3rem 0.72rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.badge-halal-murni {
+    background-color: var(--toba-halal-bg);
+    color: var(--toba-halal-text);
+    border: 1px solid var(--toba-halal-border);
+    border-radius: var(--radius-pill);
+    padding: 0.3rem 0.72rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.badge-halal-ramah {
+    background-color: var(--toba-ramah-bg);
+    color: var(--toba-ramah-text);
+    border: 1px solid var(--toba-ramah-border);
+    border-radius: var(--radius-pill);
+    padding: 0.3rem 0.72rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.badge-non-halal {
+    background-color: var(--toba-nonhalal-bg);
+    color: var(--toba-nonhalal-text);
+    border: 1px solid var(--toba-nonhalal-border);
+    border-radius: var(--radius-pill);
+    padding: 0.3rem 0.72rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.chip-toba {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.45rem 0.95rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--toba-border);
+    background-color: var(--toba-surface);
+    color: var(--toba-on-surface);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.chip-toba:hover {
+    border-color: var(--toba-primary);
+    color: var(--toba-primary);
+}
+
+.chip-toba.active,
+.chip-toba[aria-pressed="true"] {
+    background-color: var(--toba-primary);
+    border-color: var(--toba-primary);
+    color: var(--toba-on-primary);
 }
 
 .text-maroon {
     color: var(--toba-primary) !important;
 }
 
+<<<<<<< Updated upstream
 /* Eyebrow Label Editorial (Pengganti Pill Badge Generik) */
 .eyebrow-toba {
     font-size: 11.5px;
@@ -96,12 +491,25 @@ h1, h2, h3, h4, h5, h6, .font-headline {
     padding-right: var(--page-padding-x) !important;
     margin-left: auto;
     margin-right: auto;
+=======
+.text-gold-strong {
+    color: var(--toba-gold-text) !important;
 }
 
-.container-fluid {
-    max-width: 100%;
+.text-muted-toba {
+    color: var(--toba-muted) !important;
+>>>>>>> Stashed changes
 }
 
+/* Input form & label yang selaras tema terang/gelap */
+.form-label {
+    font-weight: 600;
+    color: var(--toba-on-surface);
+    margin-bottom: 0.38rem;
+    font-size: 0.9rem;
+}
+
+<<<<<<< Updated upstream
 /* =========================================================
 2. ELEVATION, CARDS & COMPONENT SURFACES
    ========================================================= */
@@ -449,14 +857,37 @@ h1, h2, h3, h4, h5, h6, .font-headline {
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    display: block;
-    z-index: 1;
-    color: transparent;
-    font-size: 0;
-    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+=======
+.form-control,
+.form-select {
+    background-color: var(--toba-surface);
+    border: 1px solid var(--toba-border);
+    color: var(--toba-on-surface);
 }
 
+.form-control::placeholder {
+    color: var(--toba-muted);
+    opacity: 0.8;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--toba-surface);
+    color: var(--toba-on-surface);
+    border-color: var(--toba-primary);
+    box-shadow: 0 0 0 3px var(--toba-primary-soft);
+}
+
+/* Rasio gambar seragam untuk mencegah pergeseran tata letak (CLS) */
+.img-cover-16x10 {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+>>>>>>> Stashed changes
+    object-fit: cover;
+    background-color: var(--toba-surface-container);
+}
+
+<<<<<<< Updated upstream
 .card-toba:hover .destinasi-card-img-wrap img,
 .card-toba:hover .destinasi-img-wrap img {
     transform: scale(1.04);
@@ -465,13 +896,47 @@ h1, h2, h3, h4, h5, h6, .font-headline {
 .destinasi-placeholder-fallback {
     position: absolute;
     inset: 0;
+=======
+.img-cover-4x3 {
+>>>>>>> Stashed changes
     width: 100%;
-    height: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background-color: var(--toba-surface-container);
+}
+
+/* Bilah navigasi bawah khusus seluler (< 992px) */
+.mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1035;
+    background-color: var(--toba-surface);
+    border-top: 1px solid var(--toba-border);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.mobile-bottom-nav-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.mobile-bottom-link {
+    min-height: 56px;
+    padding: 0.35rem 0.2rem;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 0.15rem;
+    text-decoration: none;
+    color: var(--toba-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
     text-align: center;
+<<<<<<< Updated upstream
     padding: 1.25rem;
     background-color: var(--toba-surface-container);
     z-index: 0;
@@ -496,62 +961,231 @@ h1, h2, h3, h4, h5, h6, .font-headline {
     font-size: 0.72rem;
     color: var(--toba-muted);
     font-weight: 500;
+=======
 }
 
-.destinasi-card-img-wrap .destinasi-badge-wrap,
-.destinasi-img-wrap .destinasi-badge-wrap {
-    position: absolute;
-    top: 0;
-    left: 0;
-    margin: 0.75rem;
-    max-width: calc(100% - 1.5rem);
-    z-index: 3;
-    pointer-events: none;
+.mobile-bottom-link i {
+    font-size: 1.15rem;
+    line-height: 1;
 }
 
+.mobile-bottom-link.active,
+.mobile-bottom-link:hover {
+    color: var(--toba-primary);
+}
+
+/* Laci pembanding kedai di halaman Jelajah */
+.compare-drawer {
+    position: fixed;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 1040;
+    max-width: 960px;
+    margin: 0 auto;
+    background-color: var(--toba-surface);
+    border: 2px solid var(--toba-primary);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-float);
+    padding: 0.85rem 1.1rem;
+}
+
+@media (max-width: 991.98px) {
+    .compare-drawer {
+        bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* Peta interaktif yang aman dari tumpang tindih di layar ponsel */
+.map-shell {
+    min-height: calc(100dvh - 72px);
+    display: flex;
+    flex-direction: column;
+}
+
+.map-canvas-box {
+    width: 100%;
+    height: 62dvh;
+    min-height: 360px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--toba-border);
+    overflow: hidden;
+}
+
+@media (min-width: 992px) {
+    .map-canvas-box {
+        height: calc(100dvh - 150px);
+        min-height: 540px;
+    }
+}
+
+/* Tabel responsif berubah menjadi kartu bertumpuk di ponsel (< 768px) tanpa scroll horizontal */
+@media (max-width: 767.98px) {
+    .table-mobile-cards thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+    }
+
+    .table-mobile-cards,
+    .table-mobile-cards tbody,
+    .table-mobile-cards tr,
+    .table-mobile-cards td {
+        display: block;
+        width: 100%;
+    }
+
+    .table-mobile-cards tr {
+        background-color: var(--toba-surface);
+        border: 1px solid var(--toba-border);
+        border-radius: var(--radius-md);
+        padding: 0.85rem;
+        margin-bottom: 0.85rem;
+    }
+
+    .table-mobile-cards td {
+        border: 0 !important;
+        padding: 0.38rem 0 !important;
+        text-align: left !important;
+    }
+
+    .table-mobile-cards td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--toba-muted);
+        margin-bottom: 0.15rem;
+    }
+}
+
+/* Footer kontras tinggi */
+.footer-toba {
+    background-color: var(--toba-footer-bg);
+    color: var(--toba-footer-text);
+    border-top: 1px solid var(--toba-border);
+}
+
+.footer-toba .footer-muted {
+    color: var(--toba-footer-muted);
+}
+
+.footer-toba a {
+    color: var(--toba-footer-muted);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+.footer-toba a:hover {
+    color: #FFFFFF;
+    text-decoration: underline;
+}
+
+/* Penyesuaian komponen Bootstrap pada Mode Gelap */
+[data-theme="dark"] .bg-white {
+    background-color: var(--toba-surface) !important;
+}
+
+[data-theme="dark"] .bg-light {
+    background-color: var(--toba-surface-container) !important;
+>>>>>>> Stashed changes
+}
+
+[data-theme="dark"] .text-dark {
+    color: var(--toba-on-surface) !important;
+}
+
+<<<<<<< Updated upstream
 /* =========================================================
 7. PAGINATION STYLING (TOBA DESIGN SYSTEM)
    ========================================================= */
 .pagination {
     gap: 6px;
     margin-bottom: 0;
+=======
+[data-theme="dark"] .text-muted,
+[data-theme="dark"] .text-secondary {
+    color: var(--toba-muted) !important;
+>>>>>>> Stashed changes
 }
 
-.pagination .page-item .page-link {
-    border-radius: 10px !important;
-    border: 1px solid var(--toba-border);
+[data-theme="dark"] .border,
+[data-theme="dark"] .border-top,
+[data-theme="dark"] .border-bottom,
+[data-theme="dark"] .border-start,
+[data-theme="dark"] .border-end {
+    border-color: var(--toba-border) !important;
+}
+
+[data-theme="dark"] .dropdown-menu,
+[data-theme="dark"] .modal-content {
     background-color: var(--toba-surface);
+<<<<<<< Updated upstream
     color: var(--toba-tertiary);
     font-weight: 600;
     font-size: 13px;
     padding: 0.45rem 0.85rem;
     transition: all 0.2s ease;
+=======
+    color: var(--toba-on-surface);
+    border-color: var(--toba-border);
+>>>>>>> Stashed changes
 }
 
-.pagination .page-item .page-link:hover {
+[data-theme="dark"] .dropdown-item {
+    color: var(--toba-on-surface);
+}
+
+[data-theme="dark"] .dropdown-item:hover,
+[data-theme="dark"] .dropdown-item:focus {
     background-color: var(--toba-surface-container);
-    border-color: var(--toba-secondary);
     color: var(--toba-primary);
 }
 
-.pagination .page-item.active .page-link {
+[data-theme="dark"] .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--toba-on-surface);
+    --bs-table-border-color: var(--toba-border);
+    --bs-table-hover-bg: rgba(255, 255, 255, 0.04);
+    color: var(--toba-on-surface);
+}
+
+[data-theme="dark"] .page-link {
+    background-color: var(--toba-surface);
+    border-color: var(--toba-border);
+    color: var(--toba-on-surface);
+}
+
+[data-theme="dark"] .page-item.active .page-link {
     background-color: var(--toba-primary);
     border-color: var(--toba-primary);
+<<<<<<< Updated upstream
     color: #FFFFFF;
+=======
+    color: var(--toba-on-primary);
+>>>>>>> Stashed changes
 }
 
-.pagination .page-item.disabled .page-link {
-    background-color: var(--toba-surface-low);
-    border-color: var(--toba-border);
-    color: #b5a99f;
-    opacity: 0.75;
+[data-theme="dark"] .btn-close {
+    filter: invert(1) grayscale(100%) brightness(180%);
 }
 
-nav[role="navigation"] svg {
-    width: 18px;
-    height: 18px;
+[data-theme="dark"] .leaflet-popup-content-wrapper,
+[data-theme="dark"] .leaflet-popup-tip {
+    background-color: var(--toba-surface);
+    color: var(--toba-on-surface);
 }
 
+<<<<<<< Updated upstream
 /* =========================================================
 8. PROPORTIONAL LIST VIEW & TAB PILLS
    ========================================================= */
@@ -652,4 +1286,13 @@ nav[role="navigation"] svg {
 
 .destinasi-list-mode .destinasi-list-only {
     display: block;
+=======
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+>>>>>>> Stashed changes
 }

@@ -9,6 +9,7 @@ use App\Models\KategoriMakanan;
 use App\Models\Wilayah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 class ProfilUsahaController extends Controller
@@ -25,13 +26,13 @@ class ProfilUsahaController extends Controller
     public function update(Request $request)
     {
         $validated = $request->validate([
-            'nama'        => 'required|string|max:255',
-            'wilayah_id'  => 'required|exists:wilayah,id',
-            'kategori_id' => 'required|exists:kategori_makanan,id',
-            'deskripsi'   => 'nullable|string',
-            'alamat'      => 'required|string|max:255',
-            'latitude'    => 'required|numeric',
-            'longitude'   => 'required|numeric',
+            'nama'         => 'required|string|max:255',
+            'wilayah_id'   => 'required|exists:wilayah,id',
+            'kategori_id'  => 'required|exists:kategori_makanan,id',
+            'deskripsi'    => 'nullable|string',
+            'alamat'       => 'required|string|max:255',
+            'latitude'     => 'required|numeric|between:-90,90',
+            'longitude'    => 'required|numeric|between:-180,180',
             'harga_min'    => 'nullable|integer|min:0',
             'harga_max'    => 'nullable|integer|min:0',
             'jam_buka'     => 'nullable',
@@ -39,6 +40,18 @@ class ProfilUsahaController extends Controller
             'status_halal' => 'required|in:halal,halal_friendly,non_halal',
             'foto_utama'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
+
+        if (isset($validated['harga_min'], $validated['harga_max']) && $validated['harga_max'] < $validated['harga_min']) {
+            return back()
+                ->withErrors(['harga_max' => 'Harga maksimal tidak boleh lebih kecil dari harga minimal.'])
+                ->withInput();
+        }
+
+        $existing = Destinasi::where('pemilik_id', Auth::id())->first();
+        // Pertahankan status disetujui saat mitra memperbarui profil agar usaha tidak hilang dari peta publik.
+        $statusVerifikasi = (!$existing || $existing->status_verifikasi === 'ditolak')
+            ? 'menunggu'
+            : $existing->status_verifikasi;
 
         $destinasi = Destinasi::updateOrCreate(
             ['pemilik_id' => Auth::id()],
@@ -55,7 +68,7 @@ class ProfilUsahaController extends Controller
                 'jam_buka'          => $validated['jam_buka'] ?? null,
                 'jam_tutup'         => $validated['jam_tutup'] ?? null,
                 'status_halal'      => $validated['status_halal'],
-                'status_verifikasi' => 'menunggu',
+                'status_verifikasi' => $statusVerifikasi,
             ]
         );
 
@@ -65,7 +78,8 @@ class ProfilUsahaController extends Controller
                 ->get();
 
             $file = $request->file('foto_utama');
-            $filename = (Str::slug($destinasi->nama) ?: 'toko') . '-' . time() . '.' . $file->extension();
+            $filename = (Str::slug($destinasi->nama) ?: 'toko') . '-' . time() . '-' . Str::random(6) . '.' . $file->extension();
+            File::ensureDirectoryExists(public_path('images/toko'));
             $file->move(public_path('images/toko'), $filename);
             $newPath = 'images/toko/' . $filename;
 
@@ -87,7 +101,10 @@ class ProfilUsahaController extends Controller
             ]);
         }
 
-        return redirect()->route('umkm.dashboard')
-            ->with('success', 'Data destinasi usaha berhasil disimpan dan dikirim untuk verifikasi.');
+        $pesan = $statusVerifikasi === 'disetujui'
+            ? 'Profil destinasi usaha berhasil diperbarui.'
+            : 'Data destinasi usaha berhasil disimpan dan dikirim untuk verifikasi.';
+
+        return redirect()->route('umkm.dashboard')->with('success', $pesan);
     }
 }

@@ -18,7 +18,6 @@ class JelajahController extends Controller
         $query = Destinasi::with(['wilayah', 'kategori', 'fotoUtama', 'fotos', 'ulasans', 'menus', 'pemilik'])
             ->where('status_verifikasi', 'disetujui');
 
-        // Filter Kata Kunci (nama destinasi, deskripsi, atau nama menu)
         if ($request->filled('q')) {
             $keyword = $request->q;
             $query->where(function ($q) use ($keyword) {
@@ -30,12 +29,10 @@ class JelajahController extends Controller
             });
         }
 
-        // Filter Kategori
         if ($request->filled('kategori_id')) {
             $query->where('kategori_id', $request->kategori_id);
         }
 
-        // Filter Wilayah (Kabupaten atau ID Kecamatan)
         if ($request->filled('kabupaten')) {
             $query->whereHas('wilayah', function ($w) use ($request) {
                 $w->where('kabupaten', $request->kabupaten);
@@ -45,24 +42,20 @@ class JelajahController extends Controller
             $query->where('wilayah_id', $request->wilayah_id);
         }
 
-        // Filter Toggle Otentik Batak
         if ($request->boolean('otentik')) {
             $query->where('is_otentik_batak', true);
         }
 
-        // Filter Status Halal
         if ($request->filled('status_halal') && in_array($request->status_halal, ['halal', 'halal_friendly', 'non_halal'], true)) {
             $query->where('status_halal', $request->status_halal);
         }
 
-        // Pengurutan
         $sort = $request->get('sort', 'rekomendasi');
         if ($sort === 'harga_asc') {
             $query->orderBy('harga_min', 'asc');
         } elseif ($sort === 'terbaru') {
             $query->latest();
         } else {
-            // Prioritaskan Otentik Batak lalu terbaru
             $query->orderByDesc('is_otentik_batak')->latest();
         }
 

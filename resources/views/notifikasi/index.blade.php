@@ -1,50 +1,46 @@
 @extends('layouts.app')
 
-@section('title', 'Pusat Notifikasi — Toba Kuliner')
+@section('title', 'Pusat Notifikasi | Toba Kuliner')
 
 @section('content')
-<div class="container py-4" style="max-width: 780px;">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="container py-4 py-lg-5" style="max-width: 820px;">
+    @include('partials.profil-nav')
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
-            <h1 class="h3 fw-bold mb-0">Pusat Notifikasi</h1>
-            <p class="text-muted small mb-0">Pembaruan status kurasi, ulasan toko, dan aktivitas akun Anda.</p>
+            <h1 class="h3 mb-1">Pusat Notifikasi</h1>
+            <p class="small text-muted-toba mb-0">Pembaruan status usulan kontribusi, balasan komunitas, dan saran rencana kunjungan.</p>
         </div>
-        @if($notifikasis->count() > 0)
+        @if($notifikasis->whereNull('dibaca_pada')->count() > 0)
             <form action="{{ route('notifikasi.baca-semua') }}" method="POST">
                 @csrf
-                <button type="submit" class="btn btn-toba-secondary btn-sm px-3">
-                    <i class="bi bi-check2-all me-1"></i> Tandai Semua Dibaca
-                </button>
+                <button type="submit" class="btn btn-outline-maroon btn-sm">Tandai Semua Dibaca</button>
             </form>
         @endif
     </div>
 
     <div class="d-flex flex-column gap-3">
         @forelse($notifikasis as $notif)
-            <div class="card-toba p-3 d-flex justify-content-between align-items-start {{ !$notif->dibaca ? 'border-danger' : '' }}">
-                <div class="d-flex gap-3">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                         style="width: 40px; height: 40px; background-color: var(--toba-neutral); color: var(--toba-primary);">
-                        <i class="bi bi-bell-fill"></i>
-                    </div>
-                    <div>
-                        <div class="d-flex align-items-center gap-2 mb-1">
-                            <h6 class="fw-bold mb-0">{{ $notif->judul }}</h6>
-                            @if(!$notif->dibaca)
-                                <span class="badge bg-danger" style="font-size: 10px;">Baru</span>
-                            @endif
-                        </div>
-                        <p class="text-muted small mb-1">{{ $notif->pesan }}</p>
-                        <small class="text-muted" style="font-size: 11px;">{{ \Carbon\Carbon::parse($notif->created_at)->diffForHumans() }}</small>
+            @php $belumDibaca = is_null($notif->dibaca_pada); @endphp
+            <article class="surface-flat p-3 p-md-4 {{ $belumDibaca ? 'border-danger' : '' }}">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                    <h2 class="h6 mb-0">{{ $notif->judul }}</h2>
+                    <div class="d-flex align-items-center gap-2">
+                        @if($belumDibaca)
+                            <span class="badge-non-halal">Belum Dibaca</span>
+                        @else
+                            <span class="badge-halal-murni">Sudah Dibaca</span>
+                        @endif
                     </div>
                 </div>
-            </div>
+                <p class="small mb-2">{{ $notif->pesan }}</p>
+                <span class="small text-muted-toba">{{ \Carbon\Carbon::parse($notif->created_at)->diffForHumans() }}</span>
+            </article>
         @empty
-            <div class="card-toba p-5 text-center text-muted">
-                <i class="bi bi-bell-slash fs-1 d-block mb-2"></i>
-                <h6 class="fw-bold text-dark">Belum Ada Notifikasi</h6>
-                <p class="small mb-3">Semua pemberitahuan aktivitas akun dan verifikasi toko akan muncul di sini.</p>
-                <a href="{{ route('jelajah') }}" class="btn btn-toba-primary btn-sm px-4">Jelajahi Toko Kuliner</a>
+            <div class="surface-flat p-5 text-center">
+                <h2 class="h5 mb-2">Belum Ada Notifikasi</h2>
+                <p class="small text-muted-toba mb-3">Pemberitahuan jawaban forum, validasi usulan, dan keputusan Dewan Kurator akan tampil di sini.</p>
+                <a href="{{ route('komunitas.index') }}" class="btn btn-maroon btn-sm">Buka Ruang Komunitas</a>
             </div>
         @endforelse
     </div>

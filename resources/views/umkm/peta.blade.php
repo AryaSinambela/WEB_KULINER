@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Peta Lokasi & Analisis Strategis Usaha — Portal Mitra')
+@section('title', 'Peta Lokasi & Analisis Strategis Usaha | Portal Mitra')
 
 @push('styles')
 <style>
@@ -33,24 +33,24 @@
 <div class="container py-4">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
         <div>
-            <a href="{{ route('umkm.dashboard') }}" class="text-decoration-none small text-muted"><i class="bi bi-arrow-left"></i> Kembali ke Dashboard Mitra</a>
+            <a href="{{ route('umkm.dashboard') }}" class="text-decoration-none small text-muted"><i class="bi bi-arrow-left" aria-hidden="true"></i> Kembali ke Dashboard Mitra</a>
             <h1 class="h3 fw-bold mb-0 mt-1">Peta Strategis &amp; Jangkauan Lokasi Usaha</h1>
             <p class="text-muted small mb-0">{{ $destinasi->nama }} • {{ $destinasi->alamat }}</p>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('umkm.usaha.edit') }}" class="btn btn-toba-primary btn-sm px-3">
-                <i class="bi bi-geo-alt-fill me-1"></i> Ubah Titik GPS / Alamat
+                <i class="bi bi-geo-alt-fill me-1" aria-hidden="true"></i> Ubah Titik GPS / Alamat
             </a>
-            <a href="{{ route('destinasi.show', $destinasi) }}" target="_blank" class="btn btn-toba-secondary btn-sm px-3">
-                <i class="bi bi-box-arrow-up-right me-1"></i> Lihat Halaman Publik
+            <a href="{{ route('destinasi.show', $destinasi) }}" target="_blank" rel="noopener noreferrer" class="btn btn-toba-secondary btn-sm px-3">
+                <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Lihat Halaman Publik
             </a>
         </div>
     </div>
 
     <div class="row g-4">
         <div class="col-lg-4">
-            <div class="card-toba p-4 mb-3">
-                <h6 class="fw-bold mb-2"><i class="bi bi-shop text-danger me-1"></i> Koordinat Toko Usaha Anda</h6>
+            <div class="card-toba card-toba-static p-4 mb-3">
+                <h2 class="h6 fw-bold mb-2"><i class="bi bi-shop text-danger me-1" aria-hidden="true"></i> Koordinat Toko Usaha Anda</h2>
                 <div class="p-3 rounded-3 border mb-3" style="background-color: var(--toba-neutral);">
                     <div class="d-flex justify-content-between small mb-1">
                         <span class="text-muted">Status Peta:</span>
@@ -68,17 +68,17 @@
                     </div>
                 </div>
 
-                <label class="form-label small fw-bold text-muted">RADIUS ANALISIS SEKITAR (KM)</label>
-                <div class="d-flex gap-2 mb-3">
+                <p class="form-label small fw-bold text-muted mb-1">RADIUS ANALISIS SEKITAR (KM)</p>
+                <div class="d-flex gap-2 mb-3" role="group" aria-label="Pilih radius analisis sekitar">
                     <button type="button" class="btn btn-sm btn-outline-danger flex-grow-1 btn-rad" data-km="2">2 km</button>
                     <button type="button" class="btn btn-sm btn-danger flex-grow-1 btn-rad" data-km="5">5 km</button>
                     <button type="button" class="btn btn-sm btn-outline-danger flex-grow-1 btn-rad" data-km="10">10 km</button>
                 </div>
 
-                <h6 class="fw-bold small text-uppercase text-muted mb-2">Simulasi Rute dari Wisata Alam Terdekat</h6>
+                <h3 class="h6 fw-bold small text-uppercase text-muted mb-2">Simulasi Rute dari Wisata Alam Terdekat</h3>
                 <p class="text-muted" style="font-size: 12px;">Klik salah satu titik wisata alam di bawah untuk menguji rute perjalanan wisatawan (OSRM) menuju kedai Anda:</p>
                 <div class="d-flex flex-column gap-2" style="max-height: 220px; overflow-y: auto;">
-                    @foreach($wisataAlams as $wa)
+                    @forelse($wisataAlams as $wa)
                         <div class="p-2 rounded-3 border d-flex justify-content-between align-items-center bg-light">
                             <div>
                                 <strong class="d-block small">{{ $wa->nama }}</strong>
@@ -86,27 +86,31 @@
                             </div>
                             <button type="button" class="btn btn-sm btn-toba-secondary py-1 px-2"
                                     onclick="window.simulateRouteFromAlam({{ (float)$wa->latitude }}, {{ (float)$wa->longitude }}, '{{ addslashes($wa->nama) }}')">
-                                <i class="bi bi-sign-turn-right-fill text-success"></i> Uji Rute
+                                <i class="bi bi-sign-turn-right-fill text-success" aria-hidden="true"></i> Uji Rute
                             </button>
                         </div>
-                    @endforeach
+                    @empty
+                        <div class="p-3 rounded-3 border bg-light small text-muted text-center">
+                            Belum ada data titik wisata alam yang terdaftar.
+                        </div>
+                    @endforelse
                 </div>
             </div>
         </div>
 
         <div class="col-lg-8 position-relative">
-            <div class="card-toba p-3">
+            <div class="card-toba card-toba-static p-3">
                 <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
                     <div class="d-flex align-items-center gap-3 small">
-                        <span><i class="bi bi-circle-fill text-danger"></i> Usaha Anda</span>
-                        <span><i class="bi bi-circle-fill text-success"></i> Wisata Alam</span>
-                        <span><i class="bi bi-circle-fill text-secondary"></i> Kuliner Lain</span>
+                        <span><i class="bi bi-circle-fill text-danger" aria-hidden="true"></i> Usaha Anda</span>
+                        <span><i class="bi bi-circle-fill text-success" aria-hidden="true"></i> Wisata Alam</span>
+                        <span><i class="bi bi-circle-fill text-secondary" aria-hidden="true"></i> Kuliner Lain</span>
                     </div>
-                    <div id="umkmRouteStats" class="d-none small">
-                        <span class="badge bg-danger"><i class="bi bi-car-front-fill me-1"></i> <span id="umkmRouteLabel">-</span></span>
+                    <div id="umkmRouteStats" class="d-none small" role="status">
+                        <span class="badge bg-danger"><i class="bi bi-car-front-fill me-1" aria-hidden="true"></i> <span id="umkmRouteLabel">-</span></span>
                     </div>
                 </div>
-                <div id="umkmMap" class="border"></div>
+                <div id="umkmMap" class="border" aria-label="Peta jangkauan lokasi usaha {{ $destinasi->nama }}"></div>
             </div>
         </div>
     </div>
@@ -135,12 +139,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const routeLayer = L.layerGroup().addTo(map);
 
     L.control.layers({
-        "🗺️ Peta Jalan (OSM)": osm,
-        "🛰️ Satelit + Jalan (Hybrid)": satHybrid,
-        "⛰️ Topografi Kaldera": topo
+        "Peta Jalan (OSM)": osm,
+        "Satelit & Jalan (Hybrid)": satHybrid,
+        "Topografi Kaldera": topo
     }, {
-        "🌲 Wisata Alam Sekitar": alamLayer,
-        "🍲 Mitra Kuliner Lain": kulinerLayer
+        "Wisata Alam Sekitar": alamLayer,
+        "Mitra Kuliner Lain": kulinerLayer
     }).addTo(map);
 
     // Pin Utama Usaha Mitra
@@ -192,8 +196,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Simulasi Rute OSRM dari Wisata Alam ke Usaha Mitra
     window.simulateRouteFromAlam = function (fromLat, fromLng, alamName) {
+        const statsWrap = document.getElementById('umkmRouteStats');
+        const labelEl = document.getElementById('umkmRouteLabel');
+        labelEl.textContent = `Menghitung rute dari ${alamName}...`;
+        statsWrap.classList.remove('d-none');
+
         fetch(`https://router.project-osrm.org/route/v1/driving/${fromLng},${fromLat};${myLng},${myLat}?overview=full&geometries=geojson`)
-            .then(r => r.json())
+            .then(r => { if (!r.ok) throw new Error(); return r.json(); })
             .then(res => {
                 routeLayer.clearLayers();
                 if (res.routes && res.routes.length > 0) {
@@ -204,9 +213,16 @@ document.addEventListener('DOMContentLoaded', function () {
                     map.fitBounds(line.getBounds(), { padding: [40, 40] });
                     const km = (route.distance / 1000).toFixed(1);
                     const min = Math.round(route.duration / 60);
-                    document.getElementById('umkmRouteLabel').textContent = `${alamName} → Kedai Anda: ${km} km (${min} mnt)`;
-                    document.getElementById('umkmRouteStats').classList.remove('d-none');
+                    labelEl.textContent = `${alamName} → Kedai Anda: ${km} km (${min} mnt)`;
+                } else {
+                    throw new Error('No route');
                 }
+            })
+            .catch(() => {
+                routeLayer.clearLayers();
+                const fallbackLine = L.polyline([[fromLat, fromLng], [myLat, myLng]], { color: '#198754', weight: 3, dashArray: '6, 8' }).addTo(routeLayer);
+                map.fitBounds(fallbackLine.getBounds(), { padding: [40, 40] });
+                labelEl.textContent = `Rute OSRM tidak tersedia dari ${alamName} (garis langsung ditampilkan)`;
             });
     };
 });

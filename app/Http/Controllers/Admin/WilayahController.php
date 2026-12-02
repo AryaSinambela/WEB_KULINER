@@ -30,6 +30,10 @@ class WilayahController extends Controller
 
     public function destroy(Wilayah $wilayah)
     {
+        if ($wilayah->destinasi()->exists() || $wilayah->wisataAlam()->exists()) {
+            return back()->with('error', 'Wilayah tidak dapat dihapus karena masih digunakan oleh destinasi kuliner atau wisata alam.');
+        }
+
         $wilayah->delete();
         return back()->with('success', 'Data wilayah dihapus.');
     }

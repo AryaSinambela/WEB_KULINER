@@ -14,23 +14,20 @@ use App\Models\User;
 use App\Models\Wilayah;
 use App\Models\WisataAlam;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Pastikan folder gambar lokal tersedia di public/images/
         foreach (['images/toko', 'images/menu', 'images/kategori', 'images/hero', 'images/default'] as $dir) {
             if (!is_dir(public_path($dir))) {
                 @mkdir(public_path($dir), 0775, true);
             }
         }
 
-        // 1. Akun Pengguna (Admin, UMKM, Warga Lokal, Wisatawan)
         $admin = User::updateOrCreate(['email' => 'admin@tobakuliner.id'], [
             'nama'          => 'Ir. Togar Simanjuntak (Kurator)',
-            'password'      => Hash::make('password123'),
+            'password'      => 'password123',
             'nomor_telepon' => '081268001001',
             'role'          => 'admin',
             'tipe_penilai'  => 'lokal',
@@ -38,15 +35,15 @@ class DatabaseSeeder extends Seeder
 
         $umkm1 = User::updateOrCreate(['email' => 'mitra@tobakuliner.id'], [
             'nama'          => 'Ompu David Marbun',
-            'password'      => Hash::make('password123'),
+            'password'      => 'password123',
             'nomor_telepon' => '081375218890',
-            'role'          => 'umkm',
+            'role'          => 'wisatawan',
             'tipe_penilai'  => 'lokal',
         ]);
 
         $lokal = User::updateOrCreate(['email' => 'lokal@tobakuliner.id'], [
             'nama'          => 'Binsar Situmorang',
-            'password'      => Hash::make('password123'),
+            'password'      => 'password123',
             'nomor_telepon' => '081234567890',
             'role'          => 'wisatawan',
             'tipe_penilai'  => 'lokal',
@@ -54,25 +51,26 @@ class DatabaseSeeder extends Seeder
 
         $wisatawan = User::updateOrCreate(['email' => 'wisatawan@tobakuliner.id'], [
             'nama'          => 'Sarah Siregar',
-            'password'      => Hash::make('password123'),
+            'password'      => 'password123',
             'nomor_telepon' => '082199881209',
             'role'          => 'wisatawan',
             'tipe_penilai'  => 'wisatawan',
         ]);
 
-        // 2. Data Wilayah Kaldera Toba (Kabupaten & Kecamatan)
-        $balige       = Wilayah::firstOrCreate(['nama_kecamatan' => 'Balige', 'kabupaten' => 'Toba']);
-        $laguboti     = Wilayah::firstOrCreate(['nama_kecamatan' => 'Laguboti', 'kabupaten' => 'Toba']);
-        $porsea       = Wilayah::firstOrCreate(['nama_kecamatan' => 'Porsea', 'kabupaten' => 'Toba']);
-        $pangururan   = Wilayah::firstOrCreate(['nama_kecamatan' => 'Pangururan', 'kabupaten' => 'Samosir']);
-        $simanindo    = Wilayah::firstOrCreate(['nama_kecamatan' => 'Simanindo (Tuktuk)', 'kabupaten' => 'Samosir']);
-        $parapat      = Wilayah::firstOrCreate(['nama_kecamatan' => 'Girsang Sipangan Bolon (Parapat)', 'kabupaten' => 'Simalungun']);
-        $tarutung     = Wilayah::firstOrCreate(['nama_kecamatan' => 'Tarutung', 'kabupaten' => 'Tapanuli Utara']);
-        $siborong     = Wilayah::firstOrCreate(['nama_kecamatan' => 'Siborongborong', 'kabupaten' => 'Tapanuli Utara']);
-        $doloksanggul = Wilayah::firstOrCreate(['nama_kecamatan' => 'Dolok Sanggul', 'kabupaten' => 'Humbang Hasundutan']);
-        $lintong      = Wilayah::firstOrCreate(['nama_kecamatan' => 'Lintong Nihuta', 'kabupaten' => 'Humbang Hasundutan']);
+        // Master wilayah mencakup 7 kabupaten lingkar Kaldera Danau Toba.
+        $balige         = Wilayah::firstOrCreate(['nama_kecamatan' => 'Balige', 'kabupaten' => 'Toba']);
+        $laguboti       = Wilayah::firstOrCreate(['nama_kecamatan' => 'Laguboti', 'kabupaten' => 'Toba']);
+        $porsea         = Wilayah::firstOrCreate(['nama_kecamatan' => 'Porsea', 'kabupaten' => 'Toba']);
+        $pangururan     = Wilayah::firstOrCreate(['nama_kecamatan' => 'Pangururan', 'kabupaten' => 'Samosir']);
+        $simanindo      = Wilayah::firstOrCreate(['nama_kecamatan' => 'Simanindo (Tuktuk)', 'kabupaten' => 'Samosir']);
+        $parapat        = Wilayah::firstOrCreate(['nama_kecamatan' => 'Girsang Sipangan Bolon (Parapat)', 'kabupaten' => 'Simalungun']);
+        $tarutung       = Wilayah::firstOrCreate(['nama_kecamatan' => 'Tarutung', 'kabupaten' => 'Tapanuli Utara']);
+        $siborong       = Wilayah::firstOrCreate(['nama_kecamatan' => 'Siborongborong', 'kabupaten' => 'Tapanuli Utara']);
+        $doloksanggul   = Wilayah::firstOrCreate(['nama_kecamatan' => 'Dolok Sanggul', 'kabupaten' => 'Humbang Hasundutan']);
+        $lintong        = Wilayah::firstOrCreate(['nama_kecamatan' => 'Lintong Nihuta', 'kabupaten' => 'Humbang Hasundutan']);
+        $merek          = Wilayah::firstOrCreate(['nama_kecamatan' => 'Merek (Tongging)', 'kabupaten' => 'Karo']);
+        $silahisabungan = Wilayah::firstOrCreate(['nama_kecamatan' => 'Silahisabungan', 'kabupaten' => 'Dairi']);
 
-        // 3. 6 Pilar Kategori Warisan Kuliner
         $katIkan    = KategoriMakanan::firstOrCreate(['nama' => 'Pusaka Ikan & Kuah']);
         $katMie     = KategoriMakanan::firstOrCreate(['nama' => 'Mie & Olahan Tepung']);
         $katKudapan = KategoriMakanan::firstOrCreate(['nama' => 'Kudapan & Kue Adat']);
@@ -80,9 +78,7 @@ class DatabaseSeeder extends Seeder
         $katDaging  = KategoriMakanan::firstOrCreate(['nama' => 'Olahan Daging Tradisi']);
         $katSambal  = KategoriMakanan::firstOrCreate(['nama' => 'Bumbu & Sambal Khas']);
 
-        // 4. Daftar Toko / Rumah Makan Nyata di Kawasan Danau Toba + Penamaan File Foto Lokal + Menu & Cerita Budaya per Menu
         $stores = [
-            // TOKO 1: BALIGE
             [
                 'wilayah_id' => $balige->id,
                 'kategori_id' => $katMie->id,
@@ -138,7 +134,6 @@ class DatabaseSeeder extends Seeder
                 ],
             ],
 
-            // TOKO 2: PANGURURAN SAMOSIR
             [
                 'wilayah_id' => $pangururan->id,
                 'kategori_id' => $katIkan->id,
@@ -194,7 +189,6 @@ class DatabaseSeeder extends Seeder
                 ],
             ],
 
-            // TOKO 3: BALIGE - ARSIK
             [
                 'wilayah_id' => $balige->id,
                 'kategori_id' => $katIkan->id,
@@ -238,7 +232,6 @@ class DatabaseSeeder extends Seeder
                 ],
             ],
 
-            // TOKO 4: LAGUBOTI - DAGING TRADISI
             [
                 'wilayah_id' => $laguboti->id,
                 'kategori_id' => $katDaging->id,
@@ -282,7 +275,6 @@ class DatabaseSeeder extends Seeder
                 ],
             ],
 
-            // TOKO 5: PORSEA - KUDAPAN & KUE ADAT
             [
                 'wilayah_id' => $porsea->id,
                 'kategori_id' => $katKudapan->id,
@@ -338,7 +330,6 @@ class DatabaseSeeder extends Seeder
                 ],
             ],
 
-            // TOKO 6: SIBORONGBORONG - OMBUS-OMBUS & KOPI
             [
                 'wilayah_id' => $siborong->id,
                 'kategori_id' => $katKudapan->id,
@@ -382,7 +373,6 @@ class DatabaseSeeder extends Seeder
                 ],
             ],
 
-            // TOKO 7: LINTONG NIHUTA / DOLOK SANGGUL - KOPI DATARAN TINGGI
             [
                 'wilayah_id' => $lintong->id,
                 'kategori_id' => $katKopi->id,
@@ -426,7 +416,6 @@ class DatabaseSeeder extends Seeder
                 ],
             ],
 
-            // TOKO 8: TARUTUNG - KACANG SIHOBUK & BANDREK
             [
                 'wilayah_id' => $tarutung->id,
                 'kategori_id' => $katKudapan->id,
@@ -470,7 +459,6 @@ class DatabaseSeeder extends Seeder
                 ],
             ],
 
-            // TOKO 9: PARAPAT - IKAN BAKAR & SAMBAL
             [
                 'wilayah_id' => $parapat->id,
                 'kategori_id' => $katIkan->id,
@@ -514,7 +502,6 @@ class DatabaseSeeder extends Seeder
                 ],
             ],
 
-            // TOKO 10: SIMANINDO / TUKTUK SAMOSIR - BUMBU & SAMBAL KHAS
             [
                 'wilayah_id' => $simanindo->id,
                 'kategori_id' => $katSambal->id,
@@ -574,7 +561,6 @@ class DatabaseSeeder extends Seeder
                 ])
             );
 
-            // Buat file gambar placeholder lokal jika user belum menaruh file foto asli
             $this->ensureLocalPlaceholderFile($fotoToko, $dest->nama, 'TOKO KULINER TOBA', '#8B1E2D');
 
             FotoDestinasi::updateOrCreate(
@@ -606,7 +592,6 @@ class DatabaseSeeder extends Seeder
                 }
             }
 
-            // Tambahkan ulasan warga lokal & wisatawan untuk setiap toko
             Ulasan::updateOrCreate(
                 ['destinasi_id' => $dest->id, 'user_id' => $lokal->id],
                 [
@@ -634,7 +619,6 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // 5. Titik Wisata Alam Kaldera Toba untuk Peta & Itinerary Builder
         $wisataAlams = [
             [
                 'wilayah_id' => $pangururan->id,
@@ -678,13 +662,26 @@ class DatabaseSeeder extends Seeder
                 'latitude'   => 2.3145000,
                 'longitude'  => 98.9382000,
             ],
+            [
+                'wilayah_id' => $merek->id,
+                'nama'       => 'Air Terjun Sipiso-piso & Panorama Tongging',
+                'deskripsi'  => 'Air terjun setinggi 120 meter di bibir utara Kaldera Danau Toba yang menghadap teluk Tongging.',
+                'latitude'   => 2.9158000,
+                'longitude'  => 98.5194000,
+            ],
+            [
+                'wilayah_id' => $silahisabungan->id,
+                'nama'       => 'Tepian Tao Silalahi & Tugu Silahisabungan',
+                'deskripsi'  => 'Kawasan pesisir barat laut Danau Toba berair jernih dengan situs sejarah marga Silahisabungan.',
+                'latitude'   => 2.8114000,
+                'longitude'  => 98.5318000,
+            ],
         ];
 
         foreach ($wisataAlams as $wa) {
             WisataAlam::updateOrCreate(['nama' => $wa['nama']], $wa);
         }
 
-        // 6. Daftar Rencana Kunjungan Contoh & Rekomendasi Rute Kaldera Toba
         $this->seedSampleItineraries();
     }
 

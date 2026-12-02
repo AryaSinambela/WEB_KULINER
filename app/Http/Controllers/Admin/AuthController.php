@@ -29,6 +29,8 @@ class AuthController extends Controller
             }
             if (Auth::user()->role !== 'admin') {
                 Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
                 return back()->withErrors(['email' => 'Akses ditolak. Akun ini tidak memiliki hak Administrator/Kurator.']);
             }
             $request->session()->regenerate();

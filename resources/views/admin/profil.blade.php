@@ -1,62 +1,64 @@
 @extends('layouts.app')
 
-@section('title', 'Profil & Log Kurator — Konsol Admin')
+@section('title', 'Profil & Log Kurator | Konsol Admin')
 
 @section('content')
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="container py-4 py-lg-5">
+    @include('partials.admin-nav')
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
-            <a href="{{ route('admin.dashboard') }}" class="text-decoration-none small text-muted"><i class="bi bi-arrow-left"></i> Kembali ke Dashboard Admin</a>
-            <h1 class="h3 fw-bold mb-0 mt-1">Profil Dewan Kurator &amp; Riwayat Verifikasi Toko</h1>
+            <h1 class="h3 mb-1">Profil Dewan Kurator &amp; Log Kurasi</h1>
+            <p class="small text-muted-toba mb-0">Catatan keputusan publikasi dan sertifikasi Otentik Batak oleh Kurator.</p>
         </div>
-        <a href="{{ route('admin.profil.log') }}" class="btn btn-toba-primary btn-sm px-3">
-            <i class="bi bi-download me-1"></i> Unduh Log Kurasi (CSV)
-        </a>
+        <a href="{{ route('admin.profil.log') }}" class="btn btn-maroon btn-sm">Unduh Log Kurasi (CSV)</a>
     </div>
 
-    <div class="card-toba p-4 mb-4">
+    <div class="surface-flat p-4 mb-4">
         <div class="row g-3 small">
             <div class="col-md-4">
-                <span class="text-muted d-block">Nama Kurator:</span>
+                <span class="text-muted-toba d-block">Nama Kurator</span>
                 <strong class="fs-6">{{ $admin->nama }}</strong>
             </div>
             <div class="col-md-4">
-                <span class="text-muted d-block">Email Resmi:</span>
+                <span class="text-muted-toba d-block">Email</span>
                 <strong>{{ $admin->email }}</strong>
             </div>
             <div class="col-md-4">
-                <span class="text-muted d-block">Otoritas:</span>
-                <span class="badge-otentik">Dewan Kurator Adat &amp; Gastronomi Toba</span>
+                <span class="text-muted-toba d-block">Otoritas</span>
+                <span class="badge-otentik">Dewan Kurator Etnogastronomi</span>
             </div>
         </div>
     </div>
 
-    <div class="card-toba p-4">
-        <h5 class="fw-bold mb-3">Log Verifikasi Toko Kuliner ({{ $logVerifikasi->count() }} Toko)</h5>
-        <div class="table-responsive">
-            <table class="table table-sm align-middle small">
-                <thead class="table-light">
+    <div class="surface-flat p-3 p-md-4">
+        <h2 class="h5 mb-3">Riwayat Kurasi Kedai ({{ $logVerifikasi->count() }})</h2>
+        <table class="table align-middle small table-mobile-cards mb-0">
+            <thead>
+                <tr>
+                    <th>Nama Kedai</th>
+                    <th>Wilayah</th>
+                    <th>Status</th>
+                    <th>Otentik Batak</th>
+                    <th>Waktu</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($logVerifikasi as $log)
                     <tr>
-                        <th>Nama Toko</th>
-                        <th>Wilayah</th>
-                        <th>Status</th>
-                        <th>Label Otentik</th>
-                        <th>Waktu Verifikasi</th>
+                        <td data-label="Kedai">
+                            <a href="{{ route('destinasi.show', $log->id) }}" class="fw-semibold">{{ $log->nama }}</a>
+                        </td>
+                        <td data-label="Wilayah">{{ $log->wilayah->nama_kecamatan ?? '' }}, {{ $log->wilayah->kabupaten ?? '' }}</td>
+                        <td data-label="Status"><span class="badge-halal-murni text-uppercase">{{ $log->status_verifikasi }}</span></td>
+                        <td data-label="Otentik">{{ $log->is_otentik_batak ? 'Ya' : 'Tidak' }}</td>
+                        <td data-label="Waktu">{{ $log->diverifikasi_pada }}</td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach($logVerifikasi as $log)
-                        <tr>
-                            <td class="fw-semibold"><a href="{{ route('destinasi.show', $log) }}" class="text-decoration-none text-dark">{{ $log->nama }}</a></td>
-                            <td>{{ $log->wilayah->nama_kecamatan ?? '' }}, {{ $log->wilayah->kabupaten ?? '' }}</td>
-                            <td><span class="badge bg-success">{{ strtoupper($log->status_verifikasi) }}</span></td>
-                            <td>{!! $log->is_otentik_batak ? '<span class="badge bg-warning text-dark">★ Otentik Batak</span>' : '-' !!}</td>
-                            <td>{{ $log->diverifikasi_pada }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+                @empty
+                    <tr><td colspan="5" class="text-center text-muted-toba py-3">Belum ada riwayat kurasi kedai.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
 </div>
 @endsection

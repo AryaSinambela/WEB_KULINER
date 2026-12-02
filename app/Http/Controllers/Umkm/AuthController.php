@@ -10,7 +10,6 @@ use App\Models\Wilayah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
@@ -37,7 +36,7 @@ class AuthController extends Controller
             'kategori_id'   => 'required|exists:kategori_makanan,id',
             'status_halal'  => 'required|in:halal,halal_friendly,non_halal',
             'alamat'        => 'required|string|max:255',
-            'password'      => 'required|string|min:6|confirmed',
+            'password'      => 'required|string|min:8|confirmed',
         ]);
 
         $user = DB::transaction(function () use ($validated) {
@@ -47,7 +46,7 @@ class AuthController extends Controller
                 'nomor_telepon' => $validated['nomor_telepon'],
                 'role'          => 'umkm',
                 'tipe_penilai'  => 'lokal',
-                'password'      => Hash::make($validated['password']),
+                'password'      => $validated['password'],
             ]);
 
             Destinasi::create([
@@ -90,6 +89,8 @@ class AuthController extends Controller
             }
             if (Auth::user()->role !== 'umkm') {
                 Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
                 return back()->withErrors(['email' => 'Akun ini bukan akun Mitra UMKM.']);
             }
             $request->session()->regenerate();

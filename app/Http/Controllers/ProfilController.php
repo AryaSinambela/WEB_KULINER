@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Destinasi;
+use App\Models\HidanganPusaka;
 use App\Models\Itinerary;
+use App\Models\JejakRasaUser;
 use App\Models\Ulasan;
+use App\Models\UsulanKontribusi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -14,35 +16,48 @@ class ProfilController extends Controller
     public function edit()
     {
         $user = Auth::user();
-        return view('profil.edit', compact('user'));
+        $ringkasan = [
+            'jejak' => JejakRasaUser::where('user_id', $user->id)->count(),
+            'total_pusaka' => HidanganPusaka::count(),
+            'kontribusi' => UsulanKontribusi::where('user_id', $user->id)->count(),
+            'ulasan' => Ulasan::where('user_id', $user->id)->count(),
+        ];
+
+        return view('profil.edit', compact('user', 'ringkasan'));
     }
 
     public function update(Request $request)
     {
         $user = Auth::user();
         $validated = $request->validate([
-            'nama'          => 'required|string|max:255',
+            'nama' => 'required|string|max:255',
             'nomor_telepon' => 'nullable|string|max:20',
-            'tipe_penilai'  => 'required|in:wisatawan,lokal',
+            'tipe_penilai' => 'required|in:wisatawan,lokal',
         ]);
 
         $user->update($validated);
-        return back()->with('success', 'Profil & preferensi penilai berhasil diperbarui.');
+        return back()->with('success', 'Profil dan preferensi penilai berhasil diperbarui.');
+    }
+
+    public function paspor()
+    {
+        $user = Auth::user();
+        $pusakas = HidanganPusaka::with('kategori')->get();
+        $jejakMap = JejakRasaUser::where('user_id', $user->id)
+            ->get()
+            ->keyBy('hidangan_pusaka_id');
+
+        $usulanSaya = UsulanKontribusi::with(['destinasi', 'hidanganPusaka'])
+            ->where('user_id', $user->id)
+            ->latest()
+            ->take(8)
+            ->get();
+
+        return view('profil.paspor', compact('user', 'pusakas', 'jejakMap', 'usulanSaya'));
     }
 
     public function rencanaSaya()
     {
-        if (Destinasi::count() < 10) {
-            app(\Database\Seeders\DatabaseSeeder::class)->run();
-        } elseif (Itinerary::count() < 4) {
-            app(\Database\Seeders\DatabaseSeeder::class)->seedSampleItineraries();
-        }
-
-        Itinerary::whereIn('moda', ['mobil', 'MOBIL', 'Mobil / Motor', 'Kendaraan Pribadi'])->update(['moda' => 'Mobil']);
-        Itinerary::whereIn('moda', ['motor', 'MOTOR', 'Sepeda Motor', 'sepeda_motor'])->update(['moda' => 'Motor']);
-        Itinerary::whereIn('moda', ['kapal', 'Kapal Feri', 'ferry', 'KAPAL FERI & DARAT'])->update(['moda' => 'Kapal Feri & Darat']);
-        Itinerary::whereNull('moda')->orWhereNotIn('moda', ['Mobil', 'Motor', 'Kapal Feri & Darat'])->update(['moda' => 'Mobil']);
-
         $withRelations = [
             'items' => fn($q) => $q->orderBy('hari')->orderBy('urutan'),
             'items.destinasi.wilayah',
@@ -56,6 +71,7 @@ class ProfilController extends Controller
 
         $rekomendasiItineraries = Itinerary::with($withRelations)
             ->where('user_id', '!=', Auth::id())
+            ->where('is_publik', true)
             ->latest()
             ->take(4)
             ->get();
@@ -72,7 +88,7 @@ class ProfilController extends Controller
     {
         $request->validate([
             'password_lama' => 'required',
-            'password'      => 'required|string|min:8|confirmed',
+            'password' => 'required|string|min:8|confirmed',
         ]);
 
         $user = Auth::user();

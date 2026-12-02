@@ -10,7 +10,7 @@ class PratinjauController extends Controller
 {
     public function index()
     {
-        $destinasi = Destinasi::with(['pemilik', 'wilayah', 'kategori', 'fotos', 'menus', 'ceritaBudaya', 'ulasans.user'])
+        $destinasi = Destinasi::with(['pemilik', 'wilayah', 'kategori', 'fotos', 'menus', 'ceritaBudaya', 'ulasans.user', 'ulasans.fotos'])
             ->where('pemilik_id', Auth::id())
             ->first();
 

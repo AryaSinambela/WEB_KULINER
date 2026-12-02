@@ -1,15 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Peta Kuliner Interaktif & Navigasi Rute Kaldera Toba')
+@section('title', 'Peta Budaya & Rute Kuliner Kaldera Toba | Toba Kuliner')
 
 @push('styles')
 <style>
-    #mapToba {
-        height: calc(100vh - 135px);
-        min-height: 610px;
-        border-radius: 16px;
-        z-index: 1;
-    }
     .custom-pin {
         display: flex;
         align-items: center;
@@ -19,17 +13,16 @@
         border-radius: 50% 50% 50% 0;
         transform: rotate(-45deg);
         border: 2.5px solid #FFFFFF;
-        box-shadow: 0 3px 10px rgba(0,0,0,0.35);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
     }
     .custom-pin i {
         transform: rotate(45deg);
         color: #FFFFFF;
         font-size: 15px;
     }
-    .pin-otentik { background-color: #C9A24B; }
+    .pin-otentik { background-color: #B88928; }
     .pin-umum { background-color: #8B1E2D; }
-    .pin-alam { background-color: #198754; }
+    .pin-alam { background-color: #115E38; }
 
     .pin-ab {
         display: flex;
@@ -42,13 +35,13 @@
         font-weight: 800;
         font-size: 14px;
         border: 3px solid #fff;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     }
-    .pin-origin-a { background-color: #0d6efd; }
-    .pin-dest-b { background-color: #dc3545; }
+    .pin-origin-a { background-color: #8B1E2D; }
+    .pin-dest-b { background-color: #231815; }
 
     .leaflet-popup-content-wrapper {
-        border-radius: 14px;
+        border-radius: 12px;
         padding: 0;
         overflow: hidden;
     }
@@ -57,14 +50,14 @@
         width: 280px !important;
     }
     .dest-list-item {
-        cursor: pointer;
-        transition: all 0.2s ease;
-        border: 1px solid var(--toba-border, #e5e7eb);
+        background-color: var(--toba-surface);
+        border: 1px solid var(--toba-border);
+        border-radius: var(--radius-md);
+        padding: 0.75rem;
     }
-    .dest-list-item:hover, .dest-list-item.active {
-        border-color: var(--toba-primary, #8B1E2D);
-        background-color: #fff9f5;
-        transform: translateY(-1px);
+    .dest-list-item.active {
+        border-color: var(--toba-primary);
+        background-color: var(--toba-primary-soft);
     }
     .nominatim-dropdown {
         position: absolute;
@@ -74,19 +67,21 @@
         z-index: 1060;
         max-height: 220px;
         overflow-y: auto;
-        background: #fff;
-        border-radius: 12px;
-        box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+        background: var(--toba-surface);
+        border: 1px solid var(--toba-border);
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow-float);
         display: none;
     }
     .nominatim-item {
-        cursor: pointer;
-        padding: 8px 12px;
-        border-bottom: 1px solid #f1f1f1;
-        font-size: 12px;
+        min-height: 44px;
+        padding: 0.5rem 0.75rem;
+        border-bottom: 1px solid var(--toba-border);
+        font-size: 0.85rem;
+        color: var(--toba-on-surface);
     }
     .nominatim-item:hover {
-        background-color: #f8f9fa;
+        background-color: var(--toba-surface-container);
     }
     .marker-cluster-small, .marker-cluster-medium, .marker-cluster-large {
         background-color: rgba(139, 30, 45, 0.25) !important;
@@ -96,199 +91,191 @@
         color: #fff !important;
         font-weight: 700;
     }
-    .step-item {
-        font-size: 12px;
-        padding: 7px 10px;
-        border-bottom: 1px solid #eee;
-        cursor: pointer;
-        transition: background-color 0.15s;
-    }
-    .step-item:hover {
-        background-color: #fff5f5;
+    @media (min-width: 992px) {
+        .peta-sidebar-card {
+            height: calc(100dvh - 150px);
+            min-height: 540px;
+        }
     }
 </style>
 @endpush
 
 @section('content')
-<div class="container-fluid px-lg-4 py-3">
+<div class="container-fluid px-3 px-lg-4 py-3">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+        <div>
+            <h1 class="h3 mb-0">Peta Budaya &amp; Rute Kuliner Kaldera Toba</h1>
+            <p class="small text-muted-toba mb-0">Telusuri kedai, titik panorama kaldera, dan hitung jarak rute antar lokasi.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="btnMyLocation" class="btn btn-subtle btn-sm">
+                <i class="bi bi-crosshair text-maroon" aria-hidden="true"></i> GPS Saya (Titik A)
+            </button>
+            <button type="button" id="btnPickOriginMode" class="btn btn-subtle btn-sm">
+                Pilih Titik A di Peta
+            </button>
+            <button type="button" id="btnPickDestMode" class="btn btn-subtle btn-sm">
+                Pilih Titik B di Peta
+            </button>
+        </div>
+    </div>
+
     <div class="row g-3">
-        <!-- Sidebar Kiri: Navigasi Rute (A ke B), Daftar Toko, & Filter -->
+        {{-- Sidebar Kiri --}}
         <div class="col-lg-4 col-xl-3 order-2 order-lg-1">
-            <div class="card-toba peta-sidebar-card p-3 d-flex flex-column" style="height: calc(100vh - 135px); min-height: 610px;">
-                <!-- Pencarian Kata Kunci Kuliner & Autocomplete Wilayah (Nominatim API) -->
+            <div class="surface-flat peta-sidebar-card p-3 d-flex flex-column">
                 <div class="mb-2 position-relative">
-                    <div class="input-group input-group-sm">
-                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-danger"></i></span>
-                        <input type="text" id="mapSearchInput" value="{{ request('q') }}" class="form-control bg-light border-start-0" placeholder="Cari toko, kuliner, atau lokasi...">
-                        <button class="btn btn-outline-secondary" type="button" id="btnClearSearch" title="Bersihkan"><i class="bi bi-x"></i></button>
+                    <label for="mapSearchInput" class="visually-hidden">Cari kedai, hidangan, atau lokasi di peta</label>
+                    <div class="d-flex gap-1">
+                        <input type="text" id="mapSearchInput" value="{{ request('q') }}" class="form-control" placeholder="Cari kedai, hidangan, atau kecamatan...">
+                        <button class="btn btn-subtle btn-icon-tap" type="button" id="btnClearSearch" aria-label="Bersihkan pencarian peta">
+                            <i class="bi bi-x-lg" aria-hidden="true"></i>
+                        </button>
                     </div>
-                    <div id="nominatimResults" class="nominatim-dropdown mt-1 border"></div>
+                    <div id="nominatimResults" class="nominatim-dropdown mt-1" role="listbox" aria-label="Saran lokasi"></div>
                 </div>
 
-                <!-- 3 Tab Navigasi Sidebar: Daftar Toko | Rute (A -> B) | Filter -->
-                <ul class="nav nav-pills nav-fill bg-light rounded-3 p-1 mb-3 small" role="tablist">
+                <ul class="nav nav-pills nav-fill surface-warm p-1 mb-3 gap-1" role="tablist">
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link active rounded-3 py-1 px-2 fw-semibold" id="tab-daftar-btn" data-bs-toggle="pill" data-bs-target="#pane-daftar" type="button">
-                            <i class="bi bi-shop me-1"></i> Toko (<span id="countDaftar">0</span>)
+                        <button class="chip-toba active w-100" id="tab-daftar-btn" data-bs-toggle="pill" data-bs-target="#pane-daftar" type="button" role="tab" aria-controls="pane-daftar" aria-selected="true" style="min-height: 44px;">
+                            Kedai (<span id="countDaftar">0</span>)
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link rounded-3 py-1 px-2 fw-semibold" id="tab-rute-btn" data-bs-toggle="pill" data-bs-target="#pane-rute" type="button">
-                            <i class="bi bi-sign-turn-right-fill me-1"></i> Rute A→B
+                        <button class="chip-toba w-100" id="tab-rute-btn" data-bs-toggle="pill" data-bs-target="#pane-rute" type="button" role="tab" aria-controls="pane-rute" aria-selected="false" style="min-height: 44px;">
+                            Rute A-B
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link rounded-3 py-1 px-2 fw-semibold" id="tab-filter-btn" data-bs-toggle="pill" data-bs-target="#pane-filter" type="button">
-                            <i class="bi bi-sliders me-1"></i> Filter
+                        <button class="chip-toba w-100" id="tab-filter-btn" data-bs-toggle="pill" data-bs-target="#pane-filter" type="button" role="tab" aria-controls="pane-filter" aria-selected="false" style="min-height: 44px;">
+                            Filter
                         </button>
                     </li>
                 </ul>
 
-                <div class="tab-content flex-grow-1 overflow-hidden d-flex flex-column">
-                    <!-- PANE 1: DAFTAR TOKO KULINER INTERAKTIF -->
-                    <div class="tab-pane fade show active flex-grow-1 overflow-auto pe-1" id="pane-daftar">
+                <div class="tab-content flex-grow-1 overflow-auto pe-1">
+                    {{-- Pane 1: Daftar Kedai --}}
+                    <div class="tab-pane fade show active" id="pane-daftar" role="tabpanel" aria-labelledby="tab-daftar-btn">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="badge bg-light text-dark border" id="badgeTotalPin">Memuat toko...</span>
-                            <button type="button" id="btnFitAllPins" class="btn btn-link btn-sm text-decoration-none p-0 small" style="color: var(--toba-primary);">
-                                <i class="bi bi-arrows-fullscreen"></i> Lihat Semua
-                            </button>
+                            <span class="small fw-semibold" id="badgeTotalPin">Memuat data...</span>
+                            <button type="button" id="btnFitAllPins" class="btn btn-subtle btn-sm">Lihat Semua</button>
                         </div>
                         <div id="sidebarDestList" class="d-flex flex-column gap-2"></div>
                     </div>
 
-                    <!-- PANE 2: PANEL NAVIGASI RUTE GOOGLE MAPS STYLE (TITIK AWAL A & TUJUAN B) -->
-                    <div class="tab-pane fade flex-grow-1 overflow-auto pe-1" id="pane-rute">
-                        <div class="p-3 rounded-4 border mb-3" style="background-color: var(--toba-neutral);">
+                    {{-- Pane 2: Rute A -> B --}}
+                    <div class="tab-pane fade" id="pane-rute" role="tabpanel" aria-labelledby="tab-rute-btn">
+                        <div class="surface-warm p-3 rounded-3 mb-3">
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="small fw-bold text-uppercase" style="color: var(--toba-primary);">
-                                    <i class="bi bi-compass-fill me-1"></i> Pencari Rute Perjalanan
-                                </span>
-                                <button type="button" id="btnSwapAB" class="btn btn-sm btn-light border rounded-pill py-0 px-2" title="Tukar Titik Awal & Tujuan" style="font-size: 11px;">
-                                    <i class="bi bi-arrow-down-up"></i> Tukar A↔B
-                                </button>
+                                <span class="small fw-bold text-maroon">Pencari Rute A ke B</span>
+                                <button type="button" id="btnSwapAB" class="btn btn-subtle btn-sm">Tukar A/B</button>
                             </div>
 
-                            <!-- Input Titik Awal (A) -->
                             <div class="mb-2 position-relative">
-                                <label class="form-label small fw-bold mb-1 text-primary">
-                                    <span class="badge bg-primary rounded-circle me-1">A</span> Titik Awal Keberangkatan *
-                                </label>
-                                <div class="input-group input-group-sm">
-                                    <input type="text" id="inputOriginText" class="form-control" placeholder="Ketik alamat/desa atau pilih di peta...">
-                                    <button type="button" id="btnOriginGps" class="btn btn-outline-primary" title="Gunakan GPS Saya">
-                                        <i class="bi bi-crosshair"></i>
+                                <label for="inputOriginText" class="form-label">Titik Awal (A)</label>
+                                <div class="d-flex gap-1">
+                                    <input type="text" id="inputOriginText" class="form-control" placeholder="Alamat awal atau klik peta...">
+                                    <button type="button" id="btnOriginGps" class="btn btn-subtle btn-icon-tap" aria-label="Gunakan GPS untuk titik awal">
+                                        <i class="bi bi-crosshair" aria-hidden="true"></i>
                                     </button>
-                                    <button type="button" id="btnOriginPickMap" class="btn btn-outline-secondary" title="Klik di Peta untuk Titik Awal">
-                                        <i class="bi bi-geo-alt"></i>
+                                    <button type="button" id="btnOriginPickMap" class="btn btn-subtle btn-icon-tap" aria-label="Pilih titik awal di peta">
+                                        <i class="bi bi-geo-alt" aria-hidden="true"></i>
                                     </button>
                                 </div>
-                                <div id="originAutocomplete" class="nominatim-dropdown mt-1 border"></div>
+                                <div id="originAutocomplete" class="nominatim-dropdown mt-1" role="listbox" aria-label="Saran titik awal"></div>
                             </div>
 
-                            <!-- Input Titik Tujuan (B) -->
                             <div class="mb-3 position-relative">
-                                <label class="form-label small fw-bold mb-1 text-danger">
-                                    <span class="badge bg-danger rounded-circle me-1">B</span> Titik Tujuan (Toko / Lokasi) *
-                                </label>
-                                <div class="input-group input-group-sm">
-                                    <input type="text" id="inputDestText" class="form-control" placeholder="Ketik nama toko/tujuan atau pilih di peta...">
-                                    <button type="button" id="btnDestPickMap" class="btn btn-outline-danger" title="Klik di Peta untuk Titik Tujuan">
-                                        <i class="bi bi-geo-alt-fill"></i>
+                                <label for="inputDestText" class="form-label">Titik Tujuan (B)</label>
+                                <div class="d-flex gap-1">
+                                    <input type="text" id="inputDestText" class="form-control" placeholder="Nama kedai atau klik peta...">
+                                    <button type="button" id="btnDestPickMap" class="btn btn-subtle btn-icon-tap" aria-label="Pilih titik tujuan di peta">
+                                        <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
                                     </button>
                                 </div>
-                                <div id="destAutocomplete" class="nominatim-dropdown mt-1 border"></div>
+                                <div id="destAutocomplete" class="nominatim-dropdown mt-1" role="listbox" aria-label="Saran titik tujuan"></div>
                             </div>
 
-                            <!-- Moda Kendaraan & Tombol Hitung Rute -->
-                            <div class="d-flex gap-2 mb-2">
-                                <select id="routeProfileMode" class="form-select form-select-sm w-auto">
+                            <div class="mb-2">
+                                <label for="routeProfileMode" class="form-label">Moda Kendaraan</label>
+                                <select id="routeProfileMode" class="form-select">
                                     <option value="Mobil" data-osrm="driving">Mobil</option>
                                     <option value="Motor" data-osrm="driving">Motor</option>
                                     <option value="Kapal Feri & Darat" data-osrm="driving">Kapal Feri &amp; Darat</option>
                                 </select>
-                                <button type="button" id="btnCalculateRouteAB" class="btn btn-toba-primary btn-sm flex-grow-1 fw-semibold">
-                                    <i class="bi bi-sign-turn-right-fill me-1"></i> Tampilkan Rute
-                                </button>
                             </div>
-                            <button type="button" id="btnClearRouteAB" class="btn btn-outline-secondary btn-sm w-100 py-1" style="font-size: 11.5px;">
-                                <i class="bi bi-trash me-1"></i> Bersihkan Rute A→B
-                            </button>
+
+                            <div class="d-grid gap-2">
+                                <button type="button" id="btnCalculateRouteAB" class="btn btn-maroon">Tampilkan Rute</button>
+                                <button type="button" id="btnClearRouteAB" class="btn btn-subtle btn-sm">Bersihkan Rute</button>
+                            </div>
                         </div>
 
-                        <!-- Hasil Ringkasan Rute & Panduan Langkah-demi-Langkah (Turn-by-Turn) -->
+                        <div id="routeFeedbackAlert" class="alert alert-warning py-2 px-3 small rounded-3 d-none" role="status"></div>
+
                         <div id="routeResultBox" class="d-none">
-                            <div class="p-3 rounded-4 border bg-white shadow-sm mb-2">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i> RUTE DITEMUKAN</span>
-                                    <a href="https://www.google.com/maps" id="linkOpenGoogleMapsAB" target="_blank" class="small text-decoration-none fw-bold" style="color: var(--toba-primary); font-size: 11.5px;">
-                                        Buka Google Maps <i class="bi bi-box-arrow-up-right"></i>
+                            <div class="surface-flat p-3 mb-2">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge-halal-murni">Rute Ditemukan</span>
+                                    <a href="https://www.google.com/maps" id="linkOpenGoogleMapsAB" target="_blank" rel="noopener" class="small fw-bold">
+                                        Buka Google Maps
                                     </a>
                                 </div>
-                                <div class="row g-2 text-center my-2">
+                                <div class="row g-2 text-center">
                                     <div class="col-6">
-                                        <div class="p-2 rounded-3 bg-light border">
-                                            <small class="text-muted d-block" style="font-size: 10px;">JARAK TEMPUH</small>
-                                            <strong class="text-danger fs-6" id="resDistanceKm">-</strong>
+                                        <div class="surface-warm p-2 rounded-3">
+                                            <span class="small text-muted-toba d-block">Jarak</span>
+                                            <strong id="resDistanceKm">-</strong>
                                         </div>
                                     </div>
                                     <div class="col-6">
-                                        <div class="p-2 rounded-3 bg-light border">
-                                            <small class="text-muted d-block" style="font-size: 10px;">ESTIMASI WAKTU</small>
-                                            <strong class="text-success fs-6" id="resDurationMin">-</strong>
+                                        <div class="surface-warm p-2 rounded-3">
+                                            <span class="small text-muted-toba d-block">Waktu</span>
+                                            <strong id="resDurationMin">-</strong>
                                         </div>
                                     </div>
                                 </div>
-                                <small class="text-muted d-block" style="font-size: 11px;">
-                                    <i class="bi bi-info-circle me-1"></i> Anda dapat menggeser (*drag*) pin <strong>A</strong> atau <strong>B</strong> di peta untuk mengubah jalur secara langsung.
-                                </small>
                             </div>
-
-                            <h6 class="fw-bold small text-muted text-uppercase mb-2 px-1">Petunjuk Arah Jalan (Turn-by-Turn)</h6>
-                            <div id="routeStepsContainer" class="rounded-3 border bg-white overflow-auto" style="max-height: 210px;"></div>
+                            <h2 class="h6 mb-2">Petunjuk Arah Jalan</h2>
+                            <div id="routeStepsContainer" class="surface-flat overflow-auto" style="max-height: 220px;"></div>
                         </div>
                     </div>
 
-                    <!-- PANE 3: FILTER PENCARIAN -->
-                    <div class="tab-pane fade flex-grow-1 overflow-auto pe-1" id="pane-filter">
+                    {{-- Pane 3: Filter --}}
+                    <div class="tab-pane fade" id="pane-filter" role="tabpanel" aria-labelledby="tab-filter-btn">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="small fw-bold text-muted">KRITERIA TOKO KULINER</span>
-                            <button type="button" id="btnResetMap" class="btn btn-link btn-sm text-decoration-none p-0 text-danger">Reset Semua</button>
+                            <span class="small fw-bold">Kriteria Tampilan Peta</span>
+                            <button type="button" id="btnResetMap" class="btn btn-subtle btn-sm">Reset</button>
                         </div>
 
-                        <div class="p-2 rounded-3 mb-3" style="background-color: var(--toba-neutral);">
-                            <div class="form-check form-switch d-flex justify-content-between align-items-center ps-0 mb-2">
-                                <label class="form-check-label small fw-semibold" for="mapOtentik">
-                                    <i class="bi bi-award-fill text-warning me-1"></i> Hanya Otentik Batak
-                                </label>
+                        <div class="surface-warm p-3 rounded-3 mb-3 d-flex flex-column gap-2">
+                            <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" id="mapOtentik" {{ request()->boolean('otentik') ? 'checked' : '' }}>
+                                <label class="form-check-label small fw-semibold" for="mapOtentik">Hanya Otentik Batak</label>
                             </div>
-                            <div class="form-check form-switch d-flex justify-content-between align-items-center ps-0 mb-2">
-                                <label class="form-check-label small fw-semibold" for="mapBuka">
-                                    <i class="bi bi-clock-fill text-success me-1"></i> Buka Sekarang
-                                </label>
+                            <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" id="mapBuka">
+                                <label class="form-check-label small fw-semibold" for="mapBuka">Sedang Buka Sekarang</label>
                             </div>
-                            <div class="form-check form-switch d-flex justify-content-between align-items-center ps-0">
-                                <label class="form-check-label small fw-semibold" for="mapShowAlam">
-                                    <i class="bi bi-tree-fill text-success me-1"></i> Tampilkan Wisata Alam
-                                </label>
+                            <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" id="mapShowAlam" checked>
+                                <label class="form-check-label small fw-semibold" for="mapShowAlam">Tampilkan Wisata Alam</label>
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label small fw-bold text-uppercase text-muted">Klasifikasi Halal</label>
-                            <select id="mapHalal" class="form-select form-select-sm bg-light border-0">
-                                <option value="">Semua Status Halal</option>
-                                <option value="halal" {{ request('status_halal') === 'halal' ? 'selected' : '' }}>✓ 100% Halal</option>
-                                <option value="halal_friendly" {{ request('status_halal') === 'halal_friendly' ? 'selected' : '' }}>◐ Halal-Friendly</option>
-                                <option value="non_halal" {{ request('status_halal') === 'non_halal' ? 'selected' : '' }}>● Non-Halal (Adat)</option>
+                            <label for="mapHalal" class="form-label">Klasifikasi Halal</label>
+                            <select id="mapHalal" class="form-select">
+                                <option value="">Semua Status</option>
+                                <option value="halal" {{ request('status_halal') === 'halal' ? 'selected' : '' }}>100% Halal</option>
+                                <option value="halal_friendly" {{ request('status_halal') === 'halal_friendly' ? 'selected' : '' }}>Halal-Friendly</option>
+                                <option value="non_halal" {{ request('status_halal') === 'non_halal' ? 'selected' : '' }}>Non-Halal (Adat)</option>
                             </select>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label small fw-bold text-uppercase text-muted">Wilayah / Kecamatan</label>
-                            <select id="mapWilayah" class="form-select form-select-sm bg-light border-0">
+                            <label for="mapWilayah" class="form-label">Wilayah / Kecamatan</label>
+                            <select id="mapWilayah" class="form-select">
                                 <option value="">Semua Wilayah Danau Toba</option>
                                 @foreach($wilayahs as $w)
                                     <option value="{{ $w->id }}">{{ $w->nama_kecamatan }} ({{ $w->kabupaten }})</option>
@@ -297,8 +284,8 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label small fw-bold text-uppercase text-muted">Kategori Kuliner</label>
-                            <div class="d-flex flex-column gap-1" style="max-height: 130px; overflow-y: auto;">
+                            <span class="form-label d-block">Kategori Kuliner</span>
+                            <div class="d-flex flex-column gap-1" style="max-height: 140px; overflow-y: auto;">
                                 @foreach($kategoris as $kat)
                                     <div class="form-check small">
                                         <input class="form-check-input map-kategori" type="checkbox" value="{{ $kat->id }}" id="kat_{{ $kat->id }}"
@@ -310,81 +297,55 @@
                         </div>
 
                         <div class="mb-3">
-                            <div class="d-flex justify-content-between small fw-bold text-muted mb-1">
-                                <span>RADIUS DARI TITIK AWAL (A)</span>
-                                <span class="text-danger" id="radiusLabel">Semua</span>
+                            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                <label for="mapRadius">Radius dari Titik A</label>
+                                <span id="radiusLabel">Semua</span>
                             </div>
                             <input type="range" class="form-range" id="mapRadius" min="0" max="30" step="5" value="0">
-                            <div class="d-flex justify-content-between text-muted" style="font-size: 10px;">
-                                <span>Semua</span><span>5 km</span><span>15 km</span><span>30 km</span>
-                            </div>
                         </div>
 
                         <div class="mb-3">
-                            <div class="d-flex justify-content-between small fw-bold text-muted mb-1">
-                                <span>HARGA MAKSIMAL</span>
-                                <span class="text-dark" id="hargaLabel">Rp 150.000</span>
+                            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                <label for="mapHarga">Harga Maksimal</label>
+                                <span id="hargaLabel">Rp 150.000</span>
                             </div>
                             <input type="range" class="form-range" id="mapHarga" min="15000" max="150000" step="5000" value="150000">
                         </div>
 
-                        <button type="button" id="btnTerapkanFilter" class="btn btn-toba-primary w-100 py-2">
-                            <i class="bi bi-funnel-fill me-1"></i> Terapkan Filter
-                        </button>
+                        <button type="button" id="btnTerapkanFilter" class="btn btn-maroon w-100">Terapkan Filter</button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Area Peta Multi-Layer & Navigasi Rute A -> B (Kanan di Desktop, Atas di HP/Tablet) -->
-        <div class="col-lg-8 col-xl-9 position-relative order-1 order-lg-2">
-            <!-- Floating Toolbar Atas Peta -->
-            <div class="map-floating-toolbar position-absolute top-0 start-0 m-3 ms-5 p-2 bg-white rounded-4 shadow-sm border d-flex flex-wrap align-items-center gap-2" style="z-index: 500;">
-                <button type="button" id="btnMyLocation" class="btn btn-sm btn-light border rounded-pill fw-semibold">
-                    <i class="bi bi-crosshair text-primary"></i> GPS Saya (Titik A)
-                </button>
-                <button type="button" id="btnPickOriginMode" class="btn btn-sm btn-light border rounded-pill fw-semibold" title="Klik pada peta untuk memilih Titik Awal (A)">
-                    <span class="badge bg-primary rounded-circle me-1">A</span> Pilih Titik Awal
-                </button>
-                <button type="button" id="btnPickDestMode" class="btn btn-sm btn-light border rounded-pill fw-semibold" title="Klik pada peta untuk memilih Titik Tujuan (B)">
-                    <span class="badge bg-danger rounded-circle me-1">B</span> Pilih Titik Tujuan
-                </button>
-            </div>
-
-            <!-- Floating Banner Saat Rute Aktif -->
-            <div id="routeInfoPanel" class="position-absolute bottom-0 start-0 m-3 p-3 bg-white rounded-4 shadow border d-none" style="z-index: 500; max-width: 360px;">
-                <div class="d-flex justify-content-between align-items-start mb-1">
-                    <span class="badge bg-danger"><i class="bi bi-sign-turn-right-fill me-1"></i> NAVIGASI RUTE A → B</span>
-                    <button type="button" id="btnCloseRoute" class="btn-close btn-sm"></button>
-                </div>
-                <div class="small mb-2">
-                    <div class="text-truncate"><span class="badge bg-primary me-1">A</span> <strong id="floatOriginName">-</strong></div>
-                    <div class="text-truncate mt-1"><span class="badge bg-danger me-1">B</span> <strong id="routeTargetName">-</strong></div>
-                </div>
-                <div class="d-flex gap-3 small text-dark mb-2 pt-1 border-top">
-                    <span><i class="bi bi-rulers text-danger"></i> Jarak: <strong id="routeDist">-</strong></span>
-                    <span><i class="bi bi-stopwatch text-success"></i> Waktu: <strong id="routeTime">-</strong></span>
-                </div>
-                <div class="d-flex gap-2">
-                    <button type="button" id="btnOpenStepsTab" class="btn btn-sm btn-toba-primary rounded-pill flex-grow-1" style="font-size: 11px;">
-                        <i class="bi bi-list-ol"></i> Detail Arah Jalan
-                    </button>
-                    <a href="https://www.google.com/maps" id="routeExternalGmaps" target="_blank" class="btn btn-sm btn-outline-dark rounded-pill" style="font-size: 11px;">
-                        <i class="bi bi-box-arrow-up-right"></i> Google Maps
-                    </a>
+        {{-- Area Peta Kanan (Tanpa Floating Overlay Menumpuk di Layar Ponsel) --}}
+        <div class="col-lg-8 col-xl-9 order-1 order-lg-2">
+            <div id="routeInfoPanel" class="surface-flat p-3 mb-2 d-none" role="region" aria-label="Ringkasan rute aktif">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="small">
+                        <strong>Rute Aktif:</strong>
+                        <span id="floatOriginName">-</span> menuju <strong id="routeTargetName">-</strong>
+                        | Jarak: <strong id="routeDist">-</strong> | Estimasi: <strong id="routeTime">-</strong>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" id="btnOpenStepsTab" class="btn btn-maroon btn-sm">Panduan Jalan</button>
+                        <a href="https://www.google.com/maps" id="routeExternalGmaps" target="_blank" rel="noopener" class="btn btn-outline-maroon btn-sm">Google Maps</a>
+                        <button type="button" id="btnCloseRoute" class="btn btn-subtle btn-icon-tap" aria-label="Tutup panel rute">
+                            <i class="bi bi-x-lg" aria-hidden="true"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <!-- Legenda Pin Bawah Peta -->
-            <div class="map-floating-legend position-absolute bottom-0 end-0 m-3 px-3 py-2 bg-white rounded-pill shadow-sm border d-flex flex-wrap align-items-center gap-3 small" style="z-index: 500;">
-                <span><i class="bi bi-circle-fill" style="color: #C9A24B;"></i> Toko Otentik</span>
-                <span><i class="bi bi-circle-fill" style="color: #8B1E2D;"></i> Toko Kuliner</span>
-                <span><i class="bi bi-circle-fill" style="color: #198754;"></i> Wisata Alam</span>
-                <span><span class="badge bg-primary rounded-circle" style="font-size:9px;">A</span> Awal</span>
-                <span><span class="badge bg-danger rounded-circle" style="font-size:9px;">B</span> Tujuan</span>
-            </div>
+            <div id="mapToba" class="map-canvas-box" aria-label="Peta interaktif kuliner Danau Toba"></div>
 
-            <div id="mapToba" class="border shadow-sm"></div>
+            <div class="surface-flat p-2 px-3 mt-2 d-flex flex-wrap align-items-center gap-3 small">
+                <span><i class="bi bi-circle-fill" aria-hidden="true" style="color: #B88928;"></i> Kedai Otentik Batak</span>
+                <span><i class="bi bi-circle-fill" aria-hidden="true" style="color: #8B1E2D;"></i> Kedai Kuliner</span>
+                <span><i class="bi bi-circle-fill" aria-hidden="true" style="color: #115E38;"></i> Wisata Alam Kaldera</span>
+                <span><strong>Pin A:</strong> Titik Awal</span>
+                <span><strong>Pin B:</strong> Titik Tujuan</span>
+            </div>
         </div>
     </div>
 </div>
@@ -396,42 +357,20 @@ document.addEventListener('DOMContentLoaded', function () {
     const defaultCenter = [2.4800, 98.9000];
     const map = L.map('mapToba', { zoomControl: true }).setView(defaultCenter, 10);
 
-    // =========================================================================
-    // 1. MULTI-PROVIDER FREE TILE LAYERS + OVERLAYS
-    // =========================================================================
     const osmStandard = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors'
+        attribution: '&copy; OpenStreetMap'
     });
-
     const openTopo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
         maxZoom: 17,
-        attribution: '&copy; OpenTopoMap (CC-BY-SA)'
+        attribution: '&copy; OpenTopoMap'
     });
-
-    const esriSatellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 18,
-        attribution: 'Tiles &copy; Esri World Imagery'
-    });
-
     const esriHybridGroup = L.layerGroup([
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18 }),
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', {
-            maxZoom: 19,
-            pane: 'shadowPane'
-        })
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', { maxZoom: 19, pane: 'shadowPane' })
     ]);
 
-    const hillshadeOverlay = L.tileLayer('https://tiles.wmflabs.org/hillshading/{z}/{x}/{y}.png', {
-        maxZoom: 15,
-        opacity: 0.45,
-        attribution: 'Hillshading: NASA SRTM'
-    });
-
-    const clusterGroup = L.markerClusterGroup({
-        showCoverageOnHover: false,
-        maxClusterRadius: 42
-    });
+    const clusterGroup = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 42 });
     const alamLayer = L.layerGroup();
     const routeLayer = L.layerGroup().addTo(map);
     let radiusCircle = null;
@@ -440,27 +379,26 @@ document.addEventListener('DOMContentLoaded', function () {
     clusterGroup.addTo(map);
     alamLayer.addTo(map);
 
-    const baseMaps = {
-        "🗺️ Peta Jalan Standar (OSM)": osmStandard,
-        "🛰️ Satelit + Nama Jalan (Hybrid)": esriHybridGroup,
-        "⛰️ Topografi Kaldera (OpenTopo)": openTopo,
-        "🌍 Citra Satelit Murni (Esri)": esriSatellite
-    };
-    const overlayMaps = {
-        "🍲 Pin Toko & Rumah Makan (Cluster)": clusterGroup,
-        "🌲 Titik Wisata Alam Kaldera": alamLayer,
-        "🏔️ Timpaan Kontur Bukit (Hillshade)": hillshadeOverlay
-    };
-    L.control.layers(baseMaps, overlayMaps, { position: 'topright', collapsed: true }).addTo(map);
+    L.control.layers(
+        {
+            "Peta Jalan (OSM)": osmStandard,
+            "Satelit + Nama Jalan": esriHybridGroup,
+            "Topografi Kaldera": openTopo
+        },
+        {
+            "Pin Kedai Kuliner": clusterGroup,
+            "Wisata Alam Kaldera": alamLayer
+        },
+        { position: 'topright', collapsed: true }
+    ).addTo(map);
 
-    // =========================================================================
-    // 2. SISTEM TITIK AWAL (A) & TITIK TUJUAN (B) SEPERTI GOOGLE MAPS
-    // =========================================================================
-    let originPoint = null; // { lat, lng, name }
-    let destPoint   = null; // { lat, lng, name }
+    let originPoint = null;
+    let destPoint = null;
     let originMarker = null;
-    let destMarker   = null;
-    let pickMode     = null; // 'origin' | 'dest' | null
+    let destMarker = null;
+    let pickMode = null;
+    let cachedLocalPlaces = [];
+    let currentBounds = [];
 
     function createABIcon(letter, cls) {
         return L.divIcon({
@@ -472,94 +410,79 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function createCustomIcon(type) {
+        let cls = 'pin-umum';
+        let icon = 'bi-shop';
+        if (type === 'otentik') { cls = 'pin-otentik'; icon = 'bi-award-fill'; }
+        if (type === 'alam') { cls = 'pin-alam'; icon = 'bi-tree-fill'; }
+        return L.divIcon({
+            className: '',
+            html: `<div class="custom-pin ${cls}"><i class="bi ${icon}" aria-hidden="true"></i></div>`,
+            iconSize: [36, 36],
+            iconAnchor: [18, 36],
+            popupAnchor: [0, -36]
+        });
+    }
+
+    function updateRadiusCircle() {
+        if (radiusCircle) map.removeLayer(radiusCircle);
+        const radKm = parseFloat(document.getElementById('mapRadius').value);
+        if (radKm > 0 && originPoint) {
+            radiusCircle = L.circle([originPoint.lat, originPoint.lng], {
+                radius: radKm * 1000,
+                color: '#8B1E2D',
+                weight: 1.5,
+                dashArray: '6, 6',
+                fillColor: '#8B1E2D',
+                fillOpacity: 0.08
+            }).addTo(map);
+        }
+    }
+
     window.setOriginPoint = function (lat, lng, labelName = null, autoRoute = true) {
-        originPoint = { lat: parseFloat(lat), lng: parseFloat(lng), name: labelName || `${ parseFloat(lat).toFixed(4) }, ${ parseFloat(lng).toFixed(4) }` };
+        originPoint = { lat: parseFloat(lat), lng: parseFloat(lng), name: labelName || `${parseFloat(lat).toFixed(4)}, ${parseFloat(lng).toFixed(4)}` };
         document.getElementById('inputOriginText').value = originPoint.name;
 
         if (originMarker) map.removeLayer(originMarker);
-        originMarker = L.marker([originPoint.lat, originPoint.lng], {
-            icon: createABIcon('A', 'pin-origin-a'),
-            draggable: true
-        }).addTo(map);
-
-        originMarker.on('dragend', function (e) {
-            const pos = e.target.getLatLng();
-            window.setOriginPoint(pos.lat, pos.lng, null, true);
-        });
-
-        // Reverse geocode via Nominatim jika belum ada nama
-        if (!labelName) {
-            fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${originPoint.lat}&lon=${originPoint.lng}`)
-                .then(r => r.json())
-                .then(data => {
-                    if (data && data.display_name) {
-                        originPoint.name = data.display_name.split(',').slice(0, 3).join(',').trim();
-                        document.getElementById('inputOriginText').value = originPoint.name;
-                    }
-                    originMarker.bindPopup(`<div class="p-2"><span class="badge bg-primary mb-1">TITIK AWAL (A)</span><br><strong>${originPoint.name}</strong><br><small class="text-muted">Geser pin A untuk mengubah titik awal</small></div>`);
-                })
-                .catch(() => {});
-        } else {
-            originMarker.bindPopup(`<div class="p-2"><span class="badge bg-primary mb-1">TITIK AWAL (A)</span><br><strong>${originPoint.name}</strong><br><small class="text-muted">Geser pin A untuk mengubah titik awal</small></div>`);
-        }
+        originMarker = L.marker([originPoint.lat, originPoint.lng], { icon: createABIcon('A', 'pin-origin-a'), draggable: true }).addTo(map);
+        originMarker.on('dragend', e => window.setOriginPoint(e.target.getLatLng().lat, e.target.getLatLng().lng, null, true));
+        originMarker.bindPopup(`<div class="p-2"><strong>Titik Awal (A): ${originPoint.name}</strong></div>`);
 
         updateRadiusCircle();
         loadMarkers();
-        if (autoRoute && destPoint) {
-            calculateAndDrawRoute();
-        }
+        if (autoRoute && destPoint) calculateAndDrawRoute();
     };
 
     window.setDestinationPoint = function (lat, lng, labelName = null, autoRoute = true) {
-        destPoint = { lat: parseFloat(lat), lng: parseFloat(lng), name: labelName || `${ parseFloat(lat).toFixed(4) }, ${ parseFloat(lng).toFixed(4) }` };
+        destPoint = { lat: parseFloat(lat), lng: parseFloat(lng), name: labelName || `${parseFloat(lat).toFixed(4)}, ${parseFloat(lng).toFixed(4)}` };
         document.getElementById('inputDestText').value = destPoint.name;
 
         if (destMarker) map.removeLayer(destMarker);
-        destMarker = L.marker([destPoint.lat, destPoint.lng], {
-            icon: createABIcon('B', 'pin-dest-b'),
-            draggable: true
-        }).addTo(map);
+        destMarker = L.marker([destPoint.lat, destPoint.lng], { icon: createABIcon('B', 'pin-dest-b'), draggable: true }).addTo(map);
+        destMarker.on('dragend', e => window.setDestinationPoint(e.target.getLatLng().lat, e.target.getLatLng().lng, null, true));
+        destMarker.bindPopup(`<div class="p-2"><strong>Tujuan (B): ${destPoint.name}</strong></div>`);
 
-        destMarker.on('dragend', function (e) {
-            const pos = e.target.getLatLng();
-            window.setDestinationPoint(pos.lat, pos.lng, null, true);
-        });
-
-        if (!labelName) {
-            fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${destPoint.lat}&lon=${destPoint.lng}`)
-                .then(r => r.json())
-                .then(data => {
-                    if (data && data.display_name) {
-                        destPoint.name = data.display_name.split(',').slice(0, 3).join(',').trim();
-                        document.getElementById('inputDestText').value = destPoint.name;
-                    }
-                    destMarker.bindPopup(`<div class="p-2"><span class="badge bg-danger mb-1">TITIK TUJUAN (B)</span><br><strong>${destPoint.name}</strong><br><small class="text-muted">Geser pin B untuk mengubah tujuan</small></div>`);
-                })
-                .catch(() => {});
-        } else {
-            destMarker.bindPopup(`<div class="p-2"><span class="badge bg-danger mb-1">TITIK TUJUAN (B)</span><br><strong>${destPoint.name}</strong><br><small class="text-muted">Geser pin B untuk mengubah tujuan</small></div>`);
-        }
-
-        if (autoRoute && originPoint) {
-            calculateAndDrawRoute();
-        }
+        if (autoRoute && originPoint) calculateAndDrawRoute();
     };
 
-    // Mode Klik di Peta untuk Memilih Titik A atau Titik B
     const btnPickOrigin = document.getElementById('btnPickOriginMode');
-    const btnPickDest   = document.getElementById('btnPickDestMode');
+    const btnPickDest = document.getElementById('btnPickDestMode');
 
     function setMapPickMode(mode) {
         pickMode = (pickMode === mode) ? null : mode;
-        btnPickOrigin.classList.replace('btn-primary', 'btn-light');
-        btnPickDest.classList.replace('btn-danger', 'btn-light');
+        btnPickOrigin.classList.remove('btn-maroon');
+        btnPickOrigin.classList.add('btn-subtle');
+        btnPickDest.classList.remove('btn-maroon');
+        btnPickDest.classList.add('btn-subtle');
         document.getElementById('mapToba').style.cursor = '';
 
         if (pickMode === 'origin') {
-            btnPickOrigin.classList.replace('btn-light', 'btn-primary');
+            btnPickOrigin.classList.remove('btn-subtle');
+            btnPickOrigin.classList.add('btn-maroon');
             document.getElementById('mapToba').style.cursor = 'crosshair';
         } else if (pickMode === 'dest') {
-            btnPickDest.classList.replace('btn-light', 'btn-danger');
+            btnPickDest.classList.remove('btn-subtle');
+            btnPickDest.classList.add('btn-maroon');
             document.getElementById('mapToba').style.cursor = 'crosshair';
         }
     }
@@ -579,109 +502,69 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Tombol GPS Lokasi Saya (Set sebagai Titik A)
     function useGpsAsOrigin() {
         if (!navigator.geolocation) {
-            alert('Browser Anda tidak mendukung geolokasi. Silakan pilih titik awal di peta atau dari daftar.');
+            showRouteFeedback('Browser tidak mendukung geolokasi. Klik langsung di peta atau ketik titik awal.', 'warning');
             return;
         }
         navigator.geolocation.getCurrentPosition(pos => {
             map.flyTo([pos.coords.latitude, pos.coords.longitude], 13);
             window.setOriginPoint(pos.coords.latitude, pos.coords.longitude, 'Lokasi GPS Saya', true);
         }, () => {
-            alert('Izin GPS tidak aktif. Silakan klik tombol "Pilih Titik Awal" lalu klik di peta, atau ketik alamat keberangkatan.');
+            showRouteFeedback('Izin GPS tidak aktif. Silakan klik tombol Pilih Titik A lalu klik peta.', 'warning');
         });
     }
 
     document.getElementById('btnMyLocation').addEventListener('click', useGpsAsOrigin);
     document.getElementById('btnOriginGps').addEventListener('click', useGpsAsOrigin);
 
-    // Tukar Titik Awal (A) <-> Titik Tujuan (B)
     document.getElementById('btnSwapAB').addEventListener('click', function () {
         if (!originPoint && !destPoint) return;
         const tempOrigin = originPoint ? { ...originPoint } : null;
-        const tempDest   = destPoint ? { ...destPoint } : null;
-
+        const tempDest = destPoint ? { ...destPoint } : null;
         if (tempDest) window.setOriginPoint(tempDest.lat, tempDest.lng, tempDest.name, false);
         if (tempOrigin) window.setDestinationPoint(tempOrigin.lat, tempOrigin.lng, tempOrigin.name, false);
-
-        if (originPoint && destPoint) {
-            calculateAndDrawRoute();
-        }
+        if (originPoint && destPoint) calculateAndDrawRoute();
     });
 
-    function updateRadiusCircle() {
-        if (radiusCircle) map.removeLayer(radiusCircle);
-        const radKm = parseFloat(document.getElementById('mapRadius').value);
-        if (radKm > 0 && originPoint) {
-            radiusCircle = L.circle([originPoint.lat, originPoint.lng], {
-                radius: radKm * 1000,
-                color: '#8B1E2D',
-                weight: 1.5,
-                dashArray: '6, 6',
-                fillColor: '#8B1E2D',
-                fillOpacity: 0.07
-            }).addTo(map);
+    const routeFeedbackEl = document.getElementById('routeFeedbackAlert');
+    function showRouteFeedback(message, type = 'warning') {
+        if (!routeFeedbackEl) return;
+        if (!message) {
+            routeFeedbackEl.classList.add('d-none');
+            routeFeedbackEl.textContent = '';
+            return;
         }
-    }
-
-    // =========================================================================
-    // 3. PERHITUNGAN RUTE JALAN RAYA OSRM (A -> B) + TURN-BY-TURN DIRECTIONS
-    // =========================================================================
-    function formatManeuverInstruction(step) {
-        const road = step.name ? ` ke <strong>${step.name}</strong>` : '';
-        const type = step.maneuver?.type || '';
-        const mod  = step.maneuver?.modifier || '';
-
-        if (type === 'depart') return `🚩 Mulai perjalanan dari Titik Awal (A)${road}`;
-        if (type === 'arrive') return `🏁 Tiba di Titik Tujuan (B)`;
-        if (mod.includes('left')) return `⬅️ Belok kiri${road}`;
-        if (mod.includes('right')) return `➡️ Belok kanan${road}`;
-        if (type === 'roundabout') return `🔄 Masuk bundaran lalu keluar${road}`;
-        return `⬆️ Lurus ikuti jalan${road}`;
+        routeFeedbackEl.className = `alert alert-${type} py-2 px-3 small rounded-3`;
+        routeFeedbackEl.textContent = message;
     }
 
     function calculateAndDrawRoute() {
-        // Buka tab Rute A->B di sidebar agar pengguna melihat titik awal & tujuan
         bootstrap.Tab.getOrCreateInstance(document.getElementById('tab-rute-btn')).show();
-
-        if (!originPoint) {
-            // Jika pengguna belum memilih titik A, gunakan Pusat Kota Balige sebagai titik A default yang langsung bisa diubah/digeser
-            window.setOriginPoint(2.3338, 99.0664, 'Pusat Kota Balige (Geser Pin A / Ubah)', false);
-        }
-
+        if (!originPoint) window.setOriginPoint(2.3338, 99.0664, 'Pusat Kota Balige', false);
         if (!destPoint) {
-            alert('Silakan pilih Titik Tujuan (B) terlebih dahulu dari daftar toko atau klik di peta.');
+            showRouteFeedback('Pilih titik tujuan (B) dari daftar kedai atau peta.', 'warning');
             return;
         }
 
-        const modeSelect = document.getElementById('routeProfileMode');
-        const profile = modeSelect?.selectedOptions?.[0]?.dataset?.osrm || 'driving';
-        const osrmUrl = `https://router.project-osrm.org/route/v1/${profile}/${originPoint.lng},${originPoint.lat};${destPoint.lng},${destPoint.lat}?overview=full&geometries=geojson&steps=true`;
-
+        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${originPoint.lng},${originPoint.lat};${destPoint.lng},${destPoint.lat}?overview=full&geometries=geojson&steps=true`;
         const gmapsDirUrl = `https://www.google.com/maps/dir/?api=1&origin=${originPoint.lat},${originPoint.lng}&destination=${destPoint.lat},${destPoint.lng}`;
+        showRouteFeedback('Menghitung rute perjalanan...', 'info');
 
         fetch(osrmUrl)
-            .then(r => r.json())
+            .then(r => { if (!r.ok) throw new Error(); return r.json(); })
             .then(res => {
                 routeLayer.clearLayers();
                 if (res.routes && res.routes.length > 0) {
+                    showRouteFeedback('');
                     const route = res.routes[0];
                     const distKm = (route.distance / 1000).toFixed(1) + ' km';
                     const durMin = Math.max(1, Math.round(route.duration / 60)) + ' menit';
 
-                    // Garis tepi putih + jalur utama biru/merah ala Google Maps
-                    L.geoJSON(route.geometry, {
-                        style: { color: '#ffffff', weight: 9, opacity: 0.9 }
-                    }).addTo(routeLayer);
+                    L.geoJSON(route.geometry, { style: { color: '#ffffff', weight: 8, opacity: 0.9 } }).addTo(routeLayer);
+                    const geoLine = L.geoJSON(route.geometry, { style: { color: '#8B1E2D', weight: 5, opacity: 0.95 } }).addTo(routeLayer);
+                    map.fitBounds(geoLine.getBounds(), { padding: [45, 45] });
 
-                    const geoLine = L.geoJSON(route.geometry, {
-                        style: { color: '#0d6efd', weight: 5, opacity: 0.95 }
-                    }).addTo(routeLayer);
-
-                    map.fitBounds(geoLine.getBounds(), { padding: [55, 55] });
-
-                    // Update Panel Floating & Box Hasil Sidebar
                     document.getElementById('floatOriginName').textContent = originPoint.name;
                     document.getElementById('routeTargetName').textContent = destPoint.name;
                     document.getElementById('routeDist').textContent = distKm;
@@ -694,43 +577,33 @@ document.addEventListener('DOMContentLoaded', function () {
                     document.getElementById('linkOpenGoogleMapsAB').href = gmapsDirUrl;
                     document.getElementById('routeResultBox').classList.remove('d-none');
 
-                    // Render Langkah-langkah Jalan (Turn-by-Turn)
                     const stepsBox = document.getElementById('routeStepsContainer');
-                    const steps = route.legs && route.legs[0] && route.legs[0].steps ? route.legs[0].steps : [];
-                    if (steps.length > 0) {
-                        stepsBox.innerHTML = steps.map((st, idx) => {
+                    const steps = route.legs?.[0]?.steps || [];
+                    stepsBox.innerHTML = steps.length
+                        ? steps.map((st, idx) => {
                             const dText = st.distance >= 1000 ? (st.distance / 1000).toFixed(1) + ' km' : Math.round(st.distance) + ' m';
                             const loc = st.maneuver?.location || [originPoint.lng, originPoint.lat];
-                            return `
-                                <div class="step-item d-flex justify-content-between align-items-center" data-lat="${loc[1]}" data-lng="${loc[0]}">
-                                    <span>${idx + 1}. ${formatManeuverInstruction(st)}</span>
-                                    <span class="badge bg-light text-dark border ms-2">${dText}</span>
-                                </div>
-                            `;
-                        }).join('');
+                            return `<button type="button" class="btn btn-subtle btn-sm w-100 justify-content-between text-start border-0 border-bottom rounded-0 step-item" data-lat="${loc[1]}" data-lng="${loc[0]}"><span>${idx + 1}. Ikuti jalur ${st.name ? 'ke ' + st.name : ''}</span><span>${dText}</span></button>`;
+                        }).join('')
+                        : '<div class="p-2 small">Ikuti jalur biru pada peta.</div>';
 
-                        stepsBox.querySelectorAll('.step-item').forEach(el => {
-                            el.addEventListener('click', function () {
-                                map.flyTo([parseFloat(this.dataset.lat), parseFloat(this.dataset.lng)], 16);
-                            });
+                    stepsBox.querySelectorAll('.step-item').forEach(el => {
+                        el.addEventListener('click', function () {
+                            map.flyTo([parseFloat(this.dataset.lat), parseFloat(this.dataset.lng)], 16);
                         });
-                    } else {
-                        stepsBox.innerHTML = '<div class="p-2 text-muted small">Ikuti jalur biru pada peta menuju tujuan.</div>';
-                    }
+                    });
                 } else {
-                    alert('Rute jalan darat tidak ditemukan antara dua titik tersebut.');
+                    showRouteFeedback('Rute jalan darat tidak ditemukan antara dua titik tersebut.', 'danger');
                 }
             })
             .catch(() => {
                 routeLayer.clearLayers();
-                const fallbackLine = L.polyline([[originPoint.lat, originPoint.lng], [destPoint.lat, destPoint.lng]], {
-                    color: '#0d6efd', weight: 4, dashArray: '8, 8'
-                }).addTo(routeLayer);
-                map.fitBounds(fallbackLine.getBounds(), { padding: [50, 50] });
+                const fallbackLine = L.polyline([[originPoint.lat, originPoint.lng], [destPoint.lat, destPoint.lng]], { color: '#8B1E2D', weight: 4, dashArray: '8, 8' }).addTo(routeLayer);
+                map.fitBounds(fallbackLine.getBounds(), { padding: [45, 45] });
+                showRouteFeedback('Layanan OSRM tidak terjangkau saat ini. Garis estimasi ditampilkan; buka Google Maps untuk navigasi penuh.', 'warning');
             });
     }
 
-    // Fungsi global saat tombol "Rute ke Sini" pada popup toko / daftar toko diklik
     window.drawRouteTo = function (destLat, destLng, destName) {
         window.setDestinationPoint(destLat, destLng, destName, false);
         calculateAndDrawRoute();
@@ -741,154 +614,75 @@ document.addEventListener('DOMContentLoaded', function () {
         bootstrap.Tab.getOrCreateInstance(document.getElementById('tab-rute-btn')).show();
     };
 
-    document.getElementById('btnCalculateRouteAB').addEventListener('click', calculateAndDrawRoute);
-    document.getElementById('routeProfileMode').addEventListener('change', () => {
-        if (originPoint && destPoint) calculateAndDrawRoute();
-    });
-
-    let cachedLocalPlaces = [];
-
     function clearRouteAll() {
         routeLayer.clearLayers();
         if (originMarker) { map.removeLayer(originMarker); originMarker = null; }
         if (destMarker) { map.removeLayer(destMarker); destMarker = null; }
         originPoint = null;
-        destPoint   = null;
+        destPoint = null;
         document.getElementById('inputOriginText').value = '';
         document.getElementById('inputDestText').value = '';
         document.getElementById('routeInfoPanel').classList.add('d-none');
         document.getElementById('routeResultBox').classList.add('d-none');
+        showRouteFeedback('');
         updateRadiusCircle();
     }
 
+    document.getElementById('btnCalculateRouteAB').addEventListener('click', calculateAndDrawRoute);
     document.getElementById('btnCloseRoute').addEventListener('click', clearRouteAll);
     document.getElementById('btnClearRouteAB').addEventListener('click', clearRouteAll);
     document.getElementById('btnOpenStepsTab').addEventListener('click', () => {
         bootstrap.Tab.getOrCreateInstance(document.getElementById('tab-rute-btn')).show();
     });
 
-    // =========================================================================
-    // 4. AUTOCOMPLETE NOMINATIM + TOKO LOKAL UNTUK INPUT TITIK AWAL (A), TUJUAN (B), & PENCARIAN
-    // =========================================================================
-    function attachNominatimAutocomplete(inputEl, dropdownEl, onSelectCallback) {
+    function attachAutocomplete(inputEl, dropdownEl, onSelect) {
         let timer = null;
         inputEl.addEventListener('input', function () {
             clearTimeout(timer);
             const q = this.value.trim();
-            if (q.length < 2) {
-                dropdownEl.style.display = 'none';
-                return;
-            }
+            if (q.length < 2) { dropdownEl.style.display = 'none'; return; }
             timer = setTimeout(() => {
                 const qLower = q.toLowerCase();
-                const localMatches = cachedLocalPlaces.filter(item =>
-                    item.name.toLowerCase().includes(qLower) ||
-                    (item.sub && item.sub.toLowerCase().includes(qLower))
-                ).slice(0, 4);
-
-                fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q + ' Sumatera Utara')}&limit=5`)
-                    .then(r => r.json())
-                    .then(places => {
-                        const localHtml = localMatches.map(item => `
-                            <div class="nominatim-item" data-lat="${item.lat}" data-lng="${item.lng}" data-name="${item.name.replace(/"/g, '&quot;')}">
-                                <i class="bi ${item.icon} me-1"></i> <strong>${item.name}</strong> <span class="text-muted">(${item.sub})</span>
-                            </div>
-                        `).join('');
-
-                        const nominatimHtml = (places || []).map(p => {
-                            const shortName = p.display_name.split(',').slice(0, 3).join(',').trim();
-                            return `
-                                <div class="nominatim-item" data-lat="${p.lat}" data-lng="${p.lon}" data-name="${shortName.replace(/"/g, '&quot;')}">
-                                    <i class="bi bi-geo-alt-fill text-danger me-1"></i> ${p.display_name}
-                                </div>
-                            `;
-                        }).join('');
-
-                        const combinedHtml = localHtml + nominatimHtml;
-                        if (!combinedHtml) {
+                const localMatches = cachedLocalPlaces.filter(i => i.name.toLowerCase().includes(qLower) || (i.sub && i.sub.toLowerCase().includes(qLower))).slice(0, 5);
+                if (localMatches.length > 0) {
+                    dropdownEl.innerHTML = localMatches.map(i => `<button type="button" class="nominatim-item w-100 text-start border-0 bg-transparent" role="option" data-lat="${i.lat}" data-lng="${i.lng}" data-name="${i.name}"><strong>${i.name}</strong> <span class="text-muted-toba">(${i.sub})</span></button>`).join('');
+                    dropdownEl.style.display = 'block';
+                    dropdownEl.querySelectorAll('.nominatim-item').forEach(btn => {
+                        btn.addEventListener('click', function () {
                             dropdownEl.style.display = 'none';
-                            return;
-                        }
-                        dropdownEl.innerHTML = combinedHtml;
-                        dropdownEl.style.display = 'block';
-
-                        dropdownEl.querySelectorAll('.nominatim-item').forEach(item => {
-                            item.addEventListener('click', function () {
-                                const lat  = parseFloat(this.dataset.lat);
-                                const lng  = parseFloat(this.dataset.lng);
-                                const name = this.dataset.name;
-                                dropdownEl.style.display = 'none';
-                                onSelectCallback(lat, lng, name);
-                            });
+                            onSelect(parseFloat(this.dataset.lat), parseFloat(this.dataset.lng), this.dataset.name);
                         });
-                    })
-                    .catch(() => {
-                        if (localMatches.length > 0) {
-                            dropdownEl.innerHTML = localMatches.map(item => `
-                                <div class="nominatim-item" data-lat="${item.lat}" data-lng="${item.lng}" data-name="${item.name.replace(/"/g, '&quot;')}">
-                                    <i class="bi ${item.icon} me-1"></i> <strong>${item.name}</strong> <span class="text-muted">(${item.sub})</span>
-                                </div>
-                            `).join('');
-                            dropdownEl.style.display = 'block';
-                            dropdownEl.querySelectorAll('.nominatim-item').forEach(item => {
-                                item.addEventListener('click', function () {
-                                    dropdownEl.style.display = 'none';
-                                    onSelectCallback(parseFloat(this.dataset.lat), parseFloat(this.dataset.lng), this.dataset.name);
-                                });
-                            });
-                        } else {
-                            dropdownEl.style.display = 'none';
-                        }
                     });
-            }, 300);
+                } else {
+                    dropdownEl.style.display = 'none';
+                }
+            }, 220);
         });
-
-        document.addEventListener('click', function (e) {
-            if (!inputEl.contains(e.target) && !dropdownEl.contains(e.target)) {
-                dropdownEl.style.display = 'none';
-            }
+        document.addEventListener('click', e => {
+            if (!inputEl.contains(e.target) && !dropdownEl.contains(e.target)) dropdownEl.style.display = 'none';
         });
     }
 
-    attachNominatimAutocomplete(
-        document.getElementById('inputOriginText'),
-        document.getElementById('originAutocomplete'),
-        (lat, lng, name) => {
-            map.flyTo([lat, lng], 14);
-            window.setOriginPoint(lat, lng, name, true);
-        }
-    );
-
-    attachNominatimAutocomplete(
-        document.getElementById('inputDestText'),
-        document.getElementById('destAutocomplete'),
-        (lat, lng, name) => {
-            map.flyTo([lat, lng], 14);
-            window.setDestinationPoint(lat, lng, name, true);
-        }
-    );
+    attachAutocomplete(document.getElementById('inputOriginText'), document.getElementById('originAutocomplete'), (lat, lng, name) => {
+        map.flyTo([lat, lng], 14);
+        window.setOriginPoint(lat, lng, name, true);
+    });
+    attachAutocomplete(document.getElementById('inputDestText'), document.getElementById('destAutocomplete'), (lat, lng, name) => {
+        map.flyTo([lat, lng], 14);
+        window.setDestinationPoint(lat, lng, name, true);
+    });
 
     const searchInput = document.getElementById('mapSearchInput');
-    const nominatimBox = document.getElementById('nominatimResults');
     let searchTimer = null;
-
     searchInput.addEventListener('input', function () {
         clearTimeout(searchTimer);
-        searchTimer = setTimeout(() => loadMarkers(), 300);
+        searchTimer = setTimeout(loadMarkers, 300);
     });
-    attachNominatimAutocomplete(searchInput, nominatimBox, (lat, lng) => {
-        map.flyTo([lat, lng], 14);
-    });
-
     document.getElementById('btnClearSearch').addEventListener('click', function () {
         searchInput.value = '';
-        nominatimBox.style.display = 'none';
         loadMarkers();
     });
 
-    // =========================================================================
-    // 5. PEMUATAN PIN TOKO KULINER, WISATA ALAM, & SINKRONISASI DAFTAR SIDEBAR
-    // =========================================================================
     const radiusSlider = document.getElementById('mapRadius');
     const radiusLabel = document.getElementById('radiusLabel');
     radiusSlider.addEventListener('input', () => {
@@ -902,231 +696,131 @@ document.addEventListener('DOMContentLoaded', function () {
         hargaLabel.textContent = 'Rp ' + Number(hargaSlider.value).toLocaleString('id-ID');
     });
 
-    function createCustomIcon(type, id = '') {
-        let cls = 'pin-umum';
-        let icon = 'bi-shop';
-        if (type === 'otentik') { cls = 'pin-otentik'; icon = 'bi-award-fill'; }
-        if (type === 'alam') { cls = 'pin-alam'; icon = 'bi-tree-fill'; }
-
-        return L.divIcon({
-            className: '',
-            html: `<div class="custom-pin ${cls}" id="pin_dom_${id}">
-                     <i class="bi ${icon}"></i>
-                   </div>`,
-            iconSize: [36, 36],
-            iconAnchor: [18, 36],
-            popupAnchor: [0, -36]
-        });
-    }
-
-    let markersMap = {};
-    let currentBounds = [];
-
     function loadMarkers() {
         const params = new URLSearchParams();
         const q = searchInput.value.trim();
         if (q) params.append('q', q);
         if (document.getElementById('mapOtentik').checked) params.append('otentik', '1');
         if (document.getElementById('mapBuka').checked) params.append('buka_sekarang', '1');
-
-        const statusHalal = document.getElementById('mapHalal').value;
-        if (statusHalal) params.append('status_halal', statusHalal);
-
-        const wilayahId = document.getElementById('mapWilayah').value;
-        if (wilayahId) params.append('wilayah_id', wilayahId);
-
-        const selectedKats = Array.from(document.querySelectorAll('.map-kategori:checked')).map(el => el.value);
-        if (selectedKats.length) params.append('kategori', selectedKats.join(','));
-
+        const halal = document.getElementById('mapHalal').value;
+        if (halal) params.append('status_halal', halal);
+        const wil = document.getElementById('mapWilayah').value;
+        if (wil) params.append('wilayah_id', wil);
+        const kats = Array.from(document.querySelectorAll('.map-kategori:checked')).map(el => el.value);
+        if (kats.length) params.append('kategori', kats.join(','));
         params.append('harga_max', hargaSlider.value);
-
         if (originPoint) {
             params.append('lat', originPoint.lat);
             params.append('lng', originPoint.lng);
-            if (radiusSlider.value > 0) {
-                params.append('radius', radiusSlider.value);
-            }
+            if (radiusSlider.value > 0) params.append('radius', radiusSlider.value);
         }
 
+        const listContainer = document.getElementById('sidebarDestList');
+        document.getElementById('badgeTotalPin').textContent = 'Memuat kedai...';
+        listContainer.innerHTML = '<div class="text-center py-4 small text-muted-toba">Memuat daftar kedai Danau Toba...</div>';
+
         fetch(`{{ route('peta.data') }}?${params.toString()}`)
-            .then(res => res.json())
+            .then(r => { if (!r.ok) throw new Error(); return r.json(); })
             .then(res => {
                 clusterGroup.clearLayers();
                 alamLayer.clearLayers();
-                markersMap = {};
                 currentBounds = [];
-
-                document.getElementById('badgeTotalPin').textContent = `${res.total} toko kuliner`;
-                document.getElementById('countDaftar').textContent = res.total;
-                const listContainer = document.getElementById('sidebarDestList');
-                listContainer.innerHTML = '';
                 cachedLocalPlaces = [];
+                document.getElementById('badgeTotalPin').textContent = `${res.total} kedai`;
+                document.getElementById('countDaftar').textContent = res.total;
+                listContainer.innerHTML = '';
 
                 if (res.data.length === 0) {
-                    listContainer.innerHTML = `
-                        <div class="text-center py-4 text-muted small">
-                            <i class="bi bi-geo-alt fs-3 d-block mb-1"></i>
-                            Tidak ada toko/destinasi kuliner yang sesuai dengan filter saat ini.
-                        </div>`;
+                    listContainer.innerHTML = '<div class="surface-warm p-3 text-center small">Tidak ada kedai sesuai filter.<br><button type="button" class="btn btn-maroon btn-sm mt-2" onclick="document.getElementById(\'btnResetMap\').click()">Reset Filter</button></div>';
                 }
 
                 res.data.forEach(item => {
                     currentBounds.push([item.latitude, item.longitude]);
-                    cachedLocalPlaces.push({
-                        name: item.nama,
-                        sub: item.kecamatan || item.kabupaten || 'Kuliner Toba',
-                        lat: item.latitude,
-                        lng: item.longitude,
-                        icon: 'bi-shop text-danger'
-                    });
+                    cachedLocalPlaces.push({ name: item.nama, sub: item.kabupaten, lat: item.latitude, lng: item.longitude });
 
-                    const imgHtml = item.foto
-                        ? `<img src="${item.foto}" class="w-100 object-fit-cover" style="height: 115px;" alt="${item.nama}" onerror="this.style.display='none';">`
-                        : '';
-                    const badgeOtentik = item.is_otentik_batak
-                        ? `<span class="badge bg-warning text-dark mb-1" style="font-size:10px;">★ Otentik Batak</span>`
-                        : `<span class="badge bg-light text-dark border mb-1" style="font-size:10px;">${item.kategori}</span>`;
-                    const badgeHalal = `<span class="badge ${item.badge_halal_class || 'bg-info text-dark'} mb-1" style="font-size:10px;">${item.badge_halal_short || 'Halal-Friendly'}</span>`;
-                    const jarakBadge = item.jarak_km !== null
-                        ? `<span class="badge bg-primary-subtle text-primary ms-1" style="font-size:10px;">${item.jarak_km} km dari A</span>`
-                        : '';
-                    const menuTags = (item.menu_andalan && item.menu_andalan.length)
-                        ? `<div class="small text-muted mb-2" style="font-size:11px;"><i class="bi bi-journal-richtext text-danger"></i> <strong>Menu:</strong> ${item.menu_andalan.join(', ')}</div>`
-                        : '';
-
+                    const turisStr = item.rating_wisatawan !== null ? `${item.rating_wisatawan}/5` : 'Belum diulas';
+                    const lokalStr = item.rating_lokal !== null ? `${item.rating_lokal}/5` : 'Belum diulas';
+                    const cardSkor = item.skor_berbobot !== null ? `${item.skor_berbobot}/5` : 'Baru';
                     const safeName = item.nama.replace(/'/g, "\\'");
+
                     const popupHtml = `
-                        <div>
-                            ${imgHtml}
-                            <div class="p-3">
-                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
-                                    <div class="d-flex flex-wrap gap-1">${badgeOtentik}${badgeHalal}</div>
-                                    ${jarakBadge}
-                                </div>
-                                <small class="text-uppercase fw-bold text-danger d-block" style="font-size:9.5px;"><i class="bi bi-shop"></i> NAMA TOKO / RUMAH MAKAN</small>
-                                <h6 class="fw-bold mb-1">${item.nama}</h6>
-                                <p class="text-muted small mb-1"><i class="bi bi-geo-alt text-danger"></i> ${item.alamat} (${item.kecamatan}, ${item.kabupaten})</p>
-                                ${menuTags}
-                                <div class="d-flex justify-content-between small mb-2 pt-1 border-top">
-                                    <span>★ <strong>${item.rating_wisatawan || '4.7'}</strong> (Turis)</span>
-                                    <span class="text-danger">★ <strong>${item.rating_lokal || '4.9'}</strong> (Lokal)</span>
-                                </div>
-                                <div class="d-flex gap-1 mb-1">
-                                    <button type="button" onclick="window.drawRouteTo(${item.latitude}, ${item.longitude}, '${safeName}')" class="btn btn-toba-primary btn-sm flex-grow-1 text-white" style="font-size:11.5px;">
-                                        <span class="badge bg-danger me-1">B</span> Jadikan Tujuan Rute
-                                    </button>
-                                    <button type="button" onclick="window.setAsOriginFromPopup(${item.latitude}, ${item.longitude}, '${safeName}')" class="btn btn-outline-primary btn-sm" style="font-size:11.5px;" title="Jadikan Titik Awal (A)">
-                                        <span class="badge bg-primary">A</span> Awal
-                                    </button>
-                                </div>
-                                <a href="${item.url_detail}" class="btn btn-toba-secondary btn-sm w-100" style="font-size:11.5px;">Buka Detail Toko &amp; Cerita Menu</a>
+                        <div class="p-3">
+                            <div class="d-flex flex-wrap gap-1 mb-1">
+                                ${item.is_otentik_batak ? '<span class="badge-otentik">Otentik Batak</span>' : ''}
+                                <span class="${item.badge_halal_class}">${item.badge_halal_short}</span>
                             </div>
-                        </div>
-                    `;
+                            <h2 class="h6 mb-1">${item.nama}</h2>
+                            <p class="small mb-1">${item.alamat} (${item.kecamatan})</p>
+                            ${item.kabar_lapangan ? `<p class="small fw-semibold mb-1">Kabar: ${item.kabar_lapangan}</p>` : ''}
+                            <p class="small mb-2">Lokal: <strong>${lokalStr}</strong> | Wisatawan: <strong>${turisStr}</strong></p>
+                            <div class="d-flex gap-1 mb-1">
+                                <button type="button" onclick="window.drawRouteTo(${item.latitude}, ${item.longitude}, '${safeName}')" class="btn btn-maroon btn-sm flex-grow-1">Rute ke Sini</button>
+                                <button type="button" onclick="window.setAsOriginFromPopup(${item.latitude}, ${item.longitude}, '${safeName}')" class="btn btn-subtle btn-sm">Titik A</button>
+                            </div>
+                            <a href="${item.url_detail}" class="btn btn-outline-maroon btn-sm w-100">Detail Kedai &amp; Menu</a>
+                        </div>`;
 
                     const marker = L.marker([item.latitude, item.longitude], {
-                        icon: createCustomIcon(item.is_otentik_batak ? 'otentik' : 'umum', item.id)
+                        icon: createCustomIcon(item.is_otentik_batak ? 'otentik' : 'umum')
                     }).bindPopup(popupHtml);
-
                     clusterGroup.addLayer(marker);
-                    markersMap[item.id] = marker;
 
-                    // Buat kartu toko interaktif di daftar sidebar
                     const cardEl = document.createElement('div');
-                    cardEl.className = 'dest-list-item p-2 rounded-3';
+                    cardEl.className = 'dest-list-item';
                     cardEl.innerHTML = `
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <div class="d-flex flex-wrap gap-1 mb-1">
-                                    ${item.is_otentik_batak ? '<span class="badge bg-warning text-dark" style="font-size:9px;">★ Otentik Batak</span>' : ''}
-                                    <span class="badge ${item.badge_halal_class || 'bg-info text-dark'}" style="font-size:9px;">${item.badge_halal_short || 'Halal-Friendly'}</span>
-                                </div>
-                                <h6 class="fw-bold mb-0 small"><i class="bi bi-shop text-danger me-1"></i>${item.nama}</h6>
-                                <small class="text-muted d-block" style="font-size:11px;">${item.alamat} • ${item.kecamatan}</small>
-                                ${item.menu_andalan && item.menu_andalan.length ? `<small class="text-dark d-block mt-1" style="font-size:10.5px;"><strong>Menu:</strong> ${item.menu_andalan.slice(0,2).join(', ')}</small>` : ''}
-                            </div>
-                            <span class="badge bg-light text-dark border" style="font-size:10px;">★ ${item.rating_lokal || item.rating_wisatawan || '4.8'}</span>
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <span class="${item.badge_halal_class}">${item.badge_halal_short}</span>
+                            <span class="badge-otentik">${cardSkor}</span>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center mt-2 pt-1 border-top">
-                            <small class="text-muted" style="font-size:11px;">
-                                ${item.jarak_km !== null ? `<i class="bi bi-cursor-fill text-primary"></i> ${item.jarak_km} km dari A` : `<i class="bi bi-clock"></i> ${item.jam_buka || '08:00'} - ${item.jam_tutup || '20:00'}`}
-                            </small>
-                            <div class="d-flex gap-1">
-                                <button type="button" class="btn btn-light border btn-sm py-0 px-2 btn-route-inline" style="font-size:11px;" title="Rute ke Toko Ini (B)">
-                                    <i class="bi bi-sign-turn-right-fill text-danger"></i> Rute
-                                </button>
-                                <a href="${item.url_detail}" class="btn btn-toba-primary btn-sm py-0 px-2 text-white" style="font-size:11px;">Detail Toko</a>
-                            </div>
-                        </div>
-                    `;
+                        <button type="button" class="btn btn-link p-0 text-start fw-bold text-decoration-none w-100 js-focus-pin" style="color: var(--toba-on-surface); min-height: 44px; justify-content: flex-start;">
+                            ${item.nama}
+                        </button>
+                        <p class="small text-muted-toba mb-2">${item.alamat}, ${item.kabupaten}</p>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-subtle btn-sm flex-grow-1 js-rute-item">Rute</button>
+                            <a href="${item.url_detail}" class="btn btn-maroon btn-sm flex-grow-1">Detail</a>
+                        </div>`;
 
-                    cardEl.addEventListener('click', function (ev) {
-                        if (ev.target.closest('.btn-route-inline') || ev.target.closest('a')) return;
-                        document.querySelectorAll('.dest-list-item').forEach(el => el.classList.remove('active'));
+                    cardEl.querySelector('.js-focus-pin').addEventListener('click', () => {
+                        document.querySelectorAll('.dest-list-item').forEach(e => e.classList.remove('active'));
                         cardEl.classList.add('active');
                         clusterGroup.zoomToShowLayer(marker, () => {
                             map.flyTo([item.latitude, item.longitude], 15);
                             marker.openPopup();
                         });
                     });
-
-                    cardEl.querySelector('.btn-route-inline').addEventListener('click', function (ev) {
-                        ev.stopPropagation();
+                    cardEl.querySelector('.js-rute-item').addEventListener('click', () => {
                         window.drawRouteTo(item.latitude, item.longitude, item.nama);
                     });
 
                     listContainer.appendChild(cardEl);
                 });
 
-                // Render titik Wisata Alam jika dicentang
                 if (document.getElementById('mapShowAlam').checked && res.wisata_alam) {
                     res.wisata_alam.forEach(wa => {
-                        cachedLocalPlaces.push({
-                            name: wa.nama,
-                            sub: 'Wisata Alam Kaldera',
-                            lat: wa.latitude,
-                            lng: wa.longitude,
-                            icon: 'bi-tree-fill text-success'
-                        });
-                        const safeWaName = wa.nama.replace(/'/g, "\\'");
-                        const waPopup = `
-                            <div class="p-3">
-                                <span class="badge bg-success mb-1" style="font-size:10px;"><i class="bi bi-tree-fill"></i> Wisata Alam Kaldera</span>
-                                <h6 class="fw-bold mb-1">${wa.nama}</h6>
-                                <p class="text-muted small mb-2">${wa.kecamatan}, ${wa.kabupaten}</p>
-                                <p class="small text-dark mb-2">${wa.deskripsi || 'Titik panorama alam sekitar kawasan kuliner Danau Toba.'}</p>
-                                <div class="d-flex gap-1">
-                                    <button type="button" onclick="window.drawRouteTo(${wa.latitude}, ${wa.longitude}, '${safeWaName}')" class="btn btn-sm btn-success flex-grow-1" style="font-size:11.5px;">
-                                        <span class="badge bg-danger me-1">B</span> Rute ke Sini
-                                    </button>
-                                    <button type="button" onclick="window.setAsOriginFromPopup(${wa.latitude}, ${wa.longitude}, '${safeWaName}')" class="btn btn-sm btn-outline-primary" style="font-size:11.5px;">
-                                        <span class="badge bg-primary">A</span> Awal
-                                    </button>
-                                </div>
-                            </div>
-                        `;
-                        L.marker([wa.latitude, wa.longitude], {
-                            icon: createCustomIcon('alam', 'wa_' + wa.id)
-                        }).bindPopup(waPopup).addTo(alamLayer);
+                        cachedLocalPlaces.push({ name: wa.nama, sub: 'Wisata Alam', lat: wa.latitude, lng: wa.longitude });
+                        const safeWa = wa.nama.replace(/'/g, "\\'");
+                        const waPopup = `<div class="p-3"><h2 class="h6 mb-1">${wa.nama}</h2><p class="small mb-2">${wa.deskripsi || 'Panorama Danau Toba'}</p><button type="button" onclick="window.drawRouteTo(${wa.latitude}, ${wa.longitude}, '${safeWa}')" class="btn btn-maroon btn-sm w-100">Rute ke Sini</button></div>`;
+                        L.marker([wa.latitude, wa.longitude], { icon: createCustomIcon('alam') }).bindPopup(waPopup).addTo(alamLayer);
                     });
                 }
+            })
+            .catch(() => {
+                document.getElementById('badgeTotalPin').textContent = 'Gagal memuat';
+                listContainer.innerHTML = '<div class="surface-warm p-3 text-center small text-danger">Gagal memuat data peta.<br><button type="button" class="btn btn-maroon btn-sm mt-2" id="btnRetryPins">Coba Lagi</button></div>';
+                document.getElementById('btnRetryPins')?.addEventListener('click', loadMarkers);
             });
     }
 
-    document.getElementById('btnFitAllPins').addEventListener('click', function () {
-        if (currentBounds.length > 0) {
-            map.fitBounds(currentBounds, { padding: [40, 40] });
-        } else {
-            map.setView(defaultCenter, 10);
-        }
+    document.getElementById('btnFitAllPins').addEventListener('click', () => {
+        if (currentBounds.length) map.fitBounds(currentBounds, { padding: [40, 40] });
+        else map.setView(defaultCenter, 10);
     });
-
     document.getElementById('mapShowAlam').addEventListener('change', loadMarkers);
     document.getElementById('btnTerapkanFilter').addEventListener('click', () => {
         loadMarkers();
         bootstrap.Tab.getOrCreateInstance(document.getElementById('tab-daftar-btn')).show();
     });
-
     document.getElementById('btnResetMap').addEventListener('click', () => {
         document.getElementById('mapOtentik').checked = false;
         document.getElementById('mapBuka').checked = false;
@@ -1142,7 +836,6 @@ document.addEventListener('DOMContentLoaded', function () {
         loadMarkers();
     });
 
-    // Muat pin awal saat halaman dibuka
     loadMarkers();
 });
 </script>

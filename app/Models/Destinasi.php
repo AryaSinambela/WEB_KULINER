@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
 class Destinasi extends Model
@@ -27,14 +28,23 @@ class Destinasi extends Model
         'diverifikasi_oleh',
         'diverifikasi_pada',
         'catatan_verifikasi',
+        'kabar_lapangan',
+        'kabar_oleh',
+        'kabar_pada',
     ];
 
     protected $casts = [
         'is_otentik_batak' => 'boolean',
         'diverifikasi_pada' => 'datetime',
+        'kabar_pada' => 'datetime',
     ];
 
     public function pemilik()
+    {
+        return $this->belongsTo(User::class, 'pemilik_id');
+    }
+
+    public function kontributor()
     {
         return $this->belongsTo(User::class, 'pemilik_id');
     }
@@ -79,44 +89,65 @@ class Destinasi extends Model
         return $this->hasMany(PengajuanOtentik::class, 'destinasi_id');
     }
 
+    public function usulanKontribusi()
+    {
+        return $this->hasMany(UsulanKontribusi::class, 'destinasi_id');
+    }
+
     public function statistik()
     {
         return $this->hasMany(StatistikKunjungan::class, 'destinasi_id');
     }
 
-    // Accessor Dual Rating System (Wisatawan vs Lokal)
-    public function getRatingWisatawanAttribute()
+    public function getRatingWisatawanAttribute(): ?float
     {
-        return round($this->ulasans()->where('tipe_penilai', 'wisatawan')->avg('rating_umum') ?? 0, 1);
+        $avg = $this->ulasans()->where('tipe_penilai', 'wisatawan')->avg('rating_umum');
+        return $avg !== null ? round((float) $avg, 1) : null;
     }
 
-    public function getRatingLokalAttribute()
+    public function getRatingLokalAttribute(): ?float
     {
-        return round($this->ulasans()->where('tipe_penilai', 'lokal')->avg('rating_umum') ?? 0, 1);
+        $avg = $this->ulasans()->where('tipe_penilai', 'lokal')->avg('rating_umum');
+        return $avg !== null ? round((float) $avg, 1) : null;
     }
 
-    // Accessor Multi-Kriteria Rating (Rasa, Nilai/Harga, Keotentikan)
-    public function getRatingRasaAttribute()
+    public function getSkorBerbobotAttribute(): ?float
     {
-        return round($this->ulasans()->avg('rating_rasa') ?? 0, 1);
+        $lokal = $this->ulasans()->where('tipe_penilai', 'lokal')->pluck('rating_umum');
+        $wisatawan = $this->ulasans()->where('tipe_penilai', 'wisatawan')->pluck('rating_umum');
+
+        $totalWeight = ($lokal->count() * 1.5) + ($wisatawan->count() * 1.0);
+        if ($totalWeight <= 0) {
+            return null;
+        }
+
+        $weightedSum = ($lokal->sum() * 1.5) + ($wisatawan->sum() * 1.0);
+        return round($weightedSum / $totalWeight, 1);
     }
 
-    public function getRatingHargaAttribute()
+    public function getRatingRasaAttribute(): ?float
     {
-        return round($this->ulasans()->avg('rating_harga') ?? 0, 1);
+        $avg = $this->ulasans()->avg('rating_rasa');
+        return $avg !== null ? round((float) $avg, 1) : null;
     }
 
-    public function getRatingKeotentikanAttribute()
+    public function getRatingHargaAttribute(): ?float
     {
-        return round($this->ulasans()->avg('rating_keotentikan') ?? 0, 1);
+        $avg = $this->ulasans()->avg('rating_harga');
+        return $avg !== null ? round((float) $avg, 1) : null;
     }
 
-    // Status & Badge Halal
+    public function getRatingKeotentikanAttribute(): ?float
+    {
+        $avg = $this->ulasans()->avg('rating_keotentikan');
+        return $avg !== null ? round((float) $avg, 1) : null;
+    }
+
     public function getLabelHalalAttribute(): string
     {
         return match ($this->status_halal) {
-            'halal' => '100% Halal / Muslim Friendly',
-            'non_halal' => 'Non-Halal (Menu Tradisi)',
+            'halal' => '100% Halal',
+            'non_halal' => 'Non-Halal (Kuliner Adat)',
             default => 'Halal-Friendly (Bebas Babi/Lard)',
         };
     }
@@ -124,19 +155,29 @@ class Destinasi extends Model
     public function getBadgeHalalClassAttribute(): string
     {
         return match ($this->status_halal) {
-            'halal' => 'bg-success text-white',
-            'non_halal' => 'bg-danger text-white',
-            default => 'bg-info text-dark',
+            'halal' => 'badge-halal-murni',
+            'non_halal' => 'badge-non-halal',
+            default => 'badge-halal-ramah',
         };
     }
 
     public function getBadgeHalalShortAttribute(): string
     {
         return match ($this->status_halal) {
-            'halal' => 'Halal',
+            'halal' => '100% Halal',
             'non_halal' => 'Non-Halal',
             default => 'Halal-Friendly',
         };
+    }
+
+    public function getIsBukaSekarangAttribute(): ?bool
+    {
+        if (!$this->jam_buka || !$this->jam_tutup) {
+            return null;
+        }
+
+        $now = Carbon::now('Asia/Jakarta')->format('H:i:s');
+        return $now >= $this->jam_buka && $now <= $this->jam_tutup;
     }
 
     public function getUrlFotoUtamaAttribute(): ?string

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Umkm;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 
 class AkunController extends Controller
 {
@@ -30,7 +29,7 @@ class AkunController extends Controller
         ];
 
         if (!empty($validated['password_baru'])) {
-            $data['password'] = Hash::make($validated['password_baru']);
+            $data['password'] = $validated['password_baru'];
         }
 
         $user->update($data);

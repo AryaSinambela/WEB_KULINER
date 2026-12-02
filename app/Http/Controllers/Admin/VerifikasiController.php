@@ -3,16 +3,29 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\KontribusiController;
+use App\Models\CeritaBudaya;
 use App\Models\Destinasi;
+use App\Models\HidanganPusaka;
+use App\Models\KategoriMakanan;
+use App\Models\MenuDestinasi;
 use App\Models\Notifikasi;
 use App\Models\PengajuanOtentik;
+use App\Models\UsulanKontribusi;
+use App\Models\Wilayah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class VerifikasiController extends Controller
 {
     public function index()
     {
+        $antreanUsulan = UsulanKontribusi::with(['user', 'destinasi.wilayah', 'hidanganPusaka'])
+            ->where('status', 'menunggu')
+            ->latest()
+            ->get();
+
         $antreanDestinasi = Destinasi::with(['pemilik', 'wilayah', 'kategori'])
             ->where('status_verifikasi', 'menunggu')
             ->latest()
@@ -23,61 +36,76 @@ class VerifikasiController extends Controller
             ->latest('diajukan_pada')
             ->get();
 
-        $riwayatDestinasi = Destinasi::with(['wilayah', 'kategori'])
+        $riwayatDestinasi = Destinasi::with(['wilayah', 'kategori', 'pemilik'])
             ->whereIn('status_verifikasi', ['disetujui', 'ditolak'])
-            ->latest('diverifikasi_pada')
-            ->take(10)
+            ->latest('updated_at')
+            ->take(15)
             ->get();
 
-        return view('admin.verifikasi_index', compact('antreanDestinasi', 'antreanLabel', 'riwayatDestinasi'));
+        $pusakas = HidanganPusaka::with('kategori')->orderBy('nama')->get();
+        $wilayahs = Wilayah::orderBy('kabupaten')->get();
+        $kategoris = KategoriMakanan::all();
+
+        return view('admin.verifikasi_index', compact(
+            'antreanUsulan',
+            'antreanDestinasi',
+            'antreanLabel',
+            'riwayatDestinasi',
+            'pusakas',
+            'wilayahs',
+            'kategoris'
+        ));
     }
 
     public function show(Destinasi $destinasi)
     {
         $destinasi->load(['pemilik', 'wilayah', 'kategori', 'fotos', 'menus', 'ceritaBudaya', 'pengajuanOtentik']);
-        return view('admin.verifikasi_show', compact('destinasi'));
+        $pusakas = HidanganPusaka::orderBy('nama')->get();
+        return view('admin.verifikasi_show', compact('destinasi', 'pusakas'));
     }
 
-    // 1. Verifikasi Data Destinasi: SETUJUI
     public function setujui(Destinasi $destinasi)
     {
         $destinasi->update([
-            'status_verifikasi'  => 'disetujui',
-            'diverifikasi_oleh'  => Auth::id(),
-            'diverifikasi_pada'  => now(),
+            'status_verifikasi' => 'disetujui',
+            'diverifikasi_oleh' => Auth::id(),
+            'diverifikasi_pada' => now(),
             'catatan_verifikasi' => null,
         ]);
 
-        Notifikasi::create([
-            'user_id' => $destinasi->pemilik_id,
-            'tipe'    => 'verifikasi_destinasi',
-            'judul'   => 'Destinasi Kuliner Disetujui!',
-            'pesan'   => "Usaha {$destinasi->nama} telah lolos verifikasi dan tampil pada Peta Kuliner Toba.",
-        ]);
+        if ($destinasi->pemilik_id) {
+            Notifikasi::create([
+                'user_id' => $destinasi->pemilik_id,
+                'tipe' => 'verifikasi_destinasi',
+                'judul' => 'Dokumentasi Kedai Disetujui',
+                'pesan' => "Kedai {$destinasi->nama} telah disahkan Kurator dan tampil pada direktori Toba Kuliner.",
+            ]);
+        }
 
         return back()->with('success', "Destinasi {$destinasi->nama} berhasil disetujui dan dipublikasikan.");
     }
 
-    // 2. Verifikasi Data Destinasi: TOLAK + Catatan (Modal A3)
     public function tolak(Request $request, Destinasi $destinasi)
     {
         $request->validate(['catatan_verifikasi' => 'required|string|min:5']);
 
         $destinasi->update([
-            'status_verifikasi'  => 'ditolak',
-            'diverifikasi_oleh'  => Auth::id(),
-            'diverifikasi_pada'  => now(),
+            'status_verifikasi' => 'ditolak',
+            'diverifikasi_oleh' => Auth::id(),
+            'diverifikasi_pada' => now(),
             'catatan_verifikasi' => $request->catatan_verifikasi,
         ]);
 
-        Notifikasi::create([
-            'user_id' => $destinasi->pemilik_id,
-            'tipe'    => 'verifikasi_destinasi',
-            'judul'   => 'Pengajuan Destinasi Perlu Perbaikan',
-            'pesan'   => "Catatan Kurator: {$request->catatan_verifikasi}",
-        ]);
+        if ($destinasi->pemilik_id) {
+            Notifikasi::create([
+                'user_id' => $destinasi->pemilik_id,
+                'tipe' => 'verifikasi_destinasi',
+                'judul' => 'Catatan Perbaikan Kurator',
+                'pesan' => "Catatan Kurator untuk {$destinasi->nama}: {$request->catatan_verifikasi}",
+            ]);
+        }
 
-        return back()->with('success', "Pengajuan destinasi {$destinasi->nama} ditolak beserta catatan perbaikan.");
+        return back()->with('success', "Catatan revisi untuk {$destinasi->nama} telah dikirim.");
     }
 
     public function revisi(Request $request, Destinasi $destinasi)
@@ -85,11 +113,10 @@ class VerifikasiController extends Controller
         return $this->tolak($request, $destinasi);
     }
 
-    // 3. Verifikasi Label Otentik Batak (Terpisah dari Verifikasi Destinasi)
     public function label(Request $request, Destinasi $destinasi)
     {
         $validated = $request->validate([
-            'aksi'    => 'required|in:disetujui,ditolak,cabut',
+            'aksi' => 'required|in:disetujui,ditolak,cabut',
             'catatan' => 'nullable|string',
         ]);
 
@@ -102,39 +129,267 @@ class VerifikasiController extends Controller
             $destinasi->update(['is_otentik_batak' => true]);
             if ($pengajuan) {
                 $pengajuan->update([
-                    'status'        => 'disetujui',
+                    'status' => 'disetujui',
                     'ditinjau_oleh' => Auth::id(),
                     'ditinjau_pada' => now(),
-                    'catatan'       => $validated['catatan'] ?? 'Memenuhi standar kurasi Kuliner Otentik Batak Toba.',
+                    'catatan' => $validated['catatan'] ?? 'Memenuhi standar kurasi Kuliner Otentik Batak Toba.',
                 ]);
             }
-            Notifikasi::create([
-                'user_id' => $destinasi->pemilik_id,
-                'tipe'    => 'label_otentik',
-                'judul'   => 'Selamat! Label Otentik Batak Diterbitkan',
-                'pesan'   => "Destinasi {$destinasi->nama} resmi menyandang badge Kuliner Otentik Batak.",
-            ]);
             return back()->with('success', "Label Otentik Batak resmi diterbitkan untuk {$destinasi->nama}.");
         }
 
-        // Jika ditolak atau dicabut
         $destinasi->update(['is_otentik_batak' => false]);
         if ($pengajuan) {
             $pengajuan->update([
-                'status'        => 'ditolak',
+                'status' => 'ditolak',
                 'ditinjau_oleh' => Auth::id(),
                 'ditinjau_pada' => now(),
-                'catatan'       => $validated['catatan'] ?? 'Belum memenuhi kriteria keotentikan resep/rempah.',
+                'catatan' => $validated['catatan'] ?? 'Belum memenuhi kriteria keotentikan resep atau rempah.',
             ]);
         }
 
+        return back()->with('success', 'Status Label Otentik Batak berhasil diperbarui.');
+    }
+
+    public function setujuiUsulan(Request $request, UsulanKontribusi $usulan)
+    {
+        $payload = $usulan->payload ?? [];
+        $narasiKurator = $request->input('narasi_kurator');
+
+        if ($usulan->jenis === 'tambah_kedai') {
+            $dest = Destinasi::create([
+                'pemilik_id' => $usulan->user_id,
+                'wilayah_id' => $payload['wilayah_id'] ?? Wilayah::first()?->id,
+                'kategori_id' => $payload['kategori_id'] ?? KategoriMakanan::first()?->id,
+                'nama' => $payload['nama_kedai'] ?? $usulan->judul,
+                'deskripsi' => $narasiKurator ?: ($payload['deskripsi'] ?? $usulan->ringkasan),
+                'alamat' => $payload['alamat'] ?? 'Kawasan Danau Toba',
+                'latitude' => !empty($payload['latitude']) ? (float) $payload['latitude'] : 2.3338000,
+                'longitude' => !empty($payload['longitude']) ? (float) $payload['longitude'] : 99.0664000,
+                'harga_min' => $payload['harga_min'] ?? 15000,
+                'harga_max' => $payload['harga_max'] ?? 40000,
+                'jam_buka' => $payload['jam_buka'] ?? '08:00',
+                'jam_tutup' => $payload['jam_tutup'] ?? '20:00',
+                'status_halal' => $payload['status_halal'] ?? 'halal_friendly',
+                'status_verifikasi' => 'disetujui',
+                'diverifikasi_oleh' => Auth::id(),
+                'diverifikasi_pada' => now(),
+            ]);
+
+            if (!empty($payload['menu_awal'])) {
+                MenuDestinasi::create([
+                    'destinasi_id' => $dest->id,
+                    'kontributor_id' => $usulan->user_id,
+                    'nama_menu' => $payload['menu_awal'],
+                    'harga' => (int) ($payload['harga_menu_awal'] ?? $dest->harga_min ?? 20000),
+                    'deskripsi' => 'Menu unggulan dokumentasi komunitas.',
+                    'status_kurasi' => 'disetujui',
+                ]);
+            }
+
+            $usulan->destinasi_id = $dest->id;
+        } elseif ($usulan->jenis === 'tambah_menu' && $usulan->destinasi_id) {
+            MenuDestinasi::create([
+                'destinasi_id' => $usulan->destinasi_id,
+                'kontributor_id' => $usulan->user_id,
+                'hidangan_pusaka_id' => $payload['hidangan_pusaka_id'] ?? $usulan->hidangan_pusaka_id,
+                'nama_menu' => $payload['nama_menu'] ?? $usulan->judul,
+                'harga' => (int) ($payload['harga'] ?? 20000),
+                'deskripsi' => $narasiKurator ?: ($payload['deskripsi_menu'] ?? $usulan->ringkasan),
+                'path_foto' => $payload['path_foto'] ?? null,
+                'status_kurasi' => 'disetujui',
+            ]);
+
+            if (!empty($payload['cerita_opsional'])) {
+                CeritaBudaya::create([
+                    'destinasi_id' => $usulan->destinasi_id,
+                    'judul' => ($payload['nama_menu'] ?? 'Hidangan') . ': Catatan Tradisi',
+                    'asal_usul' => $payload['cerita_opsional'],
+                    'makna_adat' => 'Dokumentasi komunitas yang telah ditinjau Dewan Kurator.',
+                ]);
+            }
+        } elseif ($usulan->jenis === 'sunting_kedai' && $usulan->destinasi) {
+            KontribusiController::terapkanSuntingKedai($usulan->destinasi, $payload);
+        } elseif ($usulan->jenis === 'lengkapi_cerita' && $usulan->hidanganPusaka) {
+            $pusaka = $usulan->hidanganPusaka;
+            if (!empty($payload['istilah_baru'])) {
+                $pusaka->update([
+                    'istilah_lokal' => trim(($pusaka->istilah_lokal ? $pusaka->istilah_lokal . '; ' : '') . $payload['istilah_baru']),
+                ]);
+            }
+            if ($narasiKurator) {
+                $usulan->ringkasan = $narasiKurator;
+            }
+        } elseif ($usulan->jenis === 'nominasi_otentik' && $usulan->destinasi) {
+            $usulan->destinasi->update(['is_otentik_batak' => true]);
+        }
+
+        $usulan->status = 'disetujui';
+        $usulan->ditinjau_oleh = Auth::id();
+        $usulan->ditinjau_pada = now();
+        $usulan->catatan_admin = $request->input('catatan_admin', 'Disetujui dan diterbitkan oleh Dewan Kurator.');
+        $usulan->save();
+
+        $usulan->user?->increment('poin_kontribusi');
+
         Notifikasi::create([
-            'user_id' => $destinasi->pemilik_id,
-            'tipe'    => 'label_otentik',
-            'judul'   => 'Status Pengajuan Label Otentik Batak',
-            'pesan'   => $validated['catatan'] ?? 'Pengajuan label belum disetujui. Silakan periksa catatan kurator.',
+            'user_id' => $usulan->user_id,
+            'tipe' => 'usulan_disetujui',
+            'judul' => 'Kontribusi Kuliner Anda Diterbitkan',
+            'pesan' => 'Usulan "' . $usulan->judul . '" telah disahkan Dewan Kurator (+1 Poin Reputasi).',
         ]);
 
-        return back()->with('success', 'Status Label Otentik Batak berhasil diperbarui.');
+        return back()->with('success', 'Usulan kontribusi berhasil disahkan dan langsung tayang.');
+    }
+
+    public function revisiUsulan(Request $request, UsulanKontribusi $usulan)
+    {
+        $validated = $request->validate([
+            'catatan_admin' => 'required|string|min:5|max:500',
+        ]);
+
+        $usulan->update([
+            'status' => 'revisi',
+            'catatan_admin' => $validated['catatan_admin'],
+            'ditinjau_oleh' => Auth::id(),
+            'ditinjau_pada' => now(),
+        ]);
+
+        Notifikasi::create([
+            'user_id' => $usulan->user_id,
+            'tipe' => 'usulan_revisi',
+            'judul' => 'Usulan Anda Memerlukan Revisi Ringan',
+            'pesan' => 'Catatan Kurator untuk "' . $usulan->judul . '": ' . $validated['catatan_admin'],
+        ]);
+
+        return back()->with('success', 'Catatan revisi telah dikirim ke pengusul.');
+    }
+
+    public function storeDestinasiLangsung(Request $request)
+    {
+        $validated = $request->validate([
+            'nama' => 'required|string|max:180',
+            'wilayah_id' => 'required|exists:wilayah,id',
+            'kategori_id' => 'required|exists:kategori_makanan,id',
+            'status_halal' => 'required|in:halal,halal_friendly,non_halal',
+            'alamat' => 'required|string|max:255',
+            'latitude' => 'required|numeric',
+            'longitude' => 'required|numeric',
+            'harga_min' => 'nullable|integer|min:0',
+            'harga_max' => 'nullable|integer|min:0',
+            'jam_buka' => 'nullable|string|max:10',
+            'jam_tutup' => 'nullable|string|max:10',
+            'is_otentik_batak' => 'nullable|boolean',
+            'deskripsi' => 'required|string|min:10',
+        ]);
+
+        Destinasi::create([
+            'pemilik_id' => Auth::id(),
+            'wilayah_id' => $validated['wilayah_id'],
+            'kategori_id' => $validated['kategori_id'],
+            'nama' => $validated['nama'],
+            'deskripsi' => $validated['deskripsi'],
+            'alamat' => $validated['alamat'],
+            'latitude' => (float) $validated['latitude'],
+            'longitude' => (float) $validated['longitude'],
+            'harga_min' => $validated['harga_min'] ?? 15000,
+            'harga_max' => $validated['harga_max'] ?? 45000,
+            'jam_buka' => $validated['jam_buka'] ?? '08:00',
+            'jam_tutup' => $validated['jam_tutup'] ?? '20:00',
+            'is_otentik_batak' => $request->boolean('is_otentik_batak'),
+            'status_halal' => $validated['status_halal'],
+            'status_verifikasi' => 'disetujui',
+            'diverifikasi_oleh' => Auth::id(),
+            'diverifikasi_pada' => now(),
+        ]);
+
+        return back()->with('success', 'Kedai kuliner baru berhasil ditambahkan langsung oleh Kurator.');
+    }
+
+    public function storeMenuLangsung(Request $request, Destinasi $destinasi)
+    {
+        $validated = $request->validate([
+            'nama_menu' => 'required|string|max:180',
+            'harga' => 'required|integer|min:0',
+            'hidangan_pusaka_id' => 'nullable|exists:hidangan_pusaka,id',
+            'deskripsi' => 'nullable|string|max:800',
+            'asal_usul' => 'nullable|string|max:1000',
+            'makna_adat' => 'nullable|string|max:1000',
+            'istilah_lokal' => 'nullable|string|max:400',
+        ]);
+
+        MenuDestinasi::create([
+            'destinasi_id' => $destinasi->id,
+            'kontributor_id' => Auth::id(),
+            'hidangan_pusaka_id' => $validated['hidangan_pusaka_id'] ?: null,
+            'nama_menu' => $validated['nama_menu'],
+            'harga' => $validated['harga'],
+            'deskripsi' => $validated['deskripsi'] ?? null,
+            'status_kurasi' => 'disetujui',
+        ]);
+
+        if (!empty($validated['asal_usul']) || !empty($validated['makna_adat'])) {
+            CeritaBudaya::create([
+                'destinasi_id' => $destinasi->id,
+                'judul' => $validated['nama_menu'] . ': Catatan Kurasi Budaya',
+                'asal_usul' => $validated['asal_usul'] ?? 'Resep tradisi keluarga kawasan Danau Toba.',
+                'makna_adat' => $validated['makna_adat'] ?? 'Disajikan dengan tata krama kekeluargaan Batak.',
+                'istilah_lokal' => $validated['istilah_lokal'] ?? null,
+            ]);
+        }
+
+        return back()->with('success', 'Menu dan narasi budaya berhasil ditambahkan ke kedai.');
+    }
+
+    public function storePusaka(Request $request)
+    {
+        $validated = $request->validate([
+            'nama' => 'required|string|max:180',
+            'kategori_id' => 'required|exists:kategori_makanan,id',
+            'subjudul' => 'required|string|max:255',
+            'status_halal' => 'required|in:halal,halal_friendly,non_halal',
+            'level_andaliman' => 'required|integer|min:1|max:3',
+            'karakter_rasa' => 'required|in:kuah_hangat,asam_segar,bakar_panggang,kudapan_kopi',
+            'waktu_terbaik' => 'required|in:pagi,siang,sore',
+            'kisaran_harga' => 'required|integer|min:0',
+            'asal_usul' => 'required|string|min:15',
+            'makna_adat' => 'required|string|min:15',
+            'istilah_lokal' => 'nullable|string',
+        ]);
+
+        $slug = Str::slug($validated['nama']) . '-' . substr(uniqid(), -4);
+        $validated['slug'] = HidanganPusaka::where('slug', Str::slug($validated['nama']))->exists()
+            ? $slug
+            : Str::slug($validated['nama']);
+        $validated['foto'] = 'images/hero/hero-arsik-toba.jpg';
+
+        HidanganPusaka::create($validated);
+        return back()->with('success', 'Cerita Induk Hidangan Pusaka berhasil diterbitkan.');
+    }
+
+    public function updatePusaka(Request $request, HidanganPusaka $pusaka)
+    {
+        $validated = $request->validate([
+            'nama' => 'required|string|max:180',
+            'kategori_id' => 'required|exists:kategori_makanan,id',
+            'subjudul' => 'required|string|max:255',
+            'status_halal' => 'required|in:halal,halal_friendly,non_halal',
+            'level_andaliman' => 'required|integer|min:1|max:3',
+            'karakter_rasa' => 'required|in:kuah_hangat,asam_segar,bakar_panggang,kudapan_kopi',
+            'waktu_terbaik' => 'required|in:pagi,siang,sore',
+            'kisaran_harga' => 'required|integer|min:0',
+            'asal_usul' => 'required|string|min:15',
+            'makna_adat' => 'required|string|min:15',
+            'istilah_lokal' => 'nullable|string',
+        ]);
+
+        $pusaka->update($validated);
+        return back()->with('success', "Cerita Induk {$pusaka->nama} berhasil diperbarui.");
+    }
+
+    public function destroyPusaka(HidanganPusaka $pusaka)
+    {
+        $pusaka->delete();
+        return back()->with('success', 'Entri Hidangan Pusaka telah dihapus.');
     }
 }

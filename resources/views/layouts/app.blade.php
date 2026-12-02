@@ -4,207 +4,339 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Toba Kuliner — Pemetaan & Kurasi Gastronomi Kaldera Toba')</title>
-    
+    <title>@yield('title', 'Toba Kuliner | Ensiklopedia & Komunitas Etnogastronomi Kaldera Toba')</title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('toba-theme');
+                if (saved === 'dark' || saved === 'light') {
+                    document.documentElement.setAttribute('data-theme', saved);
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
-    
+
     @vite(['resources/css/toba.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
 <body class="d-flex flex-column min-vh-100">
-    <!-- Gorga Tri-Color Structural Accent Trim -->
-    <div class="gorga-trim"></div>
+    <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
 
-    <!-- Navbar Full Layar -->
-    <nav class="navbar navbar-expand-lg navbar-toba sticky-top py-3">
-        <div class="container-toba d-flex align-items-center justify-content-between">
-            <a class="navbar-brand d-flex align-items-center gap-2 font-headline fw-bold fs-5 mb-0" href="{{ route('home') }}" style="color: var(--toba-primary);">
-                <span>Toba Kuliner</span>
-            </a>
+    <header class="sticky-top">
+        <div class="gorga-trim" aria-hidden="true"></div>
 
-            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navToba">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+        <nav class="navbar navbar-expand-lg navbar-toba py-2" aria-label="Navigasi utama">
+            <div class="container d-flex align-items-center justify-content-between gap-2">
+                <a class="navbar-brand d-flex align-items-center gap-2 font-heading fw-bold fs-5 mb-0"
+                   href="{{ route('home') }}"
+                   style="color: var(--toba-primary); min-height: 44px;">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-2 px-2 py-1"
+                          style="background-color: var(--toba-primary); color: var(--toba-on-primary); font-size: 0.85rem;">TK</span>
+                    <span>Toba Kuliner</span>
+                </a>
 
-            <div class="collapse navbar-collapse" id="navToba">
-                <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-4 fw-medium small">
-                    <li class="nav-item">
-                        <a class="nav-link px-2 {{ request()->routeIs('home') ? 'active fw-bold text-maroon' : '' }}" href="{{ route('home') }}">Beranda</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link px-2 {{ request()->routeIs('peta*') ? 'active fw-bold text-maroon' : '' }}" href="{{ route('peta') }}">Peta Kuliner</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link px-2 {{ request()->routeIs('jelajah*') ? 'active fw-bold text-maroon' : '' }}" href="{{ route('jelajah') }}">Jelajah</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link px-2 {{ request()->routeIs('itinerary*') ? 'active fw-bold text-maroon' : '' }}" href="{{ route('itinerary.index') }}">Rencana Kunjungan</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link px-2 {{ request()->routeIs('tentang*') ? 'active fw-bold text-maroon' : '' }}" href="{{ route('tentang') }}">Tentang &amp; Budaya</a>
-                    </li>
-                </ul>
+                <div class="d-flex align-items-center gap-2 d-lg-none">
+                    <button type="button"
+                            class="btn btn-subtle btn-icon-tap js-theme-toggle"
+                            aria-label="Ubah tema warna Terang atau Gelap"
+                            aria-pressed="false"
+                            title="Ubah tema">
+                        <i class="bi bi-moon-stars js-theme-icon" aria-hidden="true"></i>
+                    </button>
 
-                <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-lg-0">
-                    @guest
-                        <a href="{{ route('login') }}" class="btn btn-link text-decoration-none fw-semibold text-dark btn-sm px-3">Masuk</a>
-                        <a href="{{ route('register') }}" class="btn btn-toba-primary btn-sm px-4 py-2 rounded-3">Daftar</a>
-                    @else
-                        @if(auth()->user()->role === 'admin')
-                            <a href="{{ route('admin.dashboard') }}" class="btn btn-toba-secondary btn-sm px-3 py-2">
-                                <i class="bi bi-shield-check me-1"></i> Konsol Admin
+                    <button class="btn btn-subtle btn-sm px-3"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#navToba"
+                            aria-controls="navToba"
+                            aria-expanded="false"
+                            aria-label="Buka menu navigasi">
+                        <i class="bi bi-list fs-5" aria-hidden="true"></i>
+                        <span>Menu</span>
+                    </button>
+                </div>
+
+                <div class="collapse navbar-collapse" id="navToba">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}"
+                               href="{{ route('home') }}"
+                               @if(request()->routeIs('home')) aria-current="page" @endif>Beranda</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('pusaka*') ? 'active' : '' }}"
+                               href="{{ route('pusaka.index') }}"
+                               @if(request()->routeIs('pusaka*')) aria-current="page" @endif>Hidangan Pusaka</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('jelajah*') || request()->routeIs('destinasi*') ? 'active' : '' }}"
+                               href="{{ route('jelajah') }}"
+                               @if(request()->routeIs('jelajah*')) aria-current="page" @endif>Jelajah Kedai</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('peta*') ? 'active' : '' }}"
+                               href="{{ route('peta') }}"
+                               @if(request()->routeIs('peta*')) aria-current="page" @endif>Peta Budaya</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('komunitas*') ? 'active' : '' }}"
+                               href="{{ route('komunitas.index') }}"
+                               @if(request()->routeIs('komunitas*')) aria-current="page" @endif>Komunitas</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('itinerary*') ? 'active' : '' }}"
+                               href="{{ route('itinerary.index') }}"
+                               @if(request()->routeIs('itinerary*')) aria-current="page" @endif>Rencana</a>
+                        </li>
+                    </ul>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-lg-0 pb-2 pb-lg-0">
+                        <button type="button"
+                                class="btn btn-subtle btn-icon-tap d-none d-lg-inline-flex js-theme-toggle"
+                                aria-label="Ubah tema warna Terang atau Gelap"
+                                aria-pressed="false"
+                                title="Ubah tema Terang / Gelap">
+                            <i class="bi bi-moon-stars js-theme-icon" aria-hidden="true"></i>
+                        </button>
+
+                        @guest
+                            <a href="{{ route('login') }}" class="btn btn-subtle btn-sm px-3">Masuk</a>
+                            <a href="{{ route('register') }}" class="btn btn-maroon btn-sm px-3">Gabung</a>
+                        @else
+                            <a href="{{ route('kontribusi.index') }}" class="btn btn-outline-maroon btn-sm px-3">
+                                <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                                <span>Kontribusi</span>
                             </a>
-                        @elseif(auth()->user()->role === 'umkm')
-                            <a href="{{ route('umkm.dashboard') }}" class="btn btn-toba-secondary btn-sm px-3 py-2">
-                                <i class="bi bi-shop me-1"></i> Portal Mitra
-                            </a>
-                        @endif
 
-                        @php
-                            $unreadNotifCount = auth()->check() ? \App\Models\Notifikasi::where('user_id', auth()->id())->whereNull('dibaca_pada')->count() : 0;
-                        @endphp
-                        <a href="{{ route('notifikasi.index') }}" class="btn btn-light rounded-circle position-relative border d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;" title="Notifikasi">
-                            <i class="bi bi-bell"></i>
-                            @if($unreadNotifCount > 0)
-                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 10px;">
-                                    {{ $unreadNotifCount > 9 ? '9+' : $unreadNotifCount }}
-                                </span>
+                            @if(auth()->user()->isAdmin())
+                                <a href="{{ route('admin.dashboard') }}" class="btn btn-maroon btn-sm px-3">
+                                    <i class="bi bi-shield-check" aria-hidden="true"></i>
+                                    <span>Kurator</span>
+                                </a>
                             @endif
-                        </a>
 
-                        <div class="dropdown">
-                            <button class="btn btn-toba-outlined btn-sm dropdown-toggle px-3 py-2 d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
-                                <i class="bi bi-person-circle fs-6"></i>
-                                <span>{{ Str::limit(auth()->user()->nama, 16) }}</span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2 mt-2">
-                                <li><a class="dropdown-item rounded-3 py-2" href="{{ route('profil.edit') }}"><i class="bi bi-person me-2"></i>Profil &amp; Preferensi</a></li>
-                                <li><a class="dropdown-item rounded-3 py-2" href="{{ route('itinerary.index') }}"><i class="bi bi-map me-2"></i>Rencana Kunjungan Saya</a></li>
-                                <li><a class="dropdown-item rounded-3 py-2" href="{{ route('profil.ulasan') }}"><i class="bi bi-star me-2"></i>Riwayat Ulasan Saya</a></li>
-                                @if(auth()->user()->role === 'umkm')
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item rounded-3 py-2" href="{{ route('umkm.dashboard') }}"><i class="bi bi-speedometer2 me-2"></i>Dashboard Mitra</a></li>
-                                    <li><a class="dropdown-item rounded-3 py-2" href="{{ route('umkm.akun') }}"><i class="bi bi-person-gear me-2"></i>Pengaturan Akun Mitra</a></li>
-                                @elseif(auth()->user()->role === 'admin')
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item rounded-3 py-2" href="{{ route('admin.dashboard') }}"><i class="bi bi-shield-check me-2"></i>Dashboard Admin</a></li>
-                                    <li><a class="dropdown-item rounded-3 py-2" href="{{ route('admin.profil') }}"><i class="bi bi-person-badge me-2"></i>Profil &amp; Log Kurator</a></li>
+                            @php
+                                $unreadNotifCount = auth()->check()
+                                    ? \App\Models\Notifikasi::where('user_id', auth()->id())->whereNull('dibaca_pada')->count()
+                                    : 0;
+                            @endphp
+                            <a href="{{ route('notifikasi.index') }}"
+                               class="btn btn-subtle btn-icon-tap position-relative"
+                               aria-label="Notifikasi{{ $unreadNotifCount > 0 ? ' (' . $unreadNotifCount . ' belum dibaca)' : '' }}"
+                               title="Notifikasi">
+                                <i class="bi bi-bell" aria-hidden="true"></i>
+                                @if($unreadNotifCount > 0)
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
+                                        {{ $unreadNotifCount > 9 ? '9+' : $unreadNotifCount }}
+                                    </span>
                                 @endif
-                                <li><hr class="dropdown-divider"></li>
-                                <li>
-                                    <form action="{{ route('logout') }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="dropdown-item rounded-3 py-2 text-danger"><i class="bi bi-box-arrow-right me-2"></i>Keluar</button>
-                                    </form>
-                                </li>
-                            </ul>
-                        </div>
-                    @endguest
+                            </a>
+
+                            <div class="dropdown">
+                                <button class="btn btn-subtle btn-sm dropdown-toggle px-3"
+                                        type="button"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                    <i class="bi bi-person-circle" aria-hidden="true"></i>
+                                    <span>{{ \Illuminate\Support\Str::limit(auth()->user()->nama, 14) }}</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm p-2 mt-2">
+                                    <li class="px-3 py-1">
+                                        <span class="d-block small fw-bold">{{ auth()->user()->nama }}</span>
+                                        <span class="d-block text-muted-toba" style="font-size: 0.78rem;">{{ auth()->user()->label_pangkat }} ({{ auth()->user()->poin_kontribusi ?? 0 }} poin)</span>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item rounded-2 py-2" href="{{ route('profil.edit') }}">
+                                            <i class="bi bi-person me-2" aria-hidden="true"></i>Profil &amp; Peran Penilai
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item rounded-2 py-2" href="{{ route('profil.paspor') }}">
+                                            <i class="bi bi-journal-bookmark me-2" aria-hidden="true"></i>Paspor Jejak Rasa
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item rounded-2 py-2" href="{{ route('kontribusi.index') }}">
+                                            <i class="bi bi-pencil-square me-2" aria-hidden="true"></i>Kontribusi Saya
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item rounded-2 py-2" href="{{ route('profil.rencana') }}">
+                                            <i class="bi bi-map me-2" aria-hidden="true"></i>Rencana Kunjungan Saya
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item rounded-2 py-2" href="{{ route('profil.ulasan') }}">
+                                            <i class="bi bi-star me-2" aria-hidden="true"></i>Ulasan Saya
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item rounded-2 py-2" href="{{ route('profil.keamanan') }}">
+                                            <i class="bi bi-lock me-2" aria-hidden="true"></i>Keamanan Sandi
+                                        </a>
+                                    </li>
+                                    @if(auth()->user()->isAdmin())
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <a class="dropdown-item rounded-2 py-2 fw-semibold" href="{{ route('admin.dashboard') }}">
+                                                <i class="bi bi-shield-check me-2" aria-hidden="true"></i>Konsol Dewan Kurator
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item rounded-2 py-2" href="{{ route('admin.profil') }}">
+                                                <i class="bi bi-file-earmark-text me-2" aria-hidden="true"></i>Profil &amp; Log Kurator
+                                            </a>
+                                        </li>
+                                    @endif
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form action="{{ route('logout') }}" method="POST">
+                                            @csrf
+                                            <button type="submit" class="dropdown-item rounded-2 py-2 text-danger">
+                                                <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Keluar
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        @endguest
+                    </div>
                 </div>
             </div>
-        </div>
-    </nav>
+        </nav>
+    </header>
 
-    <!-- Notifikasi Flash Message -->
     @if(session('success') || session('error') || session('info'))
-        <div class="container-toba mt-3">
+        <div class="container mt-3">
             @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
-                    <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <div class="alert alert-success alert-dismissible fade show rounded-3 border" role="alert">
+                    <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>{{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup pemberitahuan"></button>
                 </div>
             @endif
             @if(session('error'))
-                <div class="alert alert-danger alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
-                    <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ session('error') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <div class="alert alert-danger alert-dismissible fade show rounded-3 border" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>{{ session('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup pemberitahuan"></button>
                 </div>
             @endif
             @if(session('info'))
-                <div class="alert alert-info alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
-                    <i class="bi bi-info-circle-fill me-2"></i> {{ session('info') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <div class="alert alert-info alert-dismissible fade show rounded-3 border" role="alert">
+                    <i class="bi bi-info-circle-fill me-2" aria-hidden="true"></i>{{ session('info') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup pemberitahuan"></button>
                 </div>
             @endif
         </div>
     @endif
 
-    <!-- Konten Utama -->
-    <main class="flex-grow-1">
+    <main id="main-content" class="flex-grow-1">
         @yield('content')
     </main>
 
-    <!-- Footer Full Layar Sesuai Mockup -->
     <footer class="footer-toba pt-5 pb-4 mt-5">
-        <div class="container-toba">
-            <div class="row g-4 align-items-start pb-4 border-bottom border-light border-opacity-25">
+        <div class="container">
+            <div class="row g-4 align-items-start pb-4 border-bottom border-secondary border-opacity-50">
                 <div class="col-lg-5">
                     <div class="d-flex align-items-center gap-2 mb-2">
-                        <span class="d-inline-block rounded-2 px-3 py-1" style="background-color: #2B070D; border: 1px solid rgba(255,255,255,0.15);">
-                            <i class="bi bi-compass-fill text-warning"></i>
-                        </span>
-                        <h5 class="font-headline text-white fw-bold mb-0">Toba Kuliner</h5>
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-2 px-2 py-1 fw-bold small"
+                              style="background-color: #8B1E2D; color: #FFFFFF;">TK</span>
+                        <h2 class="font-heading text-white h5 fw-bold mb-0">Toba Kuliner</h2>
                     </div>
-                    <p class="small text-white-50 mb-0" style="line-height: 1.7; max-width: 420px;">
-                        Pusat kurasi warisan kuliner otentik kawasan Danau Toba. Merajut kearifan cita rasa lokal Batak, menjamin transparansi informasi toko &amp; rumah makan, serta menghubungkan penikmat kuliner dengan tradisi leluhur.
+                    <p class="small footer-muted mb-0">
+                        Ensiklopedia rasa, cerita adat, dan komunitas etnogastronomi 7 kabupaten kawasan Kaldera Danau Toba. Dikurasi bersama Dewan Kurator dan kontributor warga lokal.
                     </p>
                 </div>
-                <div class="col-lg-4">
-                    <h6 class="text-warning fw-semibold small mb-2">Eksplorasi Kawasan</h6>
-                    <ul class="list-unstyled small text-white-50 d-flex flex-column gap-1 mb-0">
-                        <li><a href="{{ route('peta', ['q' => 'Toba']) }}" class="text-white-50 text-decoration-none">Balige &amp; Toba</a></li>
-                        <li><a href="{{ route('peta', ['q' => 'Samosir']) }}" class="text-white-50 text-decoration-none">Pesisir Samosir</a></li>
-                        <li><a href="{{ route('peta', ['q' => 'Simalungun']) }}" class="text-white-50 text-decoration-none">Parapat &amp; Simalungun</a></li>
-                        <li><a href="{{ route('peta', ['q' => 'Tapanuli Utara']) }}" class="text-white-50 text-decoration-none">Tarutung &amp; Taput</a></li>
-                        <li><a href="{{ route('peta', ['q' => 'Humbang Hasundutan']) }}" class="text-white-50 text-decoration-none">Dolok Sanggul</a></li>
+
+                <div class="col-6 col-lg-3">
+                    <h3 class="h6 text-white fw-bold mb-2">Ruang Jelajah</h3>
+                    <ul class="list-unstyled small mb-0">
+                        <li><a href="{{ route('pusaka.index') }}">Hidangan Pusaka &amp; Pencocok Rasa</a></li>
+                        <li><a href="{{ route('jelajah') }}">Direktori Kedai Terkurasi</a></li>
+                        <li><a href="{{ route('peta') }}">Peta Budaya &amp; Rute</a></li>
+                        <li><a href="{{ route('itinerary.index') }}">Perencana Kunjungan</a></li>
                     </ul>
                 </div>
-                <div class="col-lg-3">
-                    <div class="p-3 rounded-3 border border-light border-opacity-25" style="background: rgba(0, 0, 0, 0.18);">
-                        <div class="d-flex align-items-center justify-content-between">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="badge bg-warning text-dark rounded-2 p-2"><i class="bi bi-map-fill"></i></span>
-                                <div>
-                                    <span class="fw-semibold small text-white d-block">Peta Interaktif A→B</span>
-                                    <span class="text-white-50" style="font-size: 11px;">Navigasi rute &amp; multi-layer</span>
-                                </div>
-                            </div>
-                            <a href="{{ route('peta') }}" class="btn btn-sm btn-warning fw-bold py-1 px-2" style="font-size: 11px;">Buka</a>
-                        </div>
-                    </div>
+
+                <div class="col-6 col-lg-4">
+                    <h3 class="h6 text-white fw-bold mb-2">Komunitas &amp; Kurasi</h3>
+                    <ul class="list-unstyled small mb-0">
+                        <li><a href="{{ route('komunitas.index') }}">Tanya Warga Lokal &amp; Jurnal Cerita</a></li>
+                        <li><a href="{{ route('kontribusi.index') }}">Kirim Usulan Menu, Kedai, &amp; Wiki-Edit</a></li>
+                        <li><a href="{{ route('tentang') }}">Metodologi Kurasi &amp; Dewan Kurator</a></li>
+                        <li><a href="{{ route('admin.login') }}">Masuk Konsol Kurator Admin</a></li>
+                    </ul>
                 </div>
             </div>
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center pt-3 small text-white-50">
-                <span>&copy; {{ date('Y') }} Toba Kuliner — Kelompok 03 Sistem Informasi IT Del.</span>
-                <div class="d-flex gap-3 mt-2 mt-md-0">
-                    <a href="{{ route('tentang') }}" class="text-white-50 text-decoration-none">Tentang &amp; Bantuan</a>
-                    <a href="{{ route('umkm.landing') }}" class="text-white-50 text-decoration-none">Portal Mitra UMKM</a>
-                </div>
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2 pt-3 small footer-muted">
+                <span>&copy; {{ date('Y') }} Toba Kuliner, Dokumentasi Etnogastronomi Danau Toba.</span>
+                <span>2 Peran Aktif: Pengguna Komunitas &amp; Dewan Kurator Admin.</span>
             </div>
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <nav class="mobile-bottom-nav d-lg-none" aria-label="Navigasi cepat seluler">
+        <div class="mobile-bottom-nav-grid">
+            <a href="{{ route('home') }}" class="mobile-bottom-link {{ request()->routeIs('home') ? 'active' : '' }}">
+                <i class="bi bi-house" aria-hidden="true"></i>
+                <span>Beranda</span>
+            </a>
+            <a href="{{ route('pusaka.index') }}" class="mobile-bottom-link {{ request()->routeIs('pusaka*') ? 'active' : '' }}">
+                <i class="bi bi-book" aria-hidden="true"></i>
+                <span>Pusaka</span>
+            </a>
+            <a href="{{ route('jelajah') }}" class="mobile-bottom-link {{ request()->routeIs('jelajah*') || request()->routeIs('destinasi*') ? 'active' : '' }}">
+                <i class="bi bi-compass" aria-hidden="true"></i>
+                <span>Jelajah</span>
+            </a>
+            <a href="{{ route('peta') }}" class="mobile-bottom-link {{ request()->routeIs('peta*') ? 'active' : '' }}">
+                <i class="bi bi-map" aria-hidden="true"></i>
+                <span>Peta</span>
+            </a>
+            <a href="{{ route('komunitas.index') }}" class="mobile-bottom-link {{ request()->routeIs('komunitas*') || request()->routeIs('kontribusi*') ? 'active' : '' }}">
+                <i class="bi bi-chat-square-text" aria-hidden="true"></i>
+                <span>Komunitas</span>
+            </a>
+        </div>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" defer></script>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const cards = document.querySelectorAll('.card-toba');
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach((entry, idx) => {
-                    if (entry.isIntersecting) {
-                        entry.target.style.animationDelay = `${(idx % 4) * 60}ms`;
-                        entry.target.classList.add('pop-in');
-                        observer.unobserve(entry.target);
+        document.addEventListener('DOMContentLoaded', function () {
+            var toggles = document.querySelectorAll('.js-theme-toggle');
+            function syncThemeUi() {
+                var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                toggles.forEach(function (btn) {
+                    btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+                    var icon = btn.querySelector('.js-theme-icon');
+                    if (icon) {
+                        icon.className = isDark ? 'bi bi-sun js-theme-icon' : 'bi bi-moon-stars js-theme-icon';
                     }
                 });
-            }, { threshold: 0.08 });
-
-            cards.forEach(card => observer.observe(card));
+            }
+            syncThemeUi();
+            toggles.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var current = document.documentElement.getAttribute('data-theme');
+                    var next = current === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-theme', next);
+                    try { localStorage.setItem('toba-theme', next); } catch (e) {}
+                    syncThemeUi();
+                });
+            });
         });
     </script>
     @stack('scripts')

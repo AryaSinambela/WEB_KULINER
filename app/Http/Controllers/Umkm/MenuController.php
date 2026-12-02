@@ -8,6 +8,7 @@ use App\Models\Destinasi;
 use App\Models\MenuDestinasi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 class MenuController extends Controller
@@ -19,16 +20,6 @@ class MenuController extends Controller
             return redirect()->route('umkm.usaha.edit')->with('error', 'Silakan lengkapi profil toko terlebih dahulu sebelum mengelola menu.');
         }
         return view('umkm.menu_index', compact('destinasi'));
-    }
-
-    public function create()
-    {
-        return redirect()->route('umkm.menu.index');
-    }
-
-    public function edit(MenuDestinasi $menu)
-    {
-        return redirect()->route('umkm.menu.index');
     }
 
     public function store(Request $request)
@@ -47,7 +38,8 @@ class MenuController extends Controller
 
         if ($request->hasFile('path_foto')) {
             $file = $request->file('path_foto');
-            $filename = (Str::slug($validated['nama_menu']) ?: 'menu') . '-' . time() . '.' . $file->extension();
+            $filename = (Str::slug($validated['nama_menu']) ?: 'menu') . '-' . time() . '-' . Str::random(6) . '.' . $file->extension();
+            File::ensureDirectoryExists(public_path('images/menu'));
             $file->move(public_path('images/menu'), $filename);
             $validated['path_foto'] = 'images/menu/' . $filename;
         }
@@ -97,7 +89,8 @@ class MenuController extends Controller
         if ($request->hasFile('path_foto')) {
             $oldFoto = $menu->path_foto;
             $file = $request->file('path_foto');
-            $filename = (Str::slug($validated['nama_menu']) ?: 'menu') . '-' . time() . '.' . $file->extension();
+            $filename = (Str::slug($validated['nama_menu']) ?: 'menu') . '-' . time() . '-' . Str::random(6) . '.' . $file->extension();
+            File::ensureDirectoryExists(public_path('images/menu'));
             $file->move(public_path('images/menu'), $filename);
             $menuData['path_foto'] = 'images/menu/' . $filename;
 
@@ -115,10 +108,11 @@ class MenuController extends Controller
             $cerita = !empty($validated['cerita_id'])
                 ? CeritaBudaya::where('id', $validated['cerita_id'])->where('destinasi_id', $menu->destinasi_id)->first()
                 : null;
+            $namaUsaha = $menu->destinasi?->nama ?? 'Kuliner Toba';
 
             if ($cerita) {
                 $cerita->update([
-                    'judul'         => $validated['nama_menu'] . ': Warisan Rasa ' . $menu->destinasi->nama,
+                    'judul'         => $validated['nama_menu'] . ': Warisan Rasa ' . $namaUsaha,
                     'asal_usul'     => $validated['asal_usul'] ?? $cerita->asal_usul,
                     'makna_adat'    => $validated['makna_adat'] ?? $cerita->makna_adat,
                     'istilah_lokal' => $validated['istilah_lokal'] ?? $cerita->istilah_lokal,
@@ -126,7 +120,7 @@ class MenuController extends Controller
             } else {
                 CeritaBudaya::create([
                     'destinasi_id'  => $menu->destinasi_id,
-                    'judul'         => $validated['nama_menu'] . ': Warisan Rasa ' . $menu->destinasi->nama,
+                    'judul'         => $validated['nama_menu'] . ': Warisan Rasa ' . $namaUsaha,
                     'asal_usul'     => $validated['asal_usul'] ?? 'Resep warisan keluarga turun-temurun.',
                     'makna_adat'    => $validated['makna_adat'] ?? 'Disajikan sebagai wujud penghormatan dan kekeluargaan adat Batak.',
                     'istilah_lokal' => $validated['istilah_lokal'] ?? null,
@@ -140,6 +134,14 @@ class MenuController extends Controller
     public function destroy(MenuDestinasi $menu)
     {
         abort_if((int) $menu->destinasi?->pemilik_id !== (int) Auth::id(), 403);
+
+        if ($menu->path_foto && str_starts_with($menu->path_foto, 'images/') && !str_contains($menu->path_foto, '..')) {
+            $oldPath = public_path($menu->path_foto);
+            if (is_file($oldPath)) {
+                @unlink($oldPath);
+            }
+        }
+
         $menu->delete();
         return back()->with('success', 'Menu berhasil dihapus.');
     }

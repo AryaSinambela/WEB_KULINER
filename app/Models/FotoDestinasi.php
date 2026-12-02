@@ -6,7 +6,7 @@ class FotoDestinasi extends Model
 {
     protected $table = 'foto_destinasi';
     public $timestamps = false;
-    protected $guarded = [];
+    protected $guarded = ['id'];
 
     public function getUrlFotoAttribute(): ?string
     {
@@ -16,14 +16,13 @@ class FotoDestinasi extends Model
     public static function resolveImageUrl(?string $path, ?string $fallback = null): ?string
     {
         if (!$path) {
-            return null;
+            return $fallback;
         }
 
         if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
             return $path;
         }
 
-        // 1. Jika mengarah ke folder public/images/...
         if (str_starts_with($path, 'images/')) {
             if (self::isRasterImageFile(public_path($path))) {
                 return asset($path);
@@ -31,17 +30,15 @@ class FotoDestinasi extends Model
 
             $base = preg_replace('/\.(jpg|jpeg|png|webp|svg)$/i', '', $path);
 
-            // Cek jika tersedia foto raster asli dengan ekstensi lain (.webp, .jpg, .jpeg, .png)
             foreach (['webp', 'jpg', 'jpeg', 'png'] as $ext) {
                 if (self::isRasterImageFile(public_path("{$base}.{$ext}"))) {
                     return asset("{$base}.{$ext}");
                 }
             }
 
-            return null;
+            return $fallback;
         }
 
-        // 2. Jika hasil upload form (storage/app/public/...)
         if (self::isRasterImageFile(public_path('storage/' . $path))) {
             return asset('storage/' . $path);
         }
@@ -50,7 +47,7 @@ class FotoDestinasi extends Model
             return asset($path);
         }
 
-        return null;
+        return $fallback;
     }
 
     private static function isRasterImageFile(string $fullPath): bool
@@ -63,7 +60,7 @@ class FotoDestinasi extends Model
             return false;
         }
 
-        // Pastikan file berekstensi raster tidak sebenarnya berisi markup SVG placeholder
+        // Pastikan file berekstensi raster tidak sebenarnya berisi markup SVG placeholder.
         $header = @file_get_contents($fullPath, false, null, 0, 200);
         if ($header === false || stripos($header, '<svg') !== false || stripos($header, '<?xml') !== false) {
             return false;

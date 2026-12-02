@@ -28,6 +28,18 @@ class LabelController extends Controller
     {
         $destinasi = Destinasi::where('pemilik_id', Auth::id())->firstOrFail();
 
+        if ($destinasi->is_otentik_batak) {
+            return back()->with('info', 'Usaha Anda sudah terakreditasi Label Otentik Batak.');
+        }
+
+        $masihMenunggu = PengajuanOtentik::where('destinasi_id', $destinasi->id)
+            ->where('status', 'menunggu')
+            ->exists();
+
+        if ($masihMenunggu) {
+            return back()->with('info', 'Pengajuan Label Otentik Anda masih dalam peninjauan kurator.');
+        }
+
         $validated = $request->validate([
             'judul_cerita'  => 'required|string|max:255',
             'asal_usul'     => 'required|string',
@@ -36,10 +48,13 @@ class LabelController extends Controller
             'catatan'       => 'nullable|string',
         ]);
 
+        // Cocokkan berdasarkan judul agar cerita budaya per menu yang sudah ada tidak tertimpa.
         CeritaBudaya::updateOrCreate(
-            ['destinasi_id' => $destinasi->id],
             [
-                'judul'         => $validated['judul_cerita'],
+                'destinasi_id' => $destinasi->id,
+                'judul'        => $validated['judul_cerita'],
+            ],
+            [
                 'asal_usul'     => $validated['asal_usul'],
                 'makna_adat'    => $validated['makna_adat'] ?? null,
                 'istilah_lokal' => $validated['istilah_lokal'] ?? null,
