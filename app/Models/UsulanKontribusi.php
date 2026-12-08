@@ -46,9 +46,9 @@ class UsulanKontribusi extends Model
             'tambah_kedai' => 'Usulan Kedai Baru',
             'tambah_menu' => 'Penambahan Menu Makanan',
             'sunting_kedai' => 'Sunting Info Kedai (Wiki-Edit)',
-            'lengkapi_cerita' => 'Pelengkap Cerita & Istilah Adat',
-            'nominasi_otentik' => 'Nominasi Label Otentik Batak',
-            default => 'Kontribusi Komunitas',
+            'lengkapi_cerita' => 'Pelengkap Cerita & Istilah Tradisi',
+            'nominasi_otentik' => 'Ajukan Label Khas Asli',
+            default => 'Tambah Info Komunitas',
         };
     }
 }

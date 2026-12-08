@@ -10,6 +10,10 @@ class MenuDestinasi extends Model
     protected $guarded = ['id'];
     public $timestamps = false;
 
+    protected $casts = [
+        'has_auto_cerita' => 'boolean',
+    ];
+
     public function destinasi()
     {
         return $this->belongsTo(Destinasi::class, 'destinasi_id');
@@ -23,6 +27,11 @@ class MenuDestinasi extends Model
     public function hidanganPusaka()
     {
         return $this->belongsTo(HidanganPusaka::class, 'hidangan_pusaka_id');
+    }
+
+    public function ceritaBudaya()
+    {
+        return $this->hasOne(CeritaBudaya::class, 'menu_destinasi_id');
     }
 
     public function getUrlFotoAttribute(): ?string

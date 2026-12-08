@@ -25,18 +25,18 @@ class AuthController extends Controller
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
-                return back()->withErrors(['email' => 'Akun Administrator ini sedang dinonaktifkan.']);
+                return back()->withErrors(['email' => 'Akun Admin / Moderator ini sedang dinonaktifkan.']);
             }
             if (Auth::user()->role !== 'admin') {
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
-                return back()->withErrors(['email' => 'Akses ditolak. Akun ini tidak memiliki hak Administrator/Kurator.']);
+                return back()->withErrors(['email' => 'Akses ditolak. Akun ini tidak memiliki hak Admin / Moderator.']);
             }
             $request->session()->regenerate();
             return redirect()->route('admin.dashboard');
         }
 
-        return back()->withErrors(['email' => 'Kredensial administrator tidak valid.']);
+        return back()->withErrors(['email' => 'Kredensial Admin / Moderator tidak valid.']);
     }
 }

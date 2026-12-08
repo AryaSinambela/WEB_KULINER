@@ -1,37 +1,38 @@
 @extends('layouts.app')
 
-@section('title', 'Ruang Komunitas: Tanya Warga Lokal & Jurnal Cerita | Toba Kuliner')
+@section('title', 'Forum Tanya Warga & Jurnal Cerita | Toba Kuliner')
 
 @section('content')
 @php
     $topikList = ['Rekomendasi', 'Status Halal', 'Adat & Budaya', 'Hari Onan & Waktu'];
 @endphp
 
-<section class="py-4 py-lg-5 border-bottom" style="background-color: var(--toba-surface-container);">
-    <div class="container">
+<section class="hero-toba-stage">
+    @include('partials.toba-backdrop')
+    <div class="container pt-3 pb-4 py-lg-5">
         <div class="row g-3 align-items-center">
             <div class="col-lg-8">
-                <h1 class="mb-2">Ruang Interaksi Komunitas Warga Lokal &amp; Wisatawan</h1>
+                <h1 class="mb-2">Forum Tanya Warga &amp; Jurnal Cerita</h1>
                 <p class="text-muted-toba mb-0">
-                    Tempat bertanya langsung soal kondisi lapangan kedai, kepastian bahan masakan halal, tata krama adat, serta berbagi jurnal cerita pengalaman mencicipi kuliner Danau Toba.
+                    Tempat bertanya langsung soal info terkini kedai, kepastian bahan masakan halal, tradisi makan, serta berbagi jurnal cerita pengalaman mencicipi kuliner Danau Toba.
                 </p>
             </div>
             <div class="col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
                 <a href="{{ route('kontribusi.index') }}" class="btn btn-maroon">
-                    <i class="bi bi-pencil-square" aria-hidden="true"></i> Usul Menu / Sunting Kedai
+                    <i class="bi bi-pencil-square" aria-hidden="true"></i> Tambah Info
                 </a>
             </div>
         </div>
     </div>
+    <div class="ulos-seam" aria-hidden="true"></div>
 </section>
 
 <div class="container py-4 py-lg-5">
     <div class="row g-4">
-        {{-- Kolom Kiri: Tanya Warga Lokal + Form Tanya --}}
         <div class="col-lg-8">
             <div class="surface-flat p-3 p-md-4 mb-4">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                    <h2 class="h4 mb-0">Tanya Warga Lokal</h2>
+                    <h2 class="h4 mb-0">Forum Tanya Warga</h2>
                     @auth
                         <button class="btn btn-maroon btn-sm"
                                 type="button"
@@ -61,7 +62,7 @@
                     <div class="collapse mb-4 {{ $errors->hasAny(['judul', 'isi', 'topik']) ? 'show' : '' }}" id="formTanyaBaru">
                         <form action="{{ route('komunitas.tanya.store') }}" method="POST" class="surface-warm p-3 p-md-4 rounded-3">
                             @csrf
-                            <h3 class="h6 mb-3">Ajukan Pertanyaan ke Komunitas</h3>
+                            <h3 class="h6 mb-3">Ajukan Pertanyaan ke Forum</h3>
                             <div class="row g-3">
                                 <div class="col-md-8">
                                     <label for="tanya_judul" class="form-label">Judul Pertanyaan</label>
@@ -107,7 +108,6 @@
                     </div>
                 @endauth
 
-                {{-- Filter Forum --}}
                 <form method="GET" action="{{ route('komunitas.index') }}" class="row g-2 mb-4 pb-3 border-bottom">
                     <div class="col-md-4">
                         <label for="filterQ" class="form-label visually-hidden">Cari topik diskusi</label>
@@ -136,7 +136,6 @@
                     </div>
                 </form>
 
-                {{-- Daftar Diskusi --}}
                 <div class="d-flex flex-column gap-3">
                     @forelse($pertanyaans as $tanya)
                         <article class="surface-warm p-3 p-md-4 rounded-3">
@@ -197,13 +196,12 @@
                                 @endif
                             @endauth
 
-                            {{-- Daftar Jawaban --}}
                             <div class="border-top pt-3 d-flex flex-column gap-2">
                                 @forelse($tanya->jawabans as $jawab)
                                     <div class="surface-flat p-3 {{ $jawab->is_terbaik ? 'border-success' : '' }}">
                                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
                                             <span class="small fw-bold">
-                                                {{ $jawab->user->nama ?? 'Anggota Komunitas' }}
+                                                {{ $jawab->user->nama ?? 'Anggota Forum' }}
                                                 <span class="text-muted-toba fw-normal">({{ $jawab->user->tipe_penilai === 'lokal' ? 'Warga Lokal' : 'Wisatawan' }})</span>
                                             </span>
                                             @if($jawab->is_terbaik)
@@ -241,7 +239,7 @@
                                         @csrf
                                         <label for="jawab-{{ $tanya->id }}" class="visually-hidden">Tulis jawaban Anda</label>
                                         <input type="text" id="jawab-{{ $tanya->id }}" name="isi" class="form-control" required
-                                               placeholder="Bagikan pengalaman atau info lapangan Anda...">
+                                               placeholder="Bagikan pengalaman atau info terkini Anda...">
                                         <button type="submit" class="btn btn-outline-maroon flex-shrink-0">Jawab</button>
                                     </form>
                                 @endauth
@@ -260,12 +258,11 @@
                 @endif
             </div>
 
-            {{-- Jurnal Cerita Pengalaman User --}}
             <div class="surface-flat p-3 p-md-4">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <div>
                         <h2 class="h4 mb-1">Jurnal Cerita Pengalaman Kuliner</h2>
-                        <p class="small text-muted-toba mb-0">Kisah pribadi wisatawan dan warga lokal saat menyusuri rasa Kaldera Toba.</p>
+                        <p class="small text-muted-toba mb-0">Kisah pribadi wisatawan dan warga lokal saat mencicipi kuliner Danau Toba.</p>
                     </div>
                     @auth
                         <button class="btn btn-outline-maroon btn-sm"
@@ -288,7 +285,7 @@
                                            placeholder="Contoh: Hangatnya Mie Gomak Pagi Hari di Pasar Balige">
                                 </div>
                                 <div class="col-md-6">
-                                    <label for="cerita_pusaka" class="form-label">Tautkan Hidangan Pusaka (opsional)</label>
+                                    <label for="cerita_pusaka" class="form-label">Tautkan Khas Toba (opsional)</label>
                                     <select id="cerita_pusaka" name="hidangan_pusaka_id" class="form-select">
                                         <option value="">Pilih hidangan</option>
                                         @foreach($pusakas as $p)
@@ -361,20 +358,19 @@
                         </div>
                     @empty
                         <div class="col-12">
-                            <p class="small text-muted-toba mb-0">Belum ada jurnal cerita komunitas.</p>
+                            <p class="small text-muted-toba mb-0">Belum ada jurnal cerita di forum.</p>
                         </div>
                     @endforelse
                 </div>
             </div>
         </div>
 
-        {{-- Kolom Kanan: Meja Validasi Kolaboratif Sesama User --}}
         <div class="col-lg-4">
             <div class="surface-flat p-3 p-md-4 mb-4">
-                <span class="badge-otentik mb-2">Gotong Royong Data Lapangan</span>
-                <h2 class="h5 mb-2">Bantu Validasi Usulan Komunitas</h2>
+                <span class="badge-otentik mb-2">Gotong Royong Info Terkini</span>
+                <h2 class="h5 mb-2">Bantu Validasi Usulan Warga</h2>
                 <p class="small text-muted-toba mb-3">
-                    Untuk pembaruan info lapangan kedai (jam buka atau kisaran harga), cukup validasi dari 2 warga lokal/pengguna agar langsung terbit tanpa menunggu antrean panjang.
+                    Untuk pembaruan info terkini kedai (jam buka atau kisaran harga), cukup validasi dari 2 warga lokal/pengguna agar langsung terbit tanpa menunggu antrean panjang.
                 </p>
 
                 <div class="d-flex flex-column gap-3">
@@ -399,12 +395,12 @@
                             </div>
                         </div>
                     @empty
-                        <p class="small text-muted-toba mb-0">Semua usulan komunitas telah ditinjau.</p>
+                        <p class="small text-muted-toba mb-0">Semua usulan warga telah ditinjau.</p>
                     @endforelse
                 </div>
 
                 <a href="{{ route('kontribusi.index') }}" class="btn btn-maroon w-100 mt-3">
-                    Kirim Usulan atau Wiki-Edit Baru
+                    Tambah Info atau Wiki-Edit Baru
                 </a>
             </div>
         </div>

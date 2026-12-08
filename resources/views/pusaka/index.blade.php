@@ -1,6 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Ensiklopedia Hidangan Pusaka & Pencocok Rasa | Toba Kuliner')
+@section('title', 'Khas Toba & Filter Selera | Toba Kuliner')
+
+@push('styles')
+<style>
+    .img-cover-16x10 {
+        display: block;
+        max-height: 195px;
+    }
+</style>
+@endpush
 
 @section('content')
 @php
@@ -18,49 +27,53 @@
     $daftarHari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 @endphp
 
-<section class="py-4 py-lg-5 border-bottom" style="background-color: var(--toba-surface-container);">
-    <div class="container">
+<section class="hero-toba-stage">
+    @include('partials.toba-backdrop')
+    <div class="container pt-3 pb-4 py-lg-5">
         <div class="row g-4 align-items-center">
             <div class="col-lg-8">
-                <h1 class="mb-3">Atlas Hidangan Pusaka &amp; Cerita Adat Batak Kaldera Toba</h1>
+                <h1 class="mb-3">Kuliner Khas Toba &amp; Cerita Tradisi Danau Toba</h1>
                 <p class="text-muted-toba mb-0">
-                    Kenali asal-usul, tata krama adat, dan anatomi rempah tiap hidangan warisan leluhur sebelum mencari kedai penyajinya. Gunakan Pencocok Rasa di bawah untuk menyaring hidangan yang paling sesuai dengan selera Anda hari ini.
+                    Kenali asal-usul, tata krama tradisi, dan bumbu utama tiap hidangan khas sebelum mencari kedai penyajinya. Gunakan Filter Selera di bawah untuk menyaring sajian sesuai selera Anda.
                 </p>
             </div>
             <div class="col-lg-4">
-                <div class="surface-flat p-3 p-md-4 d-flex flex-column gap-2">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="small text-muted-toba fw-semibold">Koleksi Terkurasi</span>
-                        <span class="fw-bold">{{ $pusakas->count() }} Hidangan Pusaka</span>
+                <div class="rumah-bolon-card rumah-bolon-card--hero">
+                    @include('partials.rumah-bolon-frame')
+                    <div class="p-3 p-md-4 d-flex flex-column gap-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small text-muted-toba fw-semibold">Koleksi Pilihan</span>
+                            <span class="fw-bold">{{ $pusakas->count() }} Kuliner Khas Toba</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small text-muted-toba fw-semibold">Pasar Pekan Terdata</span>
+                            <span class="fw-bold">{{ $pasarOnans->count() }} Onan Mingguan</span>
+                        </div>
+                        @auth
+                            <a href="{{ route('profil.paspor') }}" class="btn btn-maroon btn-sm mt-2">
+                                <i class="bi bi-journal-bookmark" aria-hidden="true"></i>
+                                Buka Daftar Cicip ({{ count($jejakSayaIds) }}/{{ $pusakas->count() }})
+                            </a>
+                        @else
+                            <a href="{{ route('login') }}" class="btn btn-outline-maroon btn-sm mt-2">
+                                <i class="bi bi-journal-bookmark" aria-hidden="true"></i>
+                                Masuk untuk Tandai Daftar Cicip
+                            </a>
+                        @endauth
                     </div>
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="small text-muted-toba fw-semibold">Pasar Pekan Terdata</span>
-                        <span class="fw-bold">{{ $pasarOnans->count() }} Onan Mingguan</span>
-                    </div>
-                    @auth
-                        <a href="{{ route('profil.paspor') }}" class="btn btn-maroon btn-sm mt-2">
-                            <i class="bi bi-journal-bookmark" aria-hidden="true"></i>
-                            Buka Paspor Jejak Rasa ({{ count($jejakSayaIds) }}/{{ $pusakas->count() }})
-                        </a>
-                    @else
-                        <a href="{{ route('login') }}" class="btn btn-outline-maroon btn-sm mt-2">
-                            <i class="bi bi-journal-bookmark" aria-hidden="true"></i>
-                            Masuk untuk Tandai Paspor Rasa
-                        </a>
-                    @endauth
                 </div>
             </div>
         </div>
     </div>
+    <div class="ulos-seam" aria-hidden="true"></div>
 </section>
 
-{{-- Fitur Interaktif 1: Pencocok Rasa Toba --}}
 <section class="py-4 py-lg-5">
     <div class="container">
-        <div class="surface-flat p-3 p-md-4 mb-5">
+        <div class="surface-search p-3 p-md-4 mb-5">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom">
                 <div>
-                    <h2 class="h4 mb-1">Pencocok Rasa Toba Interaktif</h2>
+                    <h2 class="h4 mb-1">Filter Selera Toba Interaktif</h2>
                     <p class="small text-muted-toba mb-0">Pilih preferensi kehalalan, toleransi getar andaliman, karakter sajian, dan waktu makan Anda.</p>
                 </div>
                 <button type="button" id="resetMatcherBtn" class="btn btn-subtle btn-sm align-self-start">
@@ -101,7 +114,7 @@
                     <select id="filterWaktu" class="form-select matcher-control">
                         <option value="semua">Semua Waktu Makan</option>
                         @foreach($waktuMap as $val => $label)
-                            <option value="{{ $val }}" {{ $waktuAktif === $val ? '' : '' }}>{{ $label }}</option>
+                            <option value="{{ $val }}">{{ $label }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -109,12 +122,12 @@
 
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top">
                 <p id="matcherCounter" class="small fw-semibold mb-0">
-                    Menampilkan <span id="matcherCountNum">{{ $pusakas->count() }}</span> dari {{ $pusakas->count() }} hidangan pusaka.
+                    Menampilkan <span id="matcherCountNum">{{ $pusakas->count() }}</span> dari {{ $pusakas->count() }} kuliner khas Toba.
                 </p>
                 <div class="d-flex flex-wrap gap-2">
                     @foreach($waktuMap as $wKey => $wLabel)
                         <button type="button"
-                                class="chip-toba js-quick-waktu {{ $waktuAktif === $wKey ? '' : '' }}"
+                                class="chip-toba js-quick-waktu"
                                 data-waktu="{{ $wKey }}">
                             <i class="bi bi-clock" aria-hidden="true"></i> {{ ucfirst($wKey) }}
                         </button>
@@ -123,7 +136,6 @@
             </div>
         </div>
 
-        {{-- Daftar Hidangan Pusaka + Bedah Anatomi Rempah --}}
         <div id="pusakaGrid" class="row g-4">
             @forelse($pusakas as $item)
                 @php
@@ -136,28 +148,26 @@
                      data-karakter="{{ $item->karakter_rasa }}"
                      data-waktu="{{ $item->waktu_terbaik }}">
                     <article class="card-toba card-interactive h-100 d-flex flex-column">
-                        <div class="position-relative">
-                            @if($item->url_foto)
-                                <img src="{{ $item->url_foto }}"
-                                     alt="{{ $item->nama }}"
-                                     class="img-cover-16x10"
-                                     width="640"
-                                     height="400"
-                                     loading="lazy">
-                            @else
-                                <div class="img-cover-16x10 d-flex flex-column align-items-center justify-content-center p-3 text-center">
-                                    <i class="bi bi-journal-richtext fs-3 text-maroon mb-1" aria-hidden="true"></i>
-                                    <span class="small text-muted-toba">Ilustrasi hidangan pusaka</span>
-                                </div>
-                            @endif
-                            <div class="position-absolute top-0 start-0 p-2 d-flex flex-wrap gap-1">
-                                <span class="{{ $item->badge_halal_class }}">{{ $item->label_halal }}</span>
+                        @if($item->url_foto)
+                            <img src="{{ $item->url_foto }}"
+                                 alt="{{ $item->nama }}"
+                                 class="img-cover-16x10"
+                                 width="480"
+                                 height="195"
+                                 loading="lazy">
+                        @else
+                            <div class="img-cover-16x10 d-flex flex-column align-items-center justify-content-center p-3 text-center">
+                                <i class="bi bi-journal-richtext fs-3 text-maroon mb-1" aria-hidden="true"></i>
+                                <span class="small text-muted-toba">Ilustrasi kuliner khas Toba</span>
                             </div>
-                        </div>
+                        @endif
 
                         <div class="p-3 p-md-4 d-flex flex-column flex-grow-1">
-                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                                <span class="badge-otentik">{{ $item->label_andaliman }}</span>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="{{ $item->badge_halal_class }}">{{ $item->label_halal }}</span>
+                                    <span class="badge-otentik">{{ $item->label_andaliman }}</span>
+                                </div>
                                 <span class="small text-muted-toba fw-semibold">Rp {{ number_format($item->kisaran_harga, 0, ',', '.') }}</span>
                             </div>
 
@@ -167,28 +177,27 @@
                                 </a>
                             </h3>
                             <p class="small fw-semibold text-maroon mb-2">{{ $item->subjudul }}</p>
-                            <p class="small text-muted-toba mb-3">{{ \Illuminate\Support\Str::limit($item->asal_usul, 145) }}</p>
+                            <p class="small text-muted-toba mb-3">{{ \Illuminate\Support\Str::limit($item->asal_usul, 105) }}</p>
 
                             @if(count($rempahList) > 0)
-                                <div class="surface-warm p-2 rounded-3 mb-3">
-                                    <span class="d-block fw-bold mb-2" style="font-size: 0.78rem;">Bedah Rempah &amp; Bahan Inti (klik untuk detail):</span>
-                                    <div class="d-flex flex-wrap gap-1">
+                                <div class="pt-3 border-top mb-3">
+                                    <span class="d-block fw-semibold small mb-2">Bumbu Utama (pilih untuk baca peran):</span>
+                                    <div class="d-flex flex-wrap gap-2">
                                         @foreach($rempahList as $idx => $rempah)
                                             @php
                                                 $detailRempah = trim(($rempah['peran'] ?? '') . '. ' . ($rempah['rasa'] ?? '') . (!empty($rempah['adat']) ? ' Makna adat: ' . $rempah['adat'] : ''));
                                             @endphp
                                             <button type="button"
-                                                    class="btn btn-subtle btn-sm js-rempah-btn"
-                                                    style="min-height: 36px; font-size: 0.78rem;"
-                                                    data-nama="{{ $rempah['nama'] ?? 'Rempah Lokal' }}"
+                                                    class="btn btn-subtle btn-sm chip-rempah js-rempah-btn"
+                                                    data-nama="{{ $rempah['nama'] ?? 'Bumbu Lokal' }}"
                                                     data-fungsi="{{ $detailRempah ?: 'Pembentuk karakter rasa khas Danau Toba.' }}"
                                                     data-target="rempah-info-{{ $item->id }}">
-                                                {{ $rempah['nama'] ?? 'Rempah' }}
+                                                {{ $rempah['nama'] ?? 'Bumbu' }}
                                             </button>
                                         @endforeach
                                     </div>
                                     <p id="rempah-info-{{ $item->id }}" class="small text-muted-toba mt-2 mb-0" style="min-height: 1.4rem;">
-                                        Pilih salah satu bahan di atas untuk membaca fungsinya pada resep ini.
+                                        Pilih salah satu bumbu di atas untuk membaca fungsinya pada resep ini.
                                     </p>
                                 </div>
                             @endif
@@ -213,35 +222,32 @@
             @empty
                 <div class="col-12">
                     <div class="surface-flat p-5 text-center">
-                        <p class="fw-bold mb-1">Belum ada data Hidangan Pusaka.</p>
-                        <p class="small text-muted-toba mb-0">Dewan Kurator sedang menyiapkan entri warisan gastronomi kawasan Toba.</p>
+                        <p class="fw-bold mb-1">Belum ada data Kuliner Khas Toba.</p>
+                        <p class="small text-muted-toba mb-0">Admin / Moderator sedang menyiapkan daftar kuliner khas kawasan Toba.</p>
                     </div>
                 </div>
             @endforelse
         </div>
 
         <div id="matcherEmptyState" class="surface-flat p-4 p-md-5 text-center mt-4 d-none">
-            <h3 class="h5 mb-2">Belum ada hidangan pusaka yang cocok persis dengan kombinasi filter ini</h3>
+            <h3 class="h5 mb-2">Belum ada kuliner khas Toba yang cocok persis dengan kombinasi filter ini</h3>
             <p class="small text-muted-toba mb-3">Coba longgarkan salah satu pilihan, misalnya level getar andaliman atau waktu santap.</p>
-            <button type="button" id="resetMatcherEmptyBtn" class="btn btn-maroon btn-sm">Tampilkan Semua Hidangan Pusaka</button>
+            <button type="button" id="resetMatcherEmptyBtn" class="btn btn-maroon btn-sm">Tampilkan Semua Khas Toba</button>
         </div>
     </div>
 </section>
 
-{{-- Kalender Hari Onan & Jadwal Pasar Pekan Kaldera Toba --}}
-<section class="py-4 py-lg-5 border-top" style="background-color: var(--toba-surface-container);">
+<div class="container">
+    @include('partials.gorga-divider', ['spacingClass' => 'my-1'])
+</div>
+
+<section class="py-4 py-lg-5">
     <div class="container">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
-            <div>
-                <span class="badge-otentik mb-2">
-                    <i class="bi bi-calendar-week" aria-hidden="true"></i>
-                    Radar Pasar Tradisional (Hari Onan)
-                </span>
-                <h2 class="h3 mb-1">Kalender Pekan Onan 7 Kabupaten Danau Toba</h2>
-                <p class="small text-muted-toba mb-0">
-                    Banyak hidangan pagi seperti Ombus-ombus hangat dan Ikan Asap Tradisional paling segar ditemukan saat hari pekan (<em>Onan</em>) berlangsung.
-                </p>
-            </div>
+        <div class="mb-4">
+            <h2 class="h3 mb-1">Jadwal Pasar Pekan (Onan) 7 Kabupaten Danau Toba</h2>
+            <p class="small text-muted-toba mb-0">
+                Banyak hidangan pagi seperti Ombus-ombus hangat dan Ikan Asap Tradisional paling segar ditemukan saat hari pekan (<em>Onan</em>) berlangsung.
+            </p>
         </div>
 
         <div class="d-flex flex-wrap gap-2 mb-4" role="group" aria-label="Pilih hari pekan Onan">
@@ -278,7 +284,7 @@
                 </div>
             @empty
                 <div class="col-12">
-                    <div class="surface-flat p-4 text-center">Jadwal Pasar Onan belum tersedia.</div>
+                    <div class="surface-flat p-4 text-center">Jadwal Pasar Pekan (Onan) belum tersedia.</div>
                 </div>
             @endforelse
         </div>

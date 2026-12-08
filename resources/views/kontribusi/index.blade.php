@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pusat Kontribusi & Wiki-Edit Komunitas | Toba Kuliner')
+@section('title', 'Tambah Info & Wiki-Edit | Toba Kuliner')
 
 @section('content')
 @php
@@ -14,23 +14,23 @@
 
     <div class="row g-4 align-items-center mb-4">
         <div class="col-lg-8">
-            <h1 class="mb-2">Kirim Kontribusi &amp; Sunting Info Kuliner</h1>
+            <h1 class="mb-2">Tambah Info &amp; Sunting Data Kuliner</h1>
             <p class="text-muted-toba mb-0">
-                Pengguna mengusulkan menu baru, kedai baru, nominasi Otentik Batak, atau pelengkap cerita adat untuk disetujui Kurator. Untuk pembaruan lapangan ringan (jam buka &amp; kisaran harga), kontributor <strong>Penjaga Rasa</strong> atau usulan dengan 2 validasi warga lokal dapat langsung tayang.
+                Pengguna dapat menambah menu baru, kedai baru, mengajukan Label Khas Asli, atau melengkapi cerita tradisi untuk ditinjau Admin / Moderator. Untuk pembaruan ringan (jam buka &amp; kisaran harga), <strong>Kontributor Aktif</strong> atau usulan dengan 2 validasi warga lokal dapat langsung tayang.
             </p>
         </div>
         <div class="col-lg-4">
             <div class="surface-flat p-3 p-md-4">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="small fw-semibold text-muted-toba">Pangkat Kontributor Anda</span>
+                    <span class="small fw-semibold text-muted-toba">Status Kontributor Anda</span>
                     <span class="badge-otentik">{{ $user->label_pangkat }}</span>
                 </div>
-                <p class="small mb-1"><strong>{{ $poin }} kontribusi disetujui</strong></p>
+                <p class="small mb-1"><strong>{{ $poin }} info disetujui</strong></p>
                 <p class="small text-muted-toba mb-0">
                     @if($user->isPenjagaRasa())
-                        Suntingan info kedai (Wiki-Edit) Anda langsung diterapkan ke halaman kedai disertai jejak riwayat suntingan.
+                        Suntingan info kedai (Wiki-Edit) Anda langsung diterapkan ke halaman kedai disertai riwayat suntingan.
                     @else
-                        Kumpulkan {{ $butuhPoin }} kontribusi disetujui lagi untuk membuka hak Wiki-Edit langsung (Penjaga Rasa).
+                        Kumpulkan {{ $butuhPoin }} info disetujui lagi untuk membuka hak Wiki-Edit langsung (Kontributor Aktif).
                     @endif
                 </p>
             </div>
@@ -49,10 +49,9 @@
     @endif
 
     <div class="row g-4">
-        {{-- Form Kontribusi Bertab --}}
         <div class="col-lg-7">
             <div class="surface-flat p-3 p-md-4">
-                <h2 class="h5 mb-3">1. Pilih Jenis Kontribusi</h2>
+                <h2 class="h5 mb-3">1. Pilih Jenis Info</h2>
 
                 <ul class="nav nav-pills gap-2 mb-4" id="tabKontribusi" role="tablist">
                     <li class="nav-item" role="presentation">
@@ -76,19 +75,18 @@
                     <li class="nav-item" role="presentation">
                         <button class="chip-toba {{ $presetTab === 'lengkapi_cerita' ? 'active' : '' }}"
                                 id="tab-cerita-btn" data-bs-toggle="pill" data-bs-target="#pane-cerita" type="button" role="tab">
-                            Lengkapi Cerita Pusaka
+                            Lengkapi Cerita Khas Toba
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="chip-toba {{ $presetTab === 'nominasi_otentik' ? 'active' : '' }}"
                                 id="tab-otentik-btn" data-bs-toggle="pill" data-bs-target="#pane-otentik" type="button" role="tab">
-                            Nominasi Otentik
+                            Ajukan Label Khas Asli
                         </button>
                     </li>
                 </ul>
 
                 <div class="tab-content">
-                    {{-- Tab 1: Tambah Menu Makanan --}}
                     <div class="tab-pane fade {{ $presetTab === 'tambah_menu' ? 'show active' : '' }}" id="pane-menu" role="tabpanel">
                         <form action="{{ route('kontribusi.store') }}" method="POST" enctype="multipart/form-data">
                             @csrf
@@ -114,7 +112,7 @@
                                     <input type="number" id="menu_harga" name="harga" value="{{ old('harga') }}" class="form-control" min="0" required placeholder="35000">
                                 </div>
                                 <div class="col-md-6">
-                                    <label for="menu_pusaka" class="form-label">Kaitkan ke Hidangan Pusaka (opsional)</label>
+                                    <label for="menu_pusaka" class="form-label">Kaitkan ke Khas Toba (opsional)</label>
                                     <select id="menu_pusaka" name="hidangan_pusaka_id" class="form-select">
                                         <option value="">Tidak ditautkan / menu khas kedai</option>
                                         @foreach($pusakas as $p)
@@ -134,18 +132,27 @@
                                               placeholder="Jelaskan komponen bumbu, porsi, serta status kehalalannya.">{{ old('deskripsi_menu') }}</textarea>
                                 </div>
                                 <div class="col-12">
-                                    <label for="menu_cerita" class="form-label">Catatan Asal-Usul / Tradisi Lokal (opsional untuk Kurator)</label>
+                                    <label for="menu_cerita" class="form-label">Catatan Asal-Usul / Tradisi Lokal (opsional untuk Admin / Moderator)</label>
                                     <textarea id="menu_cerita" name="cerita_opsional" rows="2" class="form-control"
-                                              placeholder="Informasi tambahan seputar sejarah menu di kedai ini untuk ditinjau Kurator.">{{ old('cerita_opsional') }}</textarea>
+                                              placeholder="Informasi tambahan seputar sejarah dan makna adat menu di kedai ini.">{{ old('cerita_opsional') }}</textarea>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="menu_waktu_sajian" class="form-label">Biasanya Dimasak Kapan (opsional)</label>
+                                    <input type="text" id="menu_waktu_sajian" name="waktu_sajian_opsional" value="{{ old('waktu_sajian_opsional') }}" class="form-control"
+                                           placeholder="Mis. Sarapan pasar Onan atau acara pesta adat">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="menu_profil_rasa" class="form-label">Gambaran Rasa (opsional)</label>
+                                    <input type="text" id="menu_profil_rasa" name="profil_rasa_opsional" value="{{ old('profil_rasa_opsional') }}" class="form-control"
+                                           placeholder="Mis. Gurih santan kunyit dengan getar andaliman">
                                 </div>
                                 <div class="col-12">
-                                    <button type="submit" class="btn btn-maroon">Kirim Usulan Menu ke Kurator</button>
+                                    <button type="submit" class="btn btn-maroon">Kirim Usulan Menu ke Admin / Moderator</button>
                                 </div>
                             </div>
                         </form>
                     </div>
 
-                    {{-- Tab 2: Usul Kedai Baru --}}
                     <div class="tab-pane fade {{ $presetTab === 'tambah_kedai' ? 'show active' : '' }}" id="pane-kedai" role="tabpanel">
                         <form action="{{ route('kontribusi.store') }}" method="POST">
                             @csrf
@@ -183,19 +190,19 @@
                                     <label for="kedai_alamat" class="form-label">Alamat atau Patokan Lokasi</label>
                                     <input type="text" id="kedai_alamat" name="alamat" value="{{ old('alamat') }}" class="form-control" required placeholder="Contoh: Jalan Sisingamangaraja dekat Pasar Onan Balige">
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-6 col-md-3">
                                     <label for="kedai_hmin" class="form-label">Harga Min (Rp)</label>
                                     <input type="number" id="kedai_hmin" name="harga_min" class="form-control" min="0" value="{{ old('harga_min', 15000) }}">
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-6 col-md-3">
                                     <label for="kedai_hmax" class="form-label">Harga Max (Rp)</label>
                                     <input type="number" id="kedai_hmax" name="harga_max" class="form-control" min="0" value="{{ old('harga_max', 40000) }}">
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-6 col-md-3">
                                     <label for="kedai_buka" class="form-label">Jam Buka</label>
                                     <input type="time" id="kedai_buka" name="jam_buka" class="form-control" value="{{ old('jam_buka', '08:00') }}">
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-6 col-md-3">
                                     <label for="kedai_tutup" class="form-label">Jam Tutup</label>
                                     <input type="time" id="kedai_tutup" name="jam_tutup" class="form-control" value="{{ old('jam_tutup', '20:00') }}">
                                 </div>
@@ -219,7 +226,6 @@
                         </form>
                     </div>
 
-                    {{-- Tab 3: Wiki-Edit Info Kedai --}}
                     <div class="tab-pane fade {{ $presetTab === 'sunting_kedai' ? 'show active' : '' }}" id="pane-sunting" role="tabpanel">
                         <form action="{{ route('kontribusi.store') }}" method="POST">
                             @csrf
@@ -270,14 +276,13 @@
                         </form>
                     </div>
 
-                    {{-- Tab 4: Lengkapi Cerita Pusaka --}}
                     <div class="tab-pane fade {{ $presetTab === 'lengkapi_cerita' ? 'show active' : '' }}" id="pane-cerita" role="tabpanel">
                         <form action="{{ route('kontribusi.store') }}" method="POST">
                             @csrf
                             <input type="hidden" name="jenis" value="lengkapi_cerita">
                             <div class="row g-3">
                                 <div class="col-12">
-                                    <label for="cerita_pusaka_id" class="form-label">Pilih Hidangan Pusaka</label>
+                                    <label for="cerita_pusaka_id" class="form-label">Pilih Kuliner Khas Toba</label>
                                     <select id="cerita_pusaka_id" name="hidangan_pusaka_id" class="form-select" required>
                                         <option value="">Pilih hidangan</option>
                                         @foreach($pusakas as $p)
@@ -288,14 +293,14 @@
                                     </select>
                                 </div>
                                 <div class="col-12">
-                                    <label for="cerita_judul_tambahan" class="form-label">Sub-Etno / Judul Variasi Cerita Daerah</label>
+                                    <label for="cerita_judul_tambahan" class="form-label">Judul Variasi Cerita Daerah</label>
                                     <input type="text" id="cerita_judul_tambahan" name="judul_tambahan" class="form-control" required
                                            placeholder="Contoh: Variasi Bawang Batak pada Arsik di Humbang Hasundutan">
                                 </div>
                                 <div class="col-12">
-                                    <label for="cerita_isi_tambahan" class="form-label">Narasi Budaya / Teknik Tradisional</label>
+                                    <label for="cerita_isi_tambahan" class="form-label">Cerita Tradisi / Teknik Masak Lokal</label>
                                     <textarea id="cerita_isi_tambahan" name="isi_cerita" rows="3" class="form-control" required
-                                              placeholder="Tuliskan cerita daerah, bahan khas lokal, atau filosofi penyajian menurut tradisi kampung Anda."></textarea>
+                                              placeholder="Tuliskan cerita daerah, bahan khas lokal, atau kebiasaan penyajian di kampung Anda."></textarea>
                                 </div>
                                 <div class="col-12">
                                     <label for="cerita_istilah_baru" class="form-label">Istilah Bahasa Daerah Tambahan (opsional)</label>
@@ -303,20 +308,19 @@
                                            placeholder="Contoh: Rias (kecombrang), Haramot (asam potong tradisional)">
                                 </div>
                                 <div class="col-12">
-                                    <button type="submit" class="btn btn-maroon">Kirim Pelengkap Cerita ke Dewan Kurator</button>
+                                    <button type="submit" class="btn btn-maroon">Kirim Pelengkap Cerita ke Admin / Moderator</button>
                                 </div>
                             </div>
                         </form>
                     </div>
 
-                    {{-- Tab 5: Nominasi Label Otentik --}}
                     <div class="tab-pane fade {{ $presetTab === 'nominasi_otentik' ? 'show active' : '' }}" id="pane-otentik" role="tabpanel">
                         <form action="{{ route('kontribusi.store') }}" method="POST">
                             @csrf
                             <input type="hidden" name="jenis" value="nominasi_otentik">
                             <div class="row g-3">
                                 <div class="col-12">
-                                    <label for="nom_destinasi" class="form-label">Kedai yang Dinominasikan</label>
+                                    <label for="nom_destinasi" class="form-label">Kedai yang Diajukan</label>
                                     <select id="nom_destinasi" name="destinasi_id" class="form-select" required>
                                         <option value="">Pilih kedai</option>
                                         @foreach($destinasis as $d)
@@ -327,17 +331,17 @@
                                     </select>
                                 </div>
                                 <div class="col-12">
-                                    <label for="nom_rempah" class="form-label">Rempah &amp; Cara Olah Otentik yang Digunakan</label>
+                                    <label for="nom_rempah" class="form-label">Bumbu Utama &amp; Cara Olah Asli yang Digunakan</label>
                                     <input type="text" id="nom_rempah" name="rempah_utama" class="form-control" required
                                            placeholder="Contoh: Menggunakan andaliman segar, asam cikala, dan tungku kayu.">
                                 </div>
                                 <div class="col-12">
-                                    <label for="nom_alasan" class="form-label">Alasan Pengajuan ke Dewan Kurator</label>
+                                    <label for="nom_alasan" class="form-label">Alasan Pengajuan ke Admin / Moderator</label>
                                     <textarea id="nom_alasan" name="alasan_otentik" rows="3" class="form-control" required
-                                              placeholder="Ceritakan alasan resep kedai ini layak menyandang Label Otentik Batak Toba."></textarea>
+                                              placeholder="Ceritakan alasan resep kedai ini layak menyandang Label Khas Asli."></textarea>
                                 </div>
                                 <div class="col-12">
-                                    <button type="submit" class="btn btn-maroon">Ajukan Nominasi ke Kurator</button>
+                                    <button type="submit" class="btn btn-maroon">Ajukan Label Khas Asli</button>
                                 </div>
                             </div>
                         </form>
@@ -346,10 +350,9 @@
             </div>
         </div>
 
-        {{-- Kolom Kanan: Riwayat Kontribusi Saya (Edit & Hapus) --}}
         <div class="col-lg-5">
             <div class="surface-flat p-3 p-md-4 mb-4">
-                <h2 class="h5 mb-3">2. Riwayat Kontribusi Saya</h2>
+                <h2 class="h5 mb-3">2. Riwayat Info Saya</h2>
                 <div class="d-flex flex-column gap-3">
                     @forelse($usulanSaya as $item)
                         <div class="surface-warm p-3 rounded-3">
@@ -361,7 +364,7 @@
                             <p class="small text-muted-toba mb-2">{{ \Illuminate\Support\Str::limit($item->ringkasan, 110) }}</p>
                             @if($item->catatan_admin)
                                 <div class="story-callout py-2 px-3 mb-2">
-                                    <span class="small"><strong>Kurator:</strong> {{ $item->catatan_admin }}</span>
+                                    <span class="small"><strong>Admin / Moderator:</strong> {{ $item->catatan_admin }}</span>
                                 </div>
                             @endif
 
@@ -377,14 +380,14 @@
                             @endif
                         </div>
                     @empty
-                        <p class="small text-muted-toba mb-0">Anda belum mengirim usulan kontribusi. Gunakan form di sebelah kiri untuk mulai berkontribusi.</p>
+                        <p class="small text-muted-toba mb-0">Anda belum mengirim usulan info. Gunakan formulir di sebelah kiri untuk mulai berbagi info.</p>
                     @endforelse
                 </div>
             </div>
 
             <div class="surface-flat p-3 p-md-4">
                 <h2 class="h5 mb-2">3. Bantu Validasi Usulan Sesama Pengguna</h2>
-                <p class="small text-muted-toba mb-3">Konfirmasi kebenaran data lapangan agar usulan rekan komunitas cepat terverifikasi.</p>
+                <p class="small text-muted-toba mb-3">Konfirmasi kebenaran info terkini agar usulan rekan pengguna cepat terverifikasi.</p>
                 <div class="d-flex flex-column gap-2">
                     @forelse($antreanKomunitas as $lain)
                         <div class="surface-warm p-3 rounded-3">

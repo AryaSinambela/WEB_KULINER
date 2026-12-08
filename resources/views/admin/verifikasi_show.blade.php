@@ -31,6 +31,17 @@
         </div>
     </div>
 
+    @if($errors->any())
+        <div class="alert alert-danger rounded-3 mb-4" role="alert">
+            <strong>Periksa kembali isian Anda:</strong>
+            <ul class="mb-0 mt-1 small">
+                @foreach($errors->all() as $err)
+                    <li>{{ $err }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <div class="row g-4">
         <div class="col-lg-7">
             <div class="surface-flat p-4 mb-4">
@@ -77,7 +88,7 @@
                         <input type="number" id="admMenuHarga" name="harga" class="form-control" min="0" required>
                     </div>
                     <div class="col-12">
-                        <label for="admMenuPusaka" class="form-label">Tautkan ke Hidangan Pusaka (opsional)</label>
+                        <label for="admMenuPusaka" class="form-label">Tautkan ke Khas Toba (opsional)</label>
                         <select id="admMenuPusaka" name="hidangan_pusaka_id" class="form-select">
                             <option value="">Tidak ditautkan</option>
                             @foreach($pusakas as $p)
@@ -90,32 +101,196 @@
                         <input type="text" id="admMenuDesc" name="deskripsi" class="form-control">
                     </div>
                     <div class="col-md-6">
-                        <label for="admMenuAsal" class="form-label">Cerita Asal-Usul (opsional)</label>
-                        <textarea id="admMenuAsal" name="asal_usul" rows="2" class="form-control"></textarea>
+                        <label for="admMenuAsal" class="form-label">Asal-Usul Makanan (opsional)</label>
+                        <textarea id="admMenuAsal" name="asal_usul" rows="2" class="form-control" placeholder="Cerita lahirnya sajian ini..."></textarea>
                     </div>
                     <div class="col-md-6">
-                        <label for="admMenuAdat" class="form-label">Makna Adat (opsional)</label>
-                        <textarea id="admMenuAdat" name="makna_adat" rows="2" class="form-control"></textarea>
+                        <label for="admMenuWaktu" class="form-label">Biasanya Dimasak &amp; Digunakan Kapan (opsional)</label>
+                        <textarea id="admMenuWaktu" name="waktu_sajian" rows="2" class="form-control" placeholder="Mis. sarapan pasar Onan atau acara pesta adat..."></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="admMenuRasa" class="form-label">Bagaimana Rasanya (opsional)</label>
+                        <textarea id="admMenuRasa" name="profil_rasa" rows="2" class="form-control" placeholder="Cita rasa, tekstur, aroma rempah..."></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="admMenuAdat" class="form-label">Makna &amp; Tata Adat (opsional)</label>
+                        <textarea id="admMenuAdat" name="makna_adat" rows="2" class="form-control" placeholder="Makna budaya bila digunakan dalam adat Batak..."></textarea>
                     </div>
                     <div class="col-12">
-                        <button type="submit" class="btn btn-maroon btn-sm">Simpan Menu &amp; Narasi Budaya</button>
+                        <label for="admMenuIstilah" class="form-label">Istilah Lokal (opsional)</label>
+                        <input type="text" id="admMenuIstilah" name="istilah_lokal" class="form-control" placeholder="Mis. Gomak, Dekke Sitiotio, Unte Jungga">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-maroon btn-sm">Simpan Menu &amp; Cerita Budaya</button>
                     </div>
                 </form>
             </div>
 
-            <div class="surface-flat p-4">
-                <h2 class="h5 mb-3">Menu &amp; Cerita Terpasang ({{ $destinasi->menus->count() }})</h2>
+            <div class="surface-flat p-4 mb-4">
+                <h2 class="h5 mb-3">Menu Terpasang ({{ $destinasi->menus->count() }})</h2>
                 @forelse($destinasi->menus as $m)
                     <div class="surface-warm p-3 rounded-3 mb-2 small">
                         <div class="d-flex justify-content-between mb-1">
                             <strong>{{ $m->nama_menu }}</strong>
                             <span>Rp {{ number_format($m->harga, 0, ',', '.') }}</span>
                         </div>
-                        <p class="text-muted-toba mb-0">{{ $m->deskripsi }}</p>
+                        <p class="text-muted-toba mb-1">{{ $m->deskripsi }}</p>
+                        @if($m->ceritaBudaya)
+                            <span class="badge-otentik">Memiliki cerita khusus: {{ \Illuminate\Support\Str::limit($m->ceritaBudaya->judul, 48) }}</span>
+                        @endif
                     </div>
                 @empty
                     <p class="small text-muted-toba mb-0">Belum ada menu tercatat pada kedai ini.</p>
                 @endforelse
+            </div>
+
+            {{-- Kelola & Sunting Cerita Budaya Kedai --}}
+            <div class="surface-flat p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h2 class="h5 mb-0">Kelola Cerita Makanan &amp; Adat ({{ $destinasi->ceritaBudaya->count() }})</h2>
+                        <p class="small text-muted-toba mb-0">Tambahkan atau perbarui cerita asal-usul, waktu masak, rasa, dan makna adat untuk menu di kedai ini.</p>
+                    </div>
+                    <button type="button" class="btn btn-outline-maroon btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambahCeritaKedai">
+                        + Tambah Cerita Makanan
+                    </button>
+                </div>
+
+                @forelse($destinasi->ceritaBudaya as $cerita)
+                    <div class="surface-warm p-3 rounded-3 mb-3 small">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                            <div>
+                                <strong class="d-block">{{ $cerita->judul }}</strong>
+                                @if($cerita->menuDestinasi)
+                                    <span class="text-muted-toba">Menu terkait: {{ $cerita->menuDestinasi->nama_menu }}</span>
+                                @endif
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button type="button" class="btn btn-outline-maroon btn-sm" data-bs-toggle="modal" data-bs-target="#modalEditCerita-{{ $cerita->id }}">
+                                    Sunting
+                                </button>
+                                <form action="{{ route('admin.cerita-budaya.destroy', $cerita->id) }}" method="POST" onsubmit="return confirm('Hapus catatan cerita budaya ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-subtle btn-sm text-danger">Hapus</button>
+                                </form>
+                            </div>
+                        </div>
+                        <p class="mb-1"><strong>Asal-Usul:</strong> {{ \Illuminate\Support\Str::limit($cerita->asal_usul, 140) }}</p>
+                        @if($cerita->waktu_sajian)
+                            <p class="mb-1"><strong>Waktu Saji:</strong> {{ \Illuminate\Support\Str::limit($cerita->waktu_sajian, 120) }}</p>
+                        @endif
+                        @if($cerita->profil_rasa)
+                            <p class="mb-1"><strong>Cita Rasa:</strong> {{ \Illuminate\Support\Str::limit($cerita->profil_rasa, 120) }}</p>
+                        @endif
+                        <p class="mb-0"><strong>Makna Adat:</strong> {{ \Illuminate\Support\Str::limit($cerita->makna_adat, 140) }}</p>
+                    </div>
+
+                    <div class="modal fade" id="modalEditCerita-{{ $cerita->id }}" tabindex="-1" aria-labelledby="modalEditCeritaLabel-{{ $cerita->id }}" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered modal-lg">
+                            <form action="{{ route('admin.cerita-budaya.update', $cerita->id) }}" method="POST" class="modal-content">
+                                @csrf
+                                @method('PUT')
+                                <div class="modal-header">
+                                    <h3 class="modal-title h5" id="modalEditCeritaLabel-{{ $cerita->id }}">Sunting Cerita Makanan</h3>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
+                                </div>
+                                <div class="modal-body row g-3">
+                                    <div class="col-md-5">
+                                        <label for="editCeritaMenu-{{ $cerita->id }}" class="form-label">Tautkan ke Menu (opsional)</label>
+                                        <select id="editCeritaMenu-{{ $cerita->id }}" name="menu_destinasi_id" class="form-select">
+                                            <option value="">Cerita umum kedai</option>
+                                            @foreach($destinasi->menus as $m)
+                                                <option value="{{ $m->id }}" {{ (int) $cerita->menu_destinasi_id === (int) $m->id ? 'selected' : '' }}>
+                                                    {{ $m->nama_menu }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-7">
+                                        <label for="editCeritaJudul-{{ $cerita->id }}" class="form-label">Judul Cerita</label>
+                                        <input type="text" id="editCeritaJudul-{{ $cerita->id }}" name="judul" class="form-control" value="{{ $cerita->judul }}" required>
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="editCeritaAsal-{{ $cerita->id }}" class="form-label">Asal-Usul Makanan</label>
+                                        <textarea id="editCeritaAsal-{{ $cerita->id }}" name="asal_usul" rows="3" class="form-control" required>{{ $cerita->asal_usul }}</textarea>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="editCeritaWaktu-{{ $cerita->id }}" class="form-label">Biasanya Dimasak &amp; Digunakan Kapan</label>
+                                        <textarea id="editCeritaWaktu-{{ $cerita->id }}" name="waktu_sajian" rows="3" class="form-control">{{ $cerita->waktu_sajian }}</textarea>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="editCeritaRasa-{{ $cerita->id }}" class="form-label">Bagaimana Rasanya</label>
+                                        <textarea id="editCeritaRasa-{{ $cerita->id }}" name="profil_rasa" rows="3" class="form-control">{{ $cerita->profil_rasa }}</textarea>
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="editCeritaAdat-{{ $cerita->id }}" class="form-label">Tata Adat &amp; Filosofi Jika Digunakan</label>
+                                        <textarea id="editCeritaAdat-{{ $cerita->id }}" name="makna_adat" rows="3" class="form-control" required>{{ $cerita->makna_adat }}</textarea>
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="editCeritaIstilah-{{ $cerita->id }}" class="form-label">Istilah Lokal (opsional)</label>
+                                        <input type="text" id="editCeritaIstilah-{{ $cerita->id }}" name="istilah_lokal" class="form-control" value="{{ $cerita->istilah_lokal }}">
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="submit" class="btn btn-maroon w-100">Simpan Perubahan Cerita</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                @empty
+                    <p class="small text-muted-toba mb-0">Belum ada catatan cerita budaya pada kedai ini. Klik tombol "+ Tambah Cerita Makanan" untuk menambahkannya.</p>
+                @endforelse
+            </div>
+
+            <div class="modal fade" id="modalTambahCeritaKedai" tabindex="-1" aria-labelledby="modalTambahCeritaKedaiLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <form action="{{ route('admin.cerita-budaya.store', $destinasi->id) }}" method="POST" class="modal-content">
+                        @csrf
+                        <div class="modal-header">
+                            <h3 class="modal-title h5" id="modalTambahCeritaKedaiLabel">Tambah Cerita Makanan untuk {{ $destinasi->nama }}</h3>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
+                        </div>
+                        <div class="modal-body row g-3">
+                            <div class="col-md-5">
+                                <label for="addCeritaMenu" class="form-label">Tautkan ke Menu (opsional)</label>
+                                <select id="addCeritaMenu" name="menu_destinasi_id" class="form-select">
+                                    <option value="">Cerita umum kedai</option>
+                                    @foreach($destinasi->menus as $m)
+                                        <option value="{{ $m->id }}">{{ $m->nama_menu }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-7">
+                                <label for="addCeritaJudul" class="form-label">Judul Cerita</label>
+                                <input type="text" id="addCeritaJudul" name="judul" class="form-control" required placeholder="Contoh: Manuk Napinadar: Sajian Doa Restu Keluarga">
+                            </div>
+                            <div class="col-12">
+                                <label for="addCeritaAsal" class="form-label">Asal-Usul Makanan</label>
+                                <textarea id="addCeritaAsal" name="asal_usul" rows="3" class="form-control" required placeholder="Ceritakan asal mula dan sejarah makanan ini..."></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="addCeritaWaktu" class="form-label">Biasanya Dimasak &amp; Digunakan Kapan</label>
+                                <textarea id="addCeritaWaktu" name="waktu_sajian" rows="3" class="form-control" placeholder="Sarapan harian, hari pekan Onan, acara adat..."></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="addCeritaRasa" class="form-label">Bagaimana Rasanya</label>
+                                <textarea id="addCeritaRasa" name="profil_rasa" rows="3" class="form-control" placeholder="Tekstur, aroma, pedas getir andaliman, gurih santan..."></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label for="addCeritaAdat" class="form-label">Tata Adat &amp; Filosofi Jika Digunakan</label>
+                                <textarea id="addCeritaAdat" name="makna_adat" rows="3" class="form-control" required placeholder="Jelaskan aturan penyajian dan maknanya dalam budaya Batak..."></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label for="addCeritaIstilah" class="form-label">Istilah Lokal (opsional)</label>
+                                <input type="text" id="addCeritaIstilah" name="istilah_lokal" class="form-control" placeholder="Contoh: Dekke Sitiotio, Parhobas, Jambar">
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-maroon w-100">Simpan Cerita Makanan</button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
 

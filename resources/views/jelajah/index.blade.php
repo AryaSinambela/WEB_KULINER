@@ -1,28 +1,37 @@
 @extends('layouts.app')
 
-@section('title', 'Jelajah Kedai Kuliner Kaldera Toba | Toba Kuliner')
+@section('title', 'Cari Kedai Pilihan Danau Toba | Toba Kuliner')
+
+@push('styles')
+<style>
+    .img-cover-16x10 {
+        display: block;
+        max-height: 195px;
+    }
+</style>
+@endpush
 
 @section('content')
 <div class="container py-4 py-lg-5">
     <nav aria-label="Breadcrumb" class="mb-2">
         <ol class="breadcrumb small mb-0">
             <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Jelajah Kedai</li>
+            <li class="breadcrumb-item active" aria-current="page">Cari Kedai</li>
         </ol>
     </nav>
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
         <div>
-            <h1 class="mb-1">Direktori Kedai Kuliner Terkurasi</h1>
-            <p class="small text-muted-toba mb-0">Temukan warung, lapau, dan rumah makan terverifikasi lengkap dengan kejelasan status Halal, kabar lapangan terkini, dan tombol bandingkan.</p>
+            <h1 class="mb-1">Cari Kedai Pilihan</h1>
+            <p class="small text-muted-toba mb-0">Temukan warung, lapo, dan rumah makan pilihan lengkap dengan kejelasan status Halal, info terkini, dan tombol bandingkan.</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('pusaka.index') }}" class="btn btn-outline-maroon btn-sm">Coba Pencocok Rasa</a>
-            <a href="{{ route('kontribusi.index', ['jenis' => 'tambah_kedai']) }}" class="btn btn-maroon btn-sm">Usulkan Kedai Baru</a>
+            <a href="{{ route('pusaka.index') }}" class="btn btn-outline-maroon btn-sm">Coba Filter Selera</a>
+            <a href="{{ route('kontribusi.index', ['jenis' => 'tambah_kedai']) }}" class="btn btn-maroon btn-sm">Tambah Info Kedai</a>
         </div>
     </div>
 
-    <form action="{{ route('jelajah') }}" method="GET" class="surface-flat p-3 p-md-4 mb-4" role="search" aria-label="Filter direktori kedai">
+    <form action="{{ route('jelajah') }}" method="GET" class="surface-search p-3 p-md-4 mb-4" role="search" aria-label="Filter cari kedai">
         @if(request()->filled('kategori_id'))
             <input type="hidden" name="kategori_id" value="{{ request('kategori_id') }}">
         @endif
@@ -94,7 +103,7 @@
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 small text-muted-toba">
         <span>Menampilkan <strong>{{ $destinasiList->firstItem() ?? 0 }}-{{ $destinasiList->lastItem() ?? 0 }}</strong> dari <strong>{{ $destinasiList->total() }}</strong> kedai</span>
-        <a href="{{ route('peta', request()->query()) }}" class="fw-bold text-decoration-none">Lihat Hasil di Peta Budaya</a>
+        <a href="{{ route('peta', request()->query()) }}" class="fw-bold text-decoration-none">Lihat Hasil di Peta Kuliner</a>
     </div>
 
     <div class="row g-4">
@@ -103,36 +112,33 @@
                 $ratingDisplay = $item->skor_berbobot !== null
                     ? number_format($item->skor_berbobot, 1) . '/5'
                     : 'Belum diulas';
-                $menuList = $item->menus->pluck('nama_menu')->take(3)->implode(', ') ?: 'Hidangan lokal terkurasi';
+                $menuList = $item->menus->pluck('nama_menu')->take(3)->implode(', ') ?: 'Hidangan lokal pilihan';
             @endphp
             <div class="col-12 col-md-6 col-xl-4">
                 <article class="card-toba card-interactive h-100 d-flex flex-column">
-                    <div class="position-relative">
-                        @if($item->url_foto_utama)
-                            <img src="{{ $item->url_foto_utama }}"
-                                 alt="{{ $item->nama }}"
-                                 class="img-cover-16x10"
-                                 width="640"
-                                 height="400"
-                                 loading="lazy">
-                        @else
-                            <div class="img-cover-16x10 d-flex flex-column align-items-center justify-content-center p-3 text-center">
-                                <i class="bi bi-cup-hot fs-3 text-maroon mb-1" aria-hidden="true"></i>
-                                <span class="small text-muted-toba">Foto kedai belum tersedia</span>
-                            </div>
-                        @endif
-                        <div class="position-absolute top-0 start-0 p-2 d-flex flex-wrap gap-1">
+                    @if($item->url_foto_utama)
+                        <img src="{{ $item->url_foto_utama }}"
+                             alt="{{ $item->nama }}"
+                             class="img-cover-16x10"
+                             width="480"
+                             height="195"
+                             loading="lazy">
+                    @else
+                        <div class="img-cover-16x10 d-flex flex-column align-items-center justify-content-center p-3 text-center">
+                            <i class="bi bi-cup-hot fs-3 text-maroon mb-1" aria-hidden="true"></i>
+                            <span class="small text-muted-toba">Foto kedai belum tersedia</span>
+                        </div>
+                    @endif
+
+                    <div class="p-3 p-md-4 d-flex flex-column flex-grow-1">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <span class="{{ $item->badge_halal_class }}">{{ $item->badge_halal_short }}</span>
                             @if($item->is_otentik_batak)
                                 <span class="badge-otentik">Otentik Batak</span>
                             @endif
                         </div>
-                        <span class="{{ $item->badge_halal_class }} position-absolute top-0 end-0 m-2">
-                            {{ $item->badge_halal_short }}
-                        </span>
-                    </div>
 
-                    <div class="p-3 p-md-4 d-flex flex-column flex-grow-1">
-                        <div class="d-flex justify-content-between align-items-center gap-2 mb-1 small text-muted-toba">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-2 small text-muted-toba">
                             <span class="fw-semibold text-maroon">{{ $item->kategori->nama ?? 'Kuliner' }}</span>
                             <span>{{ $item->wilayah->nama_kecamatan ?? '' }}, {{ $item->wilayah->kabupaten ?? '' }}</span>
                         </div>
@@ -145,7 +151,7 @@
 
                         @if($item->kabar_lapangan)
                             <div class="surface-warm px-2 py-1 rounded-2 small mb-2">
-                                <strong>Kabar Lapangan:</strong> {{ $item->kabar_lapangan }}
+                                <strong>Info Terkini:</strong> {{ $item->kabar_lapangan }}
                             </div>
                         @endif
 
@@ -185,10 +191,10 @@
             <div class="col-12">
                 <div class="surface-flat p-5 text-center">
                     <h2 class="h5 mb-2">Kedai tidak ditemukan dengan filter saat ini</h2>
-                    <p class="small text-muted-toba mb-3">Coba hapus sebagian filter atau usulkan kedai baru jika Anda mengetahui warung lokal di sekitar wilayah tersebut.</p>
+                    <p class="small text-muted-toba mb-3">Coba hapus sebagian filter atau tambah info kedai baru jika Anda mengetahui warung lokal di sekitar wilayah tersebut.</p>
                     <div class="d-flex flex-wrap justify-content-center gap-2">
                         <a href="{{ route('jelajah') }}" class="btn btn-maroon btn-sm">Tampilkan Semua Kedai</a>
-                        <a href="{{ route('kontribusi.index', ['jenis' => 'tambah_kedai']) }}" class="btn btn-outline-maroon btn-sm">Usulkan Kedai Baru</a>
+                        <a href="{{ route('kontribusi.index', ['jenis' => 'tambah_kedai']) }}" class="btn btn-outline-maroon btn-sm">Tambah Info Kedai</a>
                     </div>
                 </div>
             </div>
@@ -303,7 +309,7 @@ document.addEventListener('DOMContentLoaded', function () {
         };
         var html = '<div class="row g-3">';
         selected.forEach(function (s) {
-            html += '<div class="col-md-4"><div class="surface-warm p-3 rounded-3 h-100">' +
+            html += '<div class="col-12 col-lg-4"><div class="surface-warm p-3 rounded-3 h-100">' +
                 '<h3 class="h6 mb-2">' + escapeCompare(s.nama) + '</h3>' +
                 '<p class="small mb-1"><strong>Wilayah:</strong> ' + escapeCompare(s.kabupaten) + '</p>' +
                 '<p class="small mb-1"><strong>Status Halal:</strong> ' + escapeCompare(s.halal) + '</p>' +

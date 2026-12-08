@@ -99,7 +99,7 @@ class PusakaController extends Controller
             ]
         );
 
-        return back()->with('success', "Hidangan {$pusaka->nama} tercatat di Paspor Jejak Rasa Anda.");
+        return back()->with('success', "Hidangan {$pusaka->nama} tercatat di Daftar Cicip Anda.");
     }
 
     public function hapusJejak(HidanganPusaka $pusaka)
@@ -108,6 +108,6 @@ class PusakaController extends Controller
             ->where('hidangan_pusaka_id', $pusaka->id)
             ->delete();
 
-        return back()->with('success', "Catatan {$pusaka->nama} dihapus dari Paspor Jejak Rasa.");
+        return back()->with('success', "Catatan {$pusaka->nama} dihapus dari Daftar Cicip.");
     }
 }

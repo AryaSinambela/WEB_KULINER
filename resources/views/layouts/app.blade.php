@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Toba Kuliner | Ensiklopedia & Komunitas Etnogastronomi Kaldera Toba')</title>
+    <title>@yield('title', 'Toba Kuliner | Panduan Kuliner Khas & Forum Danau Toba')</title>
     <script>
         (function () {
             try {
@@ -29,19 +29,54 @@
     @vite(['resources/css/toba.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
-<body class="d-flex flex-column min-vh-100">
+@php
+    $authShell = trim($__env->yieldContent('auth_shell'));
+    $isAuthShell = $authShell !== '';
+    $isCuratorShell = $authShell === 'curator';
+@endphp
+<body class="d-flex flex-column min-vh-100 {{ $isAuthShell ? 'body-auth-shell' : '' }} {{ $isCuratorShell ? 'auth-curator-shell' : '' }}">
     <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
 
-    <header class="sticky-top">
+    <header class="{{ $isAuthShell ? '' : 'sticky-top' }}">
         <div class="gorga-trim" aria-hidden="true"></div>
 
+        @if($isAuthShell)
+            <nav class="navbar navbar-auth py-2" aria-label="Navigasi otentikasi">
+                <div class="container d-flex align-items-center justify-content-between gap-2">
+                    <a class="navbar-brand d-flex align-items-center gap-2 font-heading fw-bold fs-5 mb-0"
+                       href="{{ route('home') }}"
+                       style="color: var(--toba-on-surface); min-height: 44px;">
+                        @include('partials.toba-mark', ['variant' => $isCuratorShell ? 'footer' : 'header'])
+                        <span>Toba Kuliner</span>
+                        @if($isCuratorShell)
+                            <span class="small fw-semibold opacity-75 d-none d-sm-inline">| Admin / Moderator</span>
+                        @endif
+                    </a>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <a href="{{ route('home') }}"
+                           class="btn btn-sm {{ $isCuratorShell ? 'auth-curator-btn' : 'btn-subtle' }}">
+                            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                            <span class="d-none d-sm-inline">Kembali ke Beranda</span>
+                            <span class="d-sm-none">Beranda</span>
+                        </a>
+                        <button type="button"
+                                class="btn btn-icon-tap js-theme-toggle {{ $isCuratorShell ? 'auth-curator-btn' : 'btn-subtle' }}"
+                                aria-label="Ubah tema warna Terang atau Gelap"
+                                aria-pressed="false"
+                                title="Ubah tema">
+                            <i class="bi bi-moon-stars js-theme-icon" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        @else
         <nav class="navbar navbar-expand-lg navbar-toba py-2" aria-label="Navigasi utama">
             <div class="container d-flex align-items-center justify-content-between gap-2">
                 <a class="navbar-brand d-flex align-items-center gap-2 font-heading fw-bold fs-5 mb-0"
                    href="{{ route('home') }}"
-                   style="color: var(--toba-primary); min-height: 44px;">
-                    <span class="d-inline-flex align-items-center justify-content-center rounded-2 px-2 py-1"
-                          style="background-color: var(--toba-primary); color: var(--toba-on-primary); font-size: 0.85rem;">TK</span>
+                   style="color: var(--toba-on-surface); min-height: 44px;">
+                    @include('partials.toba-mark')
                     <span>Toba Kuliner</span>
                 </a>
 
@@ -67,7 +102,7 @@
                 </div>
 
                 <div class="collapse navbar-collapse" id="navToba">
-                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1 gap-xl-2">
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}"
                                href="{{ route('home') }}"
@@ -76,27 +111,27 @@
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('pusaka*') ? 'active' : '' }}"
                                href="{{ route('pusaka.index') }}"
-                               @if(request()->routeIs('pusaka*')) aria-current="page" @endif>Hidangan Pusaka</a>
+                               @if(request()->routeIs('pusaka*')) aria-current="page" @endif>Khas Toba</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('jelajah*') || request()->routeIs('destinasi*') ? 'active' : '' }}"
                                href="{{ route('jelajah') }}"
-                               @if(request()->routeIs('jelajah*')) aria-current="page" @endif>Jelajah Kedai</a>
+                               @if(request()->routeIs('jelajah*')) aria-current="page" @endif>Cari Kedai</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('peta*') ? 'active' : '' }}"
                                href="{{ route('peta') }}"
-                               @if(request()->routeIs('peta*')) aria-current="page" @endif>Peta Budaya</a>
+                               @if(request()->routeIs('peta*')) aria-current="page" @endif>Peta Kuliner</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('komunitas*') ? 'active' : '' }}"
                                href="{{ route('komunitas.index') }}"
-                               @if(request()->routeIs('komunitas*')) aria-current="page" @endif>Komunitas</a>
+                               @if(request()->routeIs('komunitas*')) aria-current="page" @endif>Forum</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('itinerary*') ? 'active' : '' }}"
                                href="{{ route('itinerary.index') }}"
-                               @if(request()->routeIs('itinerary*')) aria-current="page" @endif>Rencana</a>
+                               @if(request()->routeIs('itinerary*')) aria-current="page" @endif>Rencana Trip</a>
                         </li>
                     </ul>
 
@@ -115,13 +150,13 @@
                         @else
                             <a href="{{ route('kontribusi.index') }}" class="btn btn-outline-maroon btn-sm px-3">
                                 <i class="bi bi-plus-circle" aria-hidden="true"></i>
-                                <span>Kontribusi</span>
+                                <span>Tambah Info</span>
                             </a>
 
                             @if(auth()->user()->isAdmin())
                                 <a href="{{ route('admin.dashboard') }}" class="btn btn-maroon btn-sm px-3">
                                     <i class="bi bi-shield-check" aria-hidden="true"></i>
-                                    <span>Kurator</span>
+                                    <span>Admin</span>
                                 </a>
                             @endif
 
@@ -163,17 +198,17 @@
                                     </li>
                                     <li>
                                         <a class="dropdown-item rounded-2 py-2" href="{{ route('profil.paspor') }}">
-                                            <i class="bi bi-journal-bookmark me-2" aria-hidden="true"></i>Paspor Jejak Rasa
+                                            <i class="bi bi-journal-bookmark me-2" aria-hidden="true"></i>Daftar Cicip
                                         </a>
                                     </li>
                                     <li>
                                         <a class="dropdown-item rounded-2 py-2" href="{{ route('kontribusi.index') }}">
-                                            <i class="bi bi-pencil-square me-2" aria-hidden="true"></i>Kontribusi Saya
+                                            <i class="bi bi-pencil-square me-2" aria-hidden="true"></i>Info Saya
                                         </a>
                                     </li>
                                     <li>
                                         <a class="dropdown-item rounded-2 py-2" href="{{ route('profil.rencana') }}">
-                                            <i class="bi bi-map me-2" aria-hidden="true"></i>Rencana Kunjungan Saya
+                                            <i class="bi bi-map me-2" aria-hidden="true"></i>Rencana Trip Saya
                                         </a>
                                     </li>
                                     <li>
@@ -190,12 +225,12 @@
                                         <li><hr class="dropdown-divider"></li>
                                         <li>
                                             <a class="dropdown-item rounded-2 py-2 fw-semibold" href="{{ route('admin.dashboard') }}">
-                                                <i class="bi bi-shield-check me-2" aria-hidden="true"></i>Konsol Dewan Kurator
+                                                <i class="bi bi-shield-check me-2" aria-hidden="true"></i>Panel Admin / Moderator
                                             </a>
                                         </li>
                                         <li>
                                             <a class="dropdown-item rounded-2 py-2" href="{{ route('admin.profil') }}">
-                                                <i class="bi bi-file-earmark-text me-2" aria-hidden="true"></i>Profil &amp; Log Kurator
+                                                <i class="bi bi-file-earmark-text me-2" aria-hidden="true"></i>Profil &amp; Log Moderasi
                                             </a>
                                         </li>
                                     @endif
@@ -215,6 +250,7 @@
                 </div>
             </div>
         </nav>
+        @endif
     </header>
 
     @if(session('success') || session('error') || session('info'))
@@ -240,48 +276,56 @@
         </div>
     @endif
 
-    <main id="main-content" class="flex-grow-1">
+    <main id="main-content" class="flex-grow-1 {{ $isAuthShell ? 'd-flex flex-column' : '' }}">
         @yield('content')
     </main>
 
-    <footer class="footer-toba pt-5 pb-4 mt-5">
-        <div class="container">
+    @if($isAuthShell)
+        <footer class="auth-footer py-3">
+            <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 text-center text-sm-start">
+                <span>&copy; {{ date('Y') }} Toba Kuliner, Panduan Kuliner Khas Danau Toba.</span>
+                <span>{{ $isCuratorShell ? 'Portal Panel Admin / Moderator' : 'Akses Pengguna Wisatawan & Warga Lokal' }}</span>
+            </div>
+        </footer>
+    @else
+    <footer class="footer-toba mt-5">
+        <div class="ulos-seam" aria-hidden="true"></div>
+        <div class="container pt-5 pb-4">
             <div class="row g-4 align-items-start pb-4 border-bottom border-secondary border-opacity-50">
                 <div class="col-lg-5">
                     <div class="d-flex align-items-center gap-2 mb-2">
-                        <span class="d-inline-flex align-items-center justify-content-center rounded-2 px-2 py-1 fw-bold small"
-                              style="background-color: #8B1E2D; color: #FFFFFF;">TK</span>
+                        @include('partials.toba-mark', ['variant' => 'footer', 'size' => 'lg'])
                         <h2 class="font-heading text-white h5 fw-bold mb-0">Toba Kuliner</h2>
                     </div>
                     <p class="small footer-muted mb-0">
-                        Ensiklopedia rasa, cerita adat, dan komunitas etnogastronomi 7 kabupaten kawasan Kaldera Danau Toba. Dikurasi bersama Dewan Kurator dan kontributor warga lokal.
+                        Panduan kuliner khas, cerita tradisi, dan forum pecinta makan di 7 kabupaten kawasan Danau Toba. Dikelola bersama Admin / Moderator dan kontributor warga lokal.
                     </p>
                 </div>
 
                 <div class="col-6 col-lg-3">
                     <h3 class="h6 text-white fw-bold mb-2">Ruang Jelajah</h3>
                     <ul class="list-unstyled small mb-0">
-                        <li><a href="{{ route('pusaka.index') }}">Hidangan Pusaka &amp; Pencocok Rasa</a></li>
-                        <li><a href="{{ route('jelajah') }}">Direktori Kedai Terkurasi</a></li>
-                        <li><a href="{{ route('peta') }}">Peta Budaya &amp; Rute</a></li>
-                        <li><a href="{{ route('itinerary.index') }}">Perencana Kunjungan</a></li>
+                        <li><a href="{{ route('pusaka.index') }}">Khas Toba &amp; Filter Selera</a></li>
+                        <li><a href="{{ route('jelajah') }}">Cari Kedai Pilihan</a></li>
+                        <li><a href="{{ route('peta') }}">Peta Kuliner &amp; Rute</a></li>
+                        <li><a href="{{ route('itinerary.index') }}">Rencana Trip</a></li>
                     </ul>
                 </div>
 
                 <div class="col-6 col-lg-4">
-                    <h3 class="h6 text-white fw-bold mb-2">Komunitas &amp; Kurasi</h3>
+                    <h3 class="h6 text-white fw-bold mb-2">Forum &amp; Moderasi</h3>
                     <ul class="list-unstyled small mb-0">
-                        <li><a href="{{ route('komunitas.index') }}">Tanya Warga Lokal &amp; Jurnal Cerita</a></li>
-                        <li><a href="{{ route('kontribusi.index') }}">Kirim Usulan Menu, Kedai, &amp; Wiki-Edit</a></li>
-                        <li><a href="{{ route('tentang') }}">Metodologi Kurasi &amp; Dewan Kurator</a></li>
-                        <li><a href="{{ route('admin.login') }}">Masuk Konsol Kurator Admin</a></li>
+                        <li><a href="{{ route('komunitas.index') }}">Forum Tanya Warga &amp; Jurnal Cerita</a></li>
+                        <li><a href="{{ route('kontribusi.index') }}">Tambah Info Menu, Kedai, &amp; Wiki-Edit</a></li>
+                        <li><a href="{{ route('tentang') }}">Tentang &amp; Cara Kerja Admin / Moderator</a></li>
+                        <li><a href="{{ route('admin.login') }}">Masuk Panel Admin / Moderator</a></li>
                     </ul>
                 </div>
             </div>
 
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2 pt-3 small footer-muted">
-                <span>&copy; {{ date('Y') }} Toba Kuliner, Dokumentasi Etnogastronomi Danau Toba.</span>
-                <span>2 Peran Aktif: Pengguna Komunitas &amp; Dewan Kurator Admin.</span>
+                <span>&copy; {{ date('Y') }} Toba Kuliner, Panduan Kuliner Khas Danau Toba.</span>
+                <span>2 Peran Aktif: Pengguna Komunitas &amp; Admin / Moderator.</span>
             </div>
         </div>
     </footer>
@@ -294,11 +338,11 @@
             </a>
             <a href="{{ route('pusaka.index') }}" class="mobile-bottom-link {{ request()->routeIs('pusaka*') ? 'active' : '' }}">
                 <i class="bi bi-book" aria-hidden="true"></i>
-                <span>Pusaka</span>
+                <span>Khas Toba</span>
             </a>
             <a href="{{ route('jelajah') }}" class="mobile-bottom-link {{ request()->routeIs('jelajah*') || request()->routeIs('destinasi*') ? 'active' : '' }}">
                 <i class="bi bi-compass" aria-hidden="true"></i>
-                <span>Jelajah</span>
+                <span>Cari Kedai</span>
             </a>
             <a href="{{ route('peta') }}" class="mobile-bottom-link {{ request()->routeIs('peta*') ? 'active' : '' }}">
                 <i class="bi bi-map" aria-hidden="true"></i>
@@ -306,10 +350,11 @@
             </a>
             <a href="{{ route('komunitas.index') }}" class="mobile-bottom-link {{ request()->routeIs('komunitas*') || request()->routeIs('kontribusi*') ? 'active' : '' }}">
                 <i class="bi bi-chat-square-text" aria-hidden="true"></i>
-                <span>Komunitas</span>
+                <span>Forum</span>
             </a>
         </div>
     </nav>
+    @endif
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
@@ -335,6 +380,20 @@
                     document.documentElement.setAttribute('data-theme', next);
                     try { localStorage.setItem('toba-theme', next); } catch (e) {}
                     syncThemeUi();
+                });
+            });
+
+            document.querySelectorAll('.js-toggle-pw').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var target = document.getElementById(this.dataset.target);
+                    if (!target) return;
+                    var isHidden = target.type === 'password';
+                    target.type = isHidden ? 'text' : 'password';
+                    this.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+                    var icon = this.querySelector('i');
+                    if (icon) {
+                        icon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+                    }
                 });
             });
         });

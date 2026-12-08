@@ -13,6 +13,7 @@ use App\Models\Ulasan;
 use App\Models\User;
 use App\Models\Wilayah;
 use App\Models\WisataAlam;
+use App\Support\KulinerStoryCatalog;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -571,22 +572,29 @@ class DatabaseSeeder extends Seeder
             foreach ($menus as $m) {
                 $this->ensureLocalPlaceholderFile($m['path_foto'], $m['nama_menu'], $dest->nama, '#5C2D16');
 
-                MenuDestinasi::updateOrCreate(
+                $menuModel = MenuDestinasi::updateOrCreate(
                     ['destinasi_id' => $dest->id, 'nama_menu' => $m['nama_menu']],
                     [
-                        'harga'     => $m['harga'],
-                        'deskripsi' => $m['deskripsi'],
-                        'path_foto' => $m['path_foto'],
+                        'harga'           => $m['harga'],
+                        'deskripsi'       => $m['deskripsi'],
+                        'path_foto'       => $m['path_foto'],
+                        'has_auto_cerita' => true,
                     ]
                 );
 
-                if (!empty($m['cerita'])) {
+                $richStory = KulinerStoryCatalog::findStoryForMenu($m['nama_menu'], $m['cerita']['judul'] ?? null);
+                $ceritaData = $richStory ?? ($m['cerita'] ?? null);
+
+                if (!empty($ceritaData)) {
                     CeritaBudaya::updateOrCreate(
-                        ['destinasi_id' => $dest->id, 'judul' => $m['cerita']['judul']],
+                        ['destinasi_id' => $dest->id, 'judul' => $ceritaData['judul']],
                         [
-                            'asal_usul'     => $m['cerita']['asal_usul'],
-                            'makna_adat'    => $m['cerita']['makna_adat'],
-                            'istilah_lokal' => $m['cerita']['istilah_lokal'],
+                            'menu_destinasi_id' => $menuModel->id,
+                            'asal_usul'         => $ceritaData['asal_usul'],
+                            'waktu_sajian'      => $ceritaData['waktu_sajian'] ?? null,
+                            'profil_rasa'       => $ceritaData['profil_rasa'] ?? null,
+                            'makna_adat'        => $ceritaData['makna_adat'],
+                            'istilah_lokal'     => $ceritaData['istilah_lokal'] ?? null,
                         ]
                     );
                 }

@@ -93,7 +93,7 @@ class KontribusiController extends Controller
             ]);
 
             return redirect()->route('kontribusi.index')
-                ->with('success', 'Usulan kedai baru dikirim ke meja Dewan Kurator. Anda masih dapat mengeditnya selama menunggu persetujuan.');
+                ->with('success', 'Usulan kedai baru dikirim ke Admin / Moderator. Anda masih dapat mengeditnya selama menunggu persetujuan.');
         }
 
         if ($jenis === 'tambah_menu') {
@@ -103,7 +103,9 @@ class KontribusiController extends Controller
                 'harga' => 'required|integer|min:0',
                 'hidangan_pusaka_id' => 'nullable|exists:hidangan_pusaka,id',
                 'deskripsi_menu' => 'required|string|min:10|max:800',
-                'cerita_opsional' => 'nullable|string|max:1000',
+                'cerita_opsional' => 'nullable|string|max:1500',
+                'waktu_sajian_opsional' => 'nullable|string|max:600',
+                'profil_rasa_opsional' => 'nullable|string|max:600',
                 'foto_menu' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             ]);
 
@@ -130,13 +132,15 @@ class KontribusiController extends Controller
                     'hidangan_pusaka_id' => $validated['hidangan_pusaka_id'] ?: null,
                     'deskripsi_menu' => $validated['deskripsi_menu'],
                     'cerita_opsional' => $validated['cerita_opsional'] ?? null,
+                    'waktu_sajian_opsional' => $validated['waktu_sajian_opsional'] ?? null,
+                    'profil_rasa_opsional' => $validated['profil_rasa_opsional'] ?? null,
                     'path_foto' => $fotoPath,
                 ],
                 'status' => 'menunggu',
             ]);
 
             return redirect()->route('kontribusi.index')
-                ->with('success', 'Usulan menu makanan berhasil disimpan dan menunggu persetujuan Kurator Admin.');
+                ->with('success', 'Usulan menu makanan berhasil disimpan dan menunggu persetujuan Admin / Moderator.');
         }
 
         if ($jenis === 'sunting_kedai') {
@@ -158,7 +162,7 @@ class KontribusiController extends Controller
                 'user_id' => $user->id,
                 'jenis' => 'sunting_kedai',
                 'destinasi_id' => $dest->id,
-                'judul' => 'Sunting Info Lapangan: ' . $dest->nama,
+                'judul' => 'Sunting Info Terkini: ' . $dest->nama,
                 'ringkasan' => $validated['alasan_sunting'],
                 'payload' => $validated,
                 'status' => $canDirectApply ? 'disetujui' : 'menunggu',
@@ -168,11 +172,11 @@ class KontribusiController extends Controller
             if ($canDirectApply) {
                 self::terapkanSuntingKedai($dest, $validated);
                 return redirect()->route('destinasi.show', $dest)
-                    ->with('success', 'Sebagai Penjaga Rasa / Kontributor Utama, pembaruan info lapangan langsung diterapkan dan tercatat di Riwayat Suntingan.');
+                    ->with('success', 'Sebagai Kontributor Aktif, pembaruan info kedai langsung diterapkan dan tercatat di Riwayat Suntingan.');
             }
 
             return redirect()->route('kontribusi.index')
-                ->with('success', 'Suntingan info kedai masuk ke Meja Validasi. Perubahan akan terbit setelah disetujui Kurator atau divalidasi 2 Warga Lokal.');
+                ->with('success', 'Suntingan info kedai masuk ke antrean validasi. Perubahan akan terbit setelah disetujui Admin / Moderator atau divalidasi 2 Warga Lokal.');
         }
 
         if ($jenis === 'lengkapi_cerita') {
@@ -196,7 +200,7 @@ class KontribusiController extends Controller
             ]);
 
             return redirect()->route('kontribusi.index')
-                ->with('success', 'Usulan pelengkap cerita & istilah adat telah dikirim untuk ditinjau Dewan Kurator.');
+                ->with('success', 'Usulan pelengkap cerita & istilah tradisi telah dikirim untuk ditinjau Admin / Moderator.');
         }
 
         if ($jenis === 'nominasi_otentik') {
@@ -212,17 +216,17 @@ class KontribusiController extends Controller
                 'user_id' => $user->id,
                 'jenis' => 'nominasi_otentik',
                 'destinasi_id' => $dest->id,
-                'judul' => 'Nominasi Otentik Batak: ' . $dest->nama,
+                'judul' => 'Ajukan Label Khas Asli: ' . $dest->nama,
                 'ringkasan' => $validated['alasan_otentik'],
                 'payload' => $validated,
                 'status' => 'menunggu',
             ]);
 
             return redirect()->route('kontribusi.index')
-                ->with('success', 'Nominasi Label Otentik Batak telah tercatat untuk verifikasi Dewan Kurator.');
+                ->with('success', 'Pengajuan Label Khas Asli telah tercatat untuk verifikasi Admin / Moderator.');
         }
 
-        return back()->with('error', 'Jenis kontribusi tidak dikenali.');
+        return back()->with('error', 'Jenis info yang dikirim tidak dikenali.');
     }
 
     public function edit(UsulanKontribusi $usulan)
@@ -271,7 +275,7 @@ class KontribusiController extends Controller
         ]);
 
         return redirect()->route('kontribusi.index')
-            ->with('success', 'Usulan kontribusi Anda berhasil diperbarui.');
+            ->with('success', 'Usulan info Anda berhasil diperbarui.');
     }
 
     public function destroy(UsulanKontribusi $usulan)
@@ -280,7 +284,7 @@ class KontribusiController extends Controller
         DukunganKontribusi::where('usulan_id', $usulan->id)->delete();
         $usulan->delete();
 
-        return back()->with('success', 'Usulan kontribusi telah dihapus.');
+        return back()->with('success', 'Usulan info telah dihapus.');
     }
 
     public function dukung(UsulanKontribusi $usulan)
@@ -306,25 +310,24 @@ class KontribusiController extends Controller
         $usulan->increment('jumlah_dukungan');
         $usulan->refresh();
 
-        // Pembaruan lapangan ringan (sunting_kedai) otomatis tayang bila divalidasi >= 2 Warga Lokal / Penjaga Rasa
         if ($usulan->jenis === 'sunting_kedai' && $usulan->status === 'menunggu' && $usulan->jumlah_dukungan >= 2 && $usulan->destinasi) {
             self::terapkanSuntingKedai($usulan->destinasi, $usulan->payload ?? []);
             $usulan->update([
                 'status' => 'disetujui',
                 'ditinjau_pada' => now(),
-                'catatan_admin' => 'Disahkan melalui validasi bersama komunitas warga lokal.',
+                'catatan_admin' => 'Disahkan melalui validasi bersama warga lokal.',
             ]);
             $usulan->user?->increment('poin_kontribusi');
 
             Notifikasi::create([
                 'user_id' => $usulan->user_id,
                 'tipe' => 'validasi_komunitas',
-                'judul' => 'Suntingan Kedai Divalidasi Komunitas',
+                'judul' => 'Suntingan Kedai Divalidasi Warga',
                 'pesan' => "Pembaruan Anda untuk {$usulan->destinasi->nama} telah aktif berkat dukungan sesama pengguna.",
             ]);
         }
 
-        return back()->with('success', 'Terima kasih! Validasi Anda tercatat pada usulan komunitas ini.');
+        return back()->with('success', 'Terima kasih! Validasi Anda tercatat pada usulan ini.');
     }
 
     public function laporKabarLapangan(Request $request, Destinasi $destinasi)
@@ -339,7 +342,7 @@ class KontribusiController extends Controller
             'kabar_pada' => now(),
         ]);
 
-        return back()->with('success', 'Laporan kondisi terkini kedai berhasil dibagikan kepada pengunjung lain.');
+        return back()->with('success', 'Info terkini kedai berhasil dibagikan kepada pengunjung lain.');
     }
 
     public function balasUlasan(Request $request, Ulasan $ulasan)

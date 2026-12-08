@@ -73,9 +73,9 @@ class User extends Authenticatable
     public function getLabelPangkatAttribute(): string
     {
         if ($this->isAdmin()) {
-            return 'Dewan Kurator';
+            return 'Admin / Moderator';
         }
 
-        return $this->isPenjagaRasa() ? 'Penjaga Rasa' : 'Penjelajah Rasa';
+        return $this->isPenjagaRasa() ? 'Kontributor Aktif' : 'Penjelajah Rasa';
     }
 }

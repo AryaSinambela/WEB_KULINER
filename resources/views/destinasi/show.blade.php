@@ -2,6 +2,18 @@
 
 @section('title', $destinasi->nama . ' | Detail, Cerita, & Diskusi Kedai Toba Kuliner')
 
+@push('styles')
+<style>
+    .destinasi-gallery-img {
+        display: block;
+        width: 100%;
+        height: 205px;
+        object-fit: cover;
+        background-color: var(--toba-surface-container);
+    }
+</style>
+@endpush
+
 @section('content')
 @php
     $kabarOpsi = [
@@ -19,12 +31,11 @@
     <nav aria-label="Breadcrumb" class="mb-3">
         <ol class="breadcrumb small mb-0">
             <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('jelajah') }}">Jelajah Kedai</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('jelajah') }}">Cari Kedai</a></li>
             <li class="breadcrumb-item active" aria-current="page">{{ $destinasi->nama }}</li>
         </ol>
     </nav>
 
-    {{-- Header Kedai & Kabar Lapangan --}}
     <div class="surface-flat p-3 p-md-4 p-lg-5 mb-4">
         <div class="row g-4 align-items-start">
             <div class="col-lg-8">
@@ -32,7 +43,7 @@
                     <span class="badge-otentik">{{ $destinasi->kategori->nama ?? 'Kuliner Toba' }}</span>
                     @if($destinasi->is_otentik_batak)
                         <span class="badge-otentik">
-                            <i class="bi bi-award-fill" aria-hidden="true"></i> Otentik Batak Terkurasi
+                            <i class="bi bi-award-fill" aria-hidden="true"></i> Label Khas Asli
                         </span>
                     @endif
                     <span class="{{ $destinasi->badge_halal_class }}">{{ $destinasi->label_halal }}</span>
@@ -49,7 +60,6 @@
 
                 <p class="mb-4">{{ $destinasi->deskripsi }}</p>
 
-                {{-- 4 Statistik Faktual Kedai --}}
                 <div class="row g-3 pt-3 border-top small">
                     <div class="col-6 col-md-3">
                         <span class="text-muted-toba d-block fw-semibold">Wilayah</span>
@@ -73,11 +83,10 @@
                     </div>
                 </div>
 
-                {{-- Tombol Kontribusi Komunitas (Lapisan 2) --}}
                 <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
                     <a href="{{ route('kontribusi.index', ['jenis' => 'tambah_menu', 'destinasi_id' => $destinasi->id]) }}"
                        class="btn btn-outline-maroon btn-sm">
-                        <i class="bi bi-plus-circle" aria-hidden="true"></i> Usulkan Menu Baru
+                        <i class="bi bi-plus-circle" aria-hidden="true"></i> Tambah Info Menu
                     </a>
                     <a href="{{ route('kontribusi.index', ['jenis' => 'sunting_kedai', 'destinasi_id' => $destinasi->id]) }}"
                        class="btn btn-subtle btn-sm">
@@ -86,13 +95,12 @@
                     @if(!$destinasi->is_otentik_batak)
                         <a href="{{ route('kontribusi.index', ['jenis' => 'nominasi_otentik', 'destinasi_id' => $destinasi->id]) }}"
                            class="btn btn-subtle btn-sm">
-                            <i class="bi bi-award" aria-hidden="true"></i> Nominasikan Otentik Batak
+                            <i class="bi bi-award" aria-hidden="true"></i> Ajukan Label Khas Asli
                         </a>
                     @endif
                 </div>
             </div>
 
-            {{-- Panel Kanan: Harga, Aksi Utama, & Kabar Lapangan 1-Klik --}}
             <div class="col-lg-4">
                 <div class="surface-warm p-3 p-md-4 rounded-3">
                     <div class="d-flex justify-content-between align-items-center mb-3 small">
@@ -117,14 +125,14 @@
                     <div class="d-grid gap-2 mb-3">
                         @auth
                             <button type="button" class="btn btn-maroon" data-bs-toggle="modal" data-bs-target="#modalSimpanRencana">
-                                <i class="bi bi-bookmark-plus" aria-hidden="true"></i> Simpan ke Rencana Kunjungan
+                                <i class="bi bi-bookmark-plus" aria-hidden="true"></i> Simpan ke Rencana Trip
                             </button>
                             <a href="{{ route('ulasan.create', $destinasi->id) }}" class="btn btn-outline-maroon">
                                 <i class="bi bi-star" aria-hidden="true"></i> Beri Ulasan &amp; Rating
                             </a>
                         @else
                             <button type="button" class="btn btn-maroon" data-bs-toggle="modal" data-bs-target="#modalLoginPrompt">
-                                <i class="bi bi-bookmark-plus" aria-hidden="true"></i> Simpan ke Rencana Kunjungan
+                                <i class="bi bi-bookmark-plus" aria-hidden="true"></i> Simpan ke Rencana Trip
                             </button>
                             <button type="button" class="btn btn-outline-maroon" data-bs-toggle="modal" data-bs-target="#modalLoginPrompt">
                                 <i class="bi bi-star" aria-hidden="true"></i> Beri Ulasan &amp; Rating
@@ -136,30 +144,29 @@
                         </a>
                     </div>
 
-                    {{-- Kabar Lapangan Terbaru (1-Klik Crowd Status) --}}
                     <div class="surface-flat p-3">
-                        <h2 class="h6 mb-1">Kabar Kondisi Lapangan</h2>
+                        <h2 class="h6 mb-1">Info Terkini</h2>
                         @if($destinasi->kabar_lapangan)
                             <p class="small fw-semibold text-maroon mb-1">{{ $destinasi->kabar_lapangan }}</p>
                             <p class="small text-muted-toba mb-2">
-                                Dilaporkan oleh {{ $destinasi->kabar_oleh ?? 'Komunitas' }}
+                                Dilaporkan oleh {{ $destinasi->kabar_oleh ?? 'Warga' }}
                                 ({{ $destinasi->kabar_pada?->diffForHumans() ?? 'baru saja' }})
                             </p>
                         @else
-                            <p class="small text-muted-toba mb-2">Belum ada laporan kondisi antrean atau stok hari ini.</p>
+                            <p class="small text-muted-toba mb-2">Belum ada info terkini soal antrean atau stok hari ini.</p>
                         @endif
 
                         @auth
                             <form action="{{ route('destinasi.kabar', $destinasi->id) }}" method="POST">
                                 @csrf
-                                <label for="kabar_lapangan" class="form-label small">Perbarui kondisi kedai saat ini:</label>
+                                <label for="kabar_lapangan" class="form-label small">Perbarui info terkini kedai:</label>
                                 <div class="d-flex flex-column gap-2">
                                     <select id="kabar_lapangan" name="kabar_lapangan" class="form-select">
                                         @foreach($kabarOpsi as $opsi)
                                             <option value="{{ $opsi }}" {{ $destinasi->kabar_lapangan === $opsi ? 'selected' : '' }}>{{ $opsi }}</option>
                                         @endforeach
                                     </select>
-                                    <button type="submit" class="btn btn-outline-maroon btn-sm">Laporkan Kondisi Lapangan</button>
+                                    <button type="submit" class="btn btn-outline-maroon btn-sm">Update Info Terkini</button>
                                 </div>
                             </form>
                         @endauth
@@ -169,25 +176,22 @@
         </div>
     </div>
 
-    {{-- Galeri Foto Kedai --}}
     @if($destinasi->fotos->count() > 0)
         @php $fotoCount = min($destinasi->fotos->count(), 3); @endphp
         <div class="row g-3 mb-4">
             @foreach($destinasi->fotos->take(3) as $foto)
                 @php
-                    $colClass = match($fotoCount) {
-                        1 => 'col-12',
-                        2 => 'col-md-6',
-                        default => $loop->first ? 'col-md-6' : 'col-md-3',
-                    };
+                    $colClass = $fotoCount === 1
+                        ? 'col-12 col-sm-8 col-md-5 col-lg-4'
+                        : 'col-12 col-sm-6 col-lg-4';
                 @endphp
                 <div class="{{ $colClass }}">
                     <div class="card-toba h-100">
                         <img src="{{ $foto->url_foto }}"
                              alt="Foto {{ $destinasi->nama }}"
-                             width="640"
-                             height="360"
-                             class="img-cover-16x10"
+                             width="480"
+                             height="205"
+                             class="destinasi-gallery-img"
                              @if($loop->first) fetchpriority="high" @else loading="lazy" @endif>
                     </div>
                 </div>
@@ -195,7 +199,6 @@
         </div>
     @endif
 
-    {{-- Navigasi Tab Konten Kedai --}}
     <ul class="nav nav-pills gap-2 mb-4" id="destinasiTab" role="tablist">
         <li class="nav-item" role="presentation">
             <button class="chip-toba active" id="btn-tab-menu" role="tab" aria-controls="tab-menu" aria-selected="true" data-bs-toggle="tab" data-bs-target="#tab-menu" type="button">
@@ -225,14 +228,33 @@
     </ul>
 
     <div class="tab-content">
-        {{-- TAB 1: MENU KULINER --}}
         <div class="tab-pane fade show active" id="tab-menu" role="tabpanel" aria-labelledby="btn-tab-menu">
             <div class="row g-4">
                 @forelse($destinasi->menus as $idx => $menu)
                     @php
-                        $ceritaMenu = $destinasi->ceritaBudaya->first(function($c) use ($menu) {
-                            return str_contains(strtolower($c->judul), strtolower($menu->nama_menu));
-                        }) ?? $destinasi->ceritaBudaya->values()->get($idx);
+                        $ceritaMenu = $menu->ceritaBudaya
+                            ?? $destinasi->ceritaBudaya->firstWhere('menu_destinasi_id', $menu->id)
+                            ?? $destinasi->ceritaBudaya->first(function($c) use ($menu) {
+                                $menuClean = trim(mb_strtolower(\Illuminate\Support\Str::before($menu->nama_menu, '(')));
+                                $titleLower = mb_strtolower($c->judul);
+                                return $menuClean !== '' && (str_contains($titleLower, $menuClean) || str_contains($titleLower, mb_strtolower($menu->nama_menu)));
+                            });
+
+                        if (!$ceritaMenu && $menu->hidanganPusaka) {
+                            $p = $menu->hidanganPusaka;
+                            $ceritaMenu = (object) [
+                                'judul' => $p->nama,
+                                'asal_usul' => $p->asal_usul,
+                                'waktu_sajian' => $p->waktu_sajian_detail,
+                                'profil_rasa' => $p->profil_rasa,
+                                'makna_adat' => $p->makna_adat,
+                                'istilah_lokal' => $p->istilah_lokal,
+                            ];
+                        }
+
+                        if (!$ceritaMenu && $destinasi->ceritaBudaya->count() === $destinasi->menus->count()) {
+                            $ceritaMenu = $destinasi->ceritaBudaya->values()->get($idx);
+                        }
                     @endphp
                     <div class="col-md-6">
                         <article class="card-toba h-100 d-flex flex-column">
@@ -254,7 +276,7 @@
                                 <div class="d-flex flex-wrap gap-2 mb-3 small">
                                     @if($menu->hidanganPusaka)
                                         <a href="{{ route('pusaka.show', $menu->hidanganPusaka->slug) }}" class="badge-otentik text-decoration-none">
-                                            Tautan Pusaka: {{ $menu->hidanganPusaka->nama }}
+                                            Khas Toba: {{ $menu->hidanganPusaka->nama }}
                                         </a>
                                     @endif
                                     @if($menu->kontributor)
@@ -276,9 +298,22 @@
                                         </button>
                                         <div class="collapse mt-2" id="{{ $collapseId }}">
                                             <div class="story-callout small">
-                                                <h3 class="h6 mb-1">{{ $ceritaMenu->judul }}</h3>
-                                                <p class="mb-2">{{ $ceritaMenu->asal_usul }}</p>
-                                                <p class="mb-0"><strong>Makna Adat:</strong> {{ $ceritaMenu->makna_adat }}</p>
+                                                <span class="story-callout-kicker">
+                                                    <span class="toba-diamond" aria-hidden="true"></span>
+                                                    Catatan Budaya, Rasa, &amp; Waktu Saji
+                                                </span>
+                                                <h3 class="h6 mb-2">{{ $ceritaMenu->judul }}</h3>
+                                                <p class="mb-2"><strong>Asal-Usul:</strong> {{ $ceritaMenu->asal_usul }}</p>
+                                                @if(!empty($ceritaMenu->waktu_sajian))
+                                                    <p class="mb-2"><strong>Biasanya Dimasak &amp; Disajikan:</strong> {{ $ceritaMenu->waktu_sajian }}</p>
+                                                @endif
+                                                @if(!empty($ceritaMenu->profil_rasa))
+                                                    <p class="mb-2"><strong>Cita Rasa &amp; Aroma:</strong> {{ $ceritaMenu->profil_rasa }}</p>
+                                                @endif
+                                                <p class="{{ !empty($ceritaMenu->istilah_lokal) ? 'mb-2' : 'mb-0' }}"><strong>Tata Adat &amp; Filosofi:</strong> {{ $ceritaMenu->makna_adat }}</p>
+                                                @if(!empty($ceritaMenu->istilah_lokal))
+                                                    <p class="mb-0 text-muted-toba"><strong>Istilah Lokal:</strong> {{ $ceritaMenu->istilah_lokal }}</p>
+                                                @endif
                                             </div>
                                         </div>
                                     </div>
@@ -304,27 +339,56 @@
         <div class="tab-pane fade" id="tab-budaya" role="tabpanel" aria-labelledby="btn-tab-budaya">
             @forelse($destinasi->ceritaBudaya as $cerita)
                 <article class="surface-flat p-3 p-md-4 mb-3">
-                    <span class="badge-otentik mb-2">Arsip Cerita Budaya | {{ $destinasi->nama }}</span>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <span class="badge-otentik">Arsip Cerita Budaya | {{ $destinasi->nama }}</span>
+                        @if($cerita->menuDestinasi)
+                            <span class="badge-halal-ramah">Menu: {{ $cerita->menuDestinasi->nama_menu }}</span>
+                        @endif
+                    </div>
                     <h2 class="h4 mb-3">{{ $cerita->judul }}</h2>
-                    <div class="row g-4">
-                        <div class="col-md-6">
-                            <h3 class="h6 text-maroon">Asal-Usul &amp; Teknik Racik</h3>
+                    <div class="row g-3 g-md-4">
+                        <div class="col-12 col-md-6">
+                            <h3 class="h6 text-maroon">Asal-Usul &amp; Kisah Lahirnya</h3>
                             <p class="small mb-0">{{ $cerita->asal_usul }}</p>
                         </div>
-                        <div class="col-md-6">
-                            <h3 class="h6 text-maroon">Makna dalam Adat Batak</h3>
-                            <p class="small mb-2">{{ $cerita->makna_adat }}</p>
-                            @if($cerita->istilah_lokal)
-                                <div class="story-callout small">
-                                    <strong>Glosarium Lokal:</strong> {{ $cerita->istilah_lokal }}
-                                </div>
-                            @endif
+                        <div class="col-12 col-md-6">
+                            <h3 class="h6 text-maroon">Tata Adat &amp; Makna dalam Budaya Batak</h3>
+                            <p class="small mb-0">{{ $cerita->makna_adat }}</p>
                         </div>
+                        @if($cerita->waktu_sajian)
+                            <div class="col-12 col-md-6">
+                                <div class="surface-warm p-3 rounded-3 h-100">
+                                    <h3 class="h6 text-maroon mb-1">Biasanya Dimasak &amp; Digunakan Kapan</h3>
+                                    <p class="small mb-0">{{ $cerita->waktu_sajian }}</p>
+                                </div>
+                            </div>
+                        @endif
+                        @if($cerita->profil_rasa)
+                            <div class="col-12 col-md-6">
+                                <div class="surface-warm p-3 rounded-3 h-100">
+                                    <h3 class="h6 text-maroon mb-1">Bagaimana Rasanya di Lidah</h3>
+                                    <p class="small mb-0">{{ $cerita->profil_rasa }}</p>
+                                </div>
+                            </div>
+                        @endif
                     </div>
+                    @if($cerita->istilah_lokal)
+                        <div class="story-callout small mt-3">
+                            <span class="story-callout-kicker">
+                                <span class="toba-diamond" aria-hidden="true"></span>
+                                Khazanah Istilah Adat Toba
+                            </span>
+                            <p class="mb-0"><strong>Glosarium Lokal:</strong> {{ $cerita->istilah_lokal }}</p>
+                        </div>
+                    @endif
                 </article>
             @empty
                 <div class="surface-flat p-4 text-center">
-                    <p class="small text-muted-toba mb-0">Belum ada catatan cerita budaya khusus pada kedai ini. Anda dapat melihat cerita induk pada menu Hidangan Pusaka.</p>
+                    <p class="small text-muted-toba mb-3">Belum ada catatan cerita budaya khusus pada kedai ini. Anda dapat melihat cerita induk pada menu Khas Toba atau ikut melengkapi cerita menu kedai ini.</p>
+                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                        <a href="{{ route('pusaka.index') }}" class="btn btn-outline-maroon btn-sm">Lihat Cerita Khas Toba</a>
+                        <a href="{{ route('kontribusi.index', ['jenis' => 'tambah_menu', 'destinasi_id' => $destinasi->id]) }}" class="btn btn-maroon btn-sm">Tambah Info Menu &amp; Cerita</a>
+                    </div>
                 </div>
             @endforelse
         </div>
@@ -524,7 +588,7 @@
             </div>
             <div class="modal-body">
                 <h2 class="h4 fw-bold" id="modalLoginPromptLabel">Silakan Masuk untuk Melanjutkan</h2>
-                <p class="text-muted-toba small mb-4">Anda perlu masuk agar dapat memberi ulasan berbobot budaya, melaporkan kondisi lapangan, atau menyimpan kedai ke rencana perjalanan.</p>
+                <p class="text-muted-toba small mb-4">Anda perlu masuk agar dapat memberi ulasan, mengirim info terkini kedai, atau menyimpan kedai ke Rencana Trip.</p>
                 <div class="d-grid gap-2">
                     <a href="{{ route('login') }}" class="btn btn-maroon">Masuk ke Akun</a>
                     <a href="{{ route('register') }}" class="btn btn-outline-maroon">Daftar Akun Baru</a>
@@ -540,7 +604,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title h5 fw-bold" id="modalSimpanRencanaLabel">Simpan Kedai ke Rencana Kunjungan</h2>
+                <h2 class="modal-title h5 fw-bold" id="modalSimpanRencanaLabel">Simpan Kedai ke Rencana Trip</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
             </div>
             <div class="modal-body">
@@ -549,7 +613,7 @@
                         @csrf
                         <input type="hidden" name="destinasi_id" value="{{ $destinasi->id }}">
                         <div class="mb-3">
-                            <label for="selectItineraryId" class="form-label">Pilih Rencana Perjalanan Anda</label>
+                            <label for="selectItineraryId" class="form-label">Pilih Rencana Trip Anda</label>
                             <select id="selectItineraryId" name="itinerary_id" class="form-select" required>
                                 @foreach($itineraries as $itin)
                                     <option value="{{ $itin->id }}" data-action-url="{{ route('itinerary.stop', $itin->id) }}">
@@ -572,7 +636,7 @@
                             <label for="stopCatatan" class="form-label">Catatan Khusus</label>
                             <input type="text" id="stopCatatan" name="catatan" class="form-control" placeholder="Contoh: Pesan andaliman terpisah">
                         </div>
-                        <button type="submit" class="btn btn-maroon w-100">Tambahkan ke Rencana Ini</button>
+                        <button type="submit" class="btn btn-maroon w-100">Tambahkan ke Rencana Trip Ini</button>
                     </form>
                     <hr>
                 @endif
@@ -581,8 +645,8 @@
                     @csrf
                     <input type="hidden" name="destinasi_id" value="{{ $destinasi->id }}">
                     <div class="mb-2">
-                        <label for="newItinJudul" class="form-label">Atau Buat Rencana Baru</label>
-                        <input type="text" id="newItinJudul" name="judul" class="form-control" placeholder="Judul rencana baru" required>
+                        <label for="newItinJudul" class="form-label">Atau Buat Rencana Trip Baru</label>
+                        <input type="text" id="newItinJudul" name="judul" class="form-control" placeholder="Judul Rencana Trip baru" required>
                     </div>
                     <div class="row g-2 mb-3">
                         <div class="col-6">

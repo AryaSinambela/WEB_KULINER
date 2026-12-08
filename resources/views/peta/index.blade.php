@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Peta Budaya & Rute Kuliner Kaldera Toba | Toba Kuliner')
+@section('title', 'Peta Kuliner & Rute Danau Toba | Toba Kuliner')
 
 @push('styles')
 <style>
@@ -104,7 +104,7 @@
 <div class="container-fluid px-3 px-lg-4 py-3">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
         <div>
-            <h1 class="h3 mb-0">Peta Budaya &amp; Rute Kuliner Kaldera Toba</h1>
+            <h1 class="h3 mb-0">Peta Kuliner &amp; Rute Danau Toba</h1>
             <p class="small text-muted-toba mb-0">Telusuri kedai, titik panorama kaldera, dan hitung jarak rute antar lokasi.</p>
         </div>
         <div class="d-flex flex-wrap gap-2">

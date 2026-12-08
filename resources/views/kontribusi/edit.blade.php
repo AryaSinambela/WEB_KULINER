@@ -1,18 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Sunting Usulan Kontribusi | Toba Kuliner')
+@section('title', 'Sunting Usulan Info | Toba Kuliner')
 
 @section('content')
 <div class="container py-4 py-lg-5" style="max-width: 780px;">
     @include('partials.profil-nav')
 
     <div class="surface-flat p-4">
-        <h1 class="h3 mb-1">Sunting Usulan Sebelum Disahkan Kurator</h1>
-        <p class="small fw-semibold text-maroon mb-3">Jenis Kontribusi: {{ $usulan->label_jenis }}</p>
+        <h1 class="h3 mb-1">Sunting Usulan Sebelum Disetujui Admin / Moderator</h1>
+        <p class="small fw-semibold text-maroon mb-3">Jenis Info: {{ $usulan->label_jenis }}</p>
 
         @if($usulan->catatan_admin)
             <div class="story-callout mb-4">
-                <strong>Catatan Revisi Dewan Kurator:</strong> {{ $usulan->catatan_admin }}
+                <strong>Catatan Revisi Admin / Moderator:</strong> {{ $usulan->catatan_admin }}
             </div>
         @endif
 

@@ -11,12 +11,14 @@ use App\Models\KategoriMakanan;
 use App\Models\PasarOnan;
 use App\Models\Ulasan;
 use App\Models\Wilayah;
+use App\Services\KulinerRecommendationService;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class HomeController extends Controller
 {
-    public function index()
+    public function index(Request $request, KulinerRecommendationService $recommender)
     {
         $kategoris = KategoriMakanan::withCount(['destinasi' => function ($q) {
             $q->where('status_verifikasi', 'disetujui');
@@ -75,6 +77,12 @@ class HomeController extends Controller
             'diskusi' => DiskusiTanya::count(),
         ];
 
+        $ceritaRekomendasi = $recommender->recommend(
+            Auth::user(),
+            (string) $request->query('preferensi', 'otomatis'),
+            (string) $request->query('suasana', '')
+        );
+
         return view('welcome', compact(
             'kategoris',
             'wilayahs',
@@ -86,7 +94,19 @@ class HomeController extends Controller
             'ceritaTerbaru',
             'ulasanTerkini',
             'itineraries',
-            'stats'
+            'stats',
+            'ceritaRekomendasi'
         ));
+    }
+
+    public function rekomendasiCerita(Request $request, KulinerRecommendationService $recommender)
+    {
+        $data = $recommender->recommend(
+            Auth::user(),
+            (string) $request->query('preferensi', 'otomatis'),
+            (string) $request->query('suasana', '')
+        );
+
+        return response()->json($data);
     }
 }

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Rencana Kunjungan Saya | Toba Kuliner')
+@section('title', 'Rencana Trip Saya | Toba Kuliner')
 
 @section('content')
 <div class="container py-4 py-lg-5" style="max-width: 920px;">
@@ -8,10 +8,10 @@
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
-            <h1 class="h3 mb-1">Rencana Kunjungan Saya</h1>
-            <p class="small text-muted-toba mb-0">Kelola rangkaian kunjungan kuliner &amp; wisata alam Danau Toba milik Anda.</p>
+            <h1 class="h3 mb-1">Rencana Trip Saya</h1>
+            <p class="small text-muted-toba mb-0">Kelola rangkaian rencana trip kuliner &amp; wisata alam Danau Toba milik Anda.</p>
         </div>
-        <a href="{{ route('itinerary.create') }}" class="btn btn-maroon btn-sm">Buat Rencana Baru</a>
+        <a href="{{ route('itinerary.create') }}" class="btn btn-maroon btn-sm">Buat Rencana Trip Baru</a>
     </div>
 
     <div class="d-flex flex-column gap-3 mb-5">
@@ -36,7 +36,7 @@
                             @csrf
                             <button type="submit" class="btn btn-subtle btn-sm">Salin</button>
                         </form>
-                        <form action="{{ route('itinerary.destroy', $itin->id) }}" method="POST" onsubmit="return confirm('Hapus rencana kunjungan ini?')">
+                        <form action="{{ route('itinerary.destroy', $itin->id) }}" method="POST" onsubmit="return confirm('Hapus Rencana Trip ini?')">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-subtle btn-sm text-danger">Hapus</button>
@@ -46,15 +46,15 @@
             </article>
         @empty
             <div class="surface-flat p-4 text-center">
-                <p class="fw-bold mb-1">Belum ada rencana kunjungan pribadi</p>
-                <p class="small text-muted-toba mb-3">Susun rencana baru atau salin rute dari komunitas.</p>
-                <a href="{{ route('itinerary.create') }}" class="btn btn-maroon btn-sm">Buat Rencana Pertama</a>
+                <p class="fw-bold mb-1">Belum ada Rencana Trip pribadi</p>
+                <p class="small text-muted-toba mb-3">Susun Rencana Trip baru atau salin rute dari pengguna lain.</p>
+                <a href="{{ route('itinerary.create') }}" class="btn btn-maroon btn-sm">Buat Rencana Trip Pertama</a>
             </div>
         @endforelse
     </div>
 
     @if(isset($rekomendasiItineraries) && $rekomendasiItineraries->isNotEmpty())
-        <h2 class="h5 mb-3">Rencana Publik Komunitas yang Dapat Disalin</h2>
+        <h2 class="h5 mb-3">Rencana Trip Publik yang Dapat Disalin</h2>
         <div class="row g-3">
             @foreach($rekomendasiItineraries as $rek)
                 <div class="col-md-6">

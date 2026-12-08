@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Paspor Jejak Rasa Kaldera | Toba Kuliner')
+@section('title', 'Daftar Cicip | Toba Kuliner')
 
 @section('content')
 @php
@@ -14,9 +14,9 @@
 
     <div class="row g-4 mb-4 align-items-center">
         <div class="col-lg-8">
-            <h1 class="mb-2">Paspor Jejak Rasa Kaldera</h1>
+            <h1 class="mb-2">Daftar Cicip</h1>
             <p class="text-muted-toba mb-0">
-                Catat setiap hidangan warisan Danau Toba yang pernah Anda cicipi beserta kesan pribadinya.
+                Catat setiap kuliner khas Danau Toba yang pernah Anda cicipi beserta kesan pribadinya.
             </p>
         </div>
         <div class="col-lg-4">
@@ -29,7 +29,7 @@
                     <div class="progress-bar" style="width: {{ $persen }}%; background-color: var(--toba-primary);"></div>
                 </div>
                 <p class="small text-muted-toba mt-2 mb-0">
-                    Reputasi Kontribusi: <strong>{{ $user->poin_kontribusi ?? 0 }} poin</strong>
+                    Poin Kontributor: <strong>{{ $user->poin_kontribusi ?? 0 }} poin</strong>
                 </p>
             </div>
         </div>
@@ -77,7 +77,7 @@
             </div>
         @empty
             <div class="col-12">
-                <div class="surface-flat p-4 text-center">Belum ada daftar hidangan pusaka.</div>
+                <div class="surface-flat p-4 text-center">Belum ada daftar kuliner Khas Toba.</div>
             </div>
         @endforelse
     </div>

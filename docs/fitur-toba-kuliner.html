@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dokumentasi Fitur Lengkap Aplikasi Toba Kuliner</title>
+    <style>
+        :root {
+            --primary: #8B1E2D;
+            --primary-soft: #FAEBED;
+            --ink: #231815;
+            --muted: #594A42;
+            --bg: #FAF5EA;
+            --surface: #FFFFFF;
+            --warm: #F2ECE0;
+            --border: #DFD5C5;
+            --gold: #B88928;
+            --gold-bg: #FDF6E2;
+            --gold-text: #6E4E08;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.55;
+            color: var(--ink);
+            background-color: var(--bg);
+            overflow-x: clip;
+        }
+
+        .action-bar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 1.25rem;
+        }
+
+        .action-bar-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .action-note {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .btn-print {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 0.55rem 1.2rem;
+            border-radius: 8px;
+            border: 1px solid var(--primary);
+            background-color: var(--primary);
+            color: #FFFFFF;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .btn-print:hover {
+            background-color: #6E1622;
+        }
+
+        .btn-print:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .sheet {
+            max-width: 960px;
+            margin: 1.5rem auto 2.5rem;
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .ulos-band {
+            height: 8px;
+            width: 100%;
+            background-color: #231815;
+            background-image:
+                repeating-linear-gradient(
+                    90deg,
+                    transparent 0 12px,
+                    rgba(250, 245, 234, 0.3) 12px 16px,
+                    transparent 16px 28px
+                ),
+                linear-gradient(
+                    180deg,
+                    #231815 0 2px,
+                    #8B1E2D 2px 6px,
+                    #B88928 6px 8px
+                );
+        }
+
+        .doc-header {
+            background-color: var(--warm);
+            padding: 1.75rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand-lockup {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        h1 {
+            margin: 0.2rem 0 0.35rem;
+            font-size: clamp(1.45rem, 1.2rem + 1vw, 1.95rem);
+            line-height: 1.2;
+            color: var(--ink);
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--muted);
+            max-width: 68ch;
+        }
+
+        .doc-meta {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.65rem 0.9rem;
+            font-size: 0.82rem;
+        }
+
+        .doc-content {
+            padding: 1.75rem 2rem 2.25rem;
+        }
+
+        section {
+            margin-bottom: 2rem;
+        }
+
+        section:last-child {
+            margin-bottom: 0;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            color: var(--primary);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.4rem;
+            margin: 0 0 0.85rem;
+        }
+
+        h3 {
+            font-size: 1rem;
+            color: var(--ink);
+            margin: 0 0 0.4rem;
+        }
+
+        p {
+            margin: 0 0 0.65rem;
+        }
+
+        ul {
+            margin: 0.35rem 0 0.75rem;
+            padding-left: 1.2rem;
+        }
+
+        li {
+            margin-bottom: 0.35rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        .box {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.95rem 1.05rem;
+            background-color: var(--surface);
+            break-inside: avoid;
+        }
+
+        .box-callout {
+            background-color: var(--gold-bg);
+            border: 1px solid var(--gold);
+            border-left: 5px solid var(--primary);
+            border-radius: 10px;
+            padding: 0.95rem 1.1rem;
+            break-inside: avoid;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.18rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background-color: var(--gold-bg);
+            color: var(--gold-text);
+            border: 1px solid var(--gold);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.5rem;
+            font-size: 0.88rem;
+        }
+
+        th, td {
+            border: 1px solid var(--border);
+            padding: 0.55rem 0.7rem;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: var(--warm);
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        tr {
+            break-inside: avoid;
+        }
+
+        .gorga-sep {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+        }
+
+        .gorga-sep-line {
+            flex: 1 1 auto;
+            height: 1px;
+            background-color: var(--border);
+        }
+
+        .doc-footer {
+            border-top: 1px solid var(--border);
+            background-color: var(--warm);
+            padding: 1rem 2rem;
+            font-size: 0.82rem;
+            color: var(--muted);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        code {
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-size: 0.84em;
+            background-color: var(--warm);
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 767.98px) {
+            .sheet {
+                margin: 0;
+                border-radius: 0;
+                border-left: 0;
+                border-right: 0;
+            }
+            .doc-header, .doc-content, .doc-footer {
+                padding-left: 1.15rem;
+                padding-right: 1.15rem;
+            }
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .table-wrap {
+                overflow-x: auto;
+            }
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 14mm;
+        }
+
+        @media print {
+            body {
+                background-color: #FFFFFF;
+                color: #231815;
+                font-size: 10.5pt;
+            }
+            .action-bar {
+                display: none !important;
+            }
+            .sheet {
+                margin: 0;
+                max-width: none;
+                border: none;
+                border-radius: 0;
+            }
+            .doc-header, .doc-content, .doc-footer {
+                padding-left: 0;
+                padding-right: 0;
+            }
+            .doc-header, .ulos-band, th, .box-callout, .badge {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            h2 {
+                break-after: avoid;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="action-bar">
+        <div class="action-bar-inner">
+            <p class="action-note">
+                Dokumen siap cetak A4: klik tombol di samping lalu pilih tujuan <strong>Save as PDF</strong> untuk menyimpan berkas PDF.
+            </p>
+            <button type="button" class="btn-print" onclick="window.print()">
+                Cetak / Simpan sebagai PDF
+            </button>
+        </div>
+    </div>
+
+    <div class="sheet">
+        <div class="ulos-band" aria-hidden="true"></div>
+
+        <header class="doc-header">
+            <div class="brand-lockup">
+                <svg width="44" height="36" viewBox="0 0 44 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                    <path d="M3 20C10 17 16 12 22 3C28 12 34 17 41 20L36 22C30 19.5 25.5 15 22 8.5C18.5 15 14 19.5 8 22L3 20Z" fill="#8B1E2D"/>
+                    <path d="M9.5 21.5L22 9L34.5 21.5H9.5Z" fill="#FFFFFF"/>
+                    <path d="M22 12.5L25.5 16L22 19.5L18.5 16L22 12.5Z" fill="#B88928"/>
+                    <rect x="9" y="21.5" width="26" height="2.8" rx="0.8" fill="#231815"/>
+                    <path d="M13 24.5V32M22 24.5V32M31 24.5V32M8 32H36" stroke="#231815" stroke-width="2.1" stroke-linecap="round"/>
+                </svg>
+                <div>
+                    <span class="badge">Spesifikasi Sistem &amp; Fitur</span>
+                    <h1>Daftar Lengkap Fitur Aplikasi Toba Kuliner</h1>
+                    <p class="subtitle">
+                        Platform Interaktif Etnogastronomi, Peta Budaya, &amp; Komunitas Penjelajah Rasa Kaldera Danau Toba
+                    </p>
+                </div>
+            </div>
+            <div class="doc-meta">
+                <div><strong>Arsitektur Peran:</strong> 2 Peran (User &amp; Admin)</div>
+                <div><strong>Cakupan:</strong> 7 Kabupaten Kawasan Kaldera Toba</div>
+                <div><strong>Tanggal Dokumen:</strong> 2 Desember 2026</div>
+            </div>
+        </header>
+
+        <main class="doc-content">
+            <section>
+                <h2>1. Konsep Utama &amp; Struktur 2 Peran Pengguna</h2>
+                <p>
+                    <strong>Toba Kuliner</strong> memadukan ensiklopedia kuliner adat Batak dengan direktori kedai kolaboratif, peta interaktif, perencana perjalanan, serta ruang diskusi wisatawan dan warga lokal. Seluruh portal Mitra UMKM terpisah telah dihapus sehingga pengelolaan berjalan melalui 2 peran inti:
+                </p>
+                <div class="grid-2">
+                    <div class="box">
+                        <h3>Peran 1: Pengguna Komunitas (User)</h3>
+                        <p>Saat mendaftar melalui <code>/daftar</code>, pengguna memilih identitas penilai: <strong>Wisatawan</strong> atau <strong>Warga Lokal Kaldera</strong>. Terdapat 2 peringkat fungsional di model <code>User</code>:</p>
+                        <ul>
+                            <li><strong>Penjelajah Rasa:</strong> Pengguna standar yang dapat bertanya, mengulas, mencatat Paspor Rasa, membuat rencana perjalanan, mengusulkan kedai/menu, serta memberi dukungan validasi komunitas.</li>
+                            <li><strong>Penjaga Rasa:</strong> Diperoleh otomatis bila memiliki minimal <strong>3 poin kontribusi</strong> terverifikasi atau berstatus <strong>Warga Lokal</strong> dengan minimal <strong>1 poin kontribusi</strong>; berhak menyunting langsung jam buka, harga, dan info lapangan kedai.</li>
+                        </ul>
+                    </div>
+                    <div class="box">
+                        <h3>Peran 2: Dewan Kurator (Admin)</h3>
+                        <p>Mengelola keakuratan cerita induk adat serta meninjau usulan komunitas melalui konsol khusus <code>/admin</code>:</p>
+                        <ul>
+                            <li>Menulis, menyunting, dan mengesahkan narasi baku <strong>Hidangan Pusaka</strong> beserta anatomi rempahnya.</li>
+                            <li>Meninjau serta menyetujui atau meminta revisi atas usulan kedai baru, menu baru, pelengkap cerita daerah, dan nominasi <strong>Otentik Batak</strong>.</li>
+                            <li>Memoderasi ulasan, cerita pengalaman komunitas, pertanyaan diskusi, data master wilayah/kategori, pengguna, dan ekspor log kurasi.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>2. Arsitektur 3 Lapisan Cerita &amp; Alur Persetujuan</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 22%;">Lapisan</th>
+                                <th style="width: 48%;">Isi &amp; Konteks Budaya</th>
+                                <th style="width: 30%;">Wewenang &amp; Persetujuan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Lapisan 1:<br>Cerita Induk Pusaka</strong></td>
+                                <td>Asal-usul hidangan warisan (seperti Arsik, Naniura, Mie Gomak, Dali Ni Horbo, Ombus-ombus, Sambal Tuktuk, Saksang), makna adat <em>Dalihan Na Tolu</em>, bedah rempah, serta glosarium lokal.</td>
+                                <td>Disusun dan disahkan langsung oleh <strong>Admin Kurator</strong>; pengguna dapat mengusulkan variasi cerita daerah tambahan dengan tinjauan Admin.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Lapisan 2:<br>Data Kedai &amp; Wiki-Edit</strong></td>
+                                <td>Profil warung/lapau, daftar menu, tautan menu ke Hidangan Pusaka, kisaran harga, kejelasan status kehalalan (100% Halal, Halal-Friendly, Non-Halal), serta kabar kondisi lapangan.</td>
+                                <td>Usulan kedai/menu/nominasi Otentik wajib disetujui <strong>Admin</strong>. Suntingan info lapangan disahkan otomatis untuk <em>Penjaga Rasa</em> atau jika meraih <strong>&gt;= 2 dukungan warga lokal</strong>.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Lapisan 3:<br>Komunitas &amp; Jurnal</strong></td>
+                                <td>Tanya Warga Lokal, balasan ulasan, reaksi ulasan (<em>Membantu</em>, <em>Rasa Otentik</em>, <em>Ingin Coba</em>), jurnal cerita pengalaman, dan tips pada rencana perjalanan publik.</td>
+                                <td><strong>Langsung tayang</strong> agar interaksi real-time, dengan hak edit/hapus pemilik konten dan kontrol moderasi Admin.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="gorga-sep" aria-hidden="true">
+                <span class="gorga-sep-line"></span>
+                <svg width="96" height="14" viewBox="0 0 112 16" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+                    <path d="M2 12L8 4L14 12L20 4L26 12L32 4L38 12" stroke="#B88928" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M56 1.5L63.5 8L56 14.5L48.5 8L56 1.5Z" fill="#FAEBED" stroke="#8B1E2D" stroke-width="1.6"/>
+                    <circle cx="56" cy="8" r="2" fill="#B88928"/>
+                    <path d="M74 12L80 4L86 12L92 4L98 12L104 4L110 12" stroke="#B88928" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="gorga-sep-line"></span>
+            </div>
+
+            <section>
+                <h2>3. Fitur Publik &amp; Eksplorasi Wisatawan</h2>
+                <div class="grid-2">
+                    <div class="box">
+                        <h3>Beranda &amp; Pencarian Terarah (<code>/</code>)</h3>
+                        <ul>
+                            <li>Pencarian cepat berdasarkan kata kunci hidangan/kedai, kabupaten, dan status kehalalan.</li>
+                            <li><strong>Pencocok Rasa Cepat:</strong> Menyaring hidangan berdasarkan karakter sajian (Kuah Hangat, Asam Segar, Panggang &amp; Asap, Kudapan &amp; Kopi).</li>
+                            <li><strong>Radar Hari Onan Hari Ini:</strong> Menampilkan jadwal pasar tradisional sesuai hari berjalan dengan tombol pemilih Senin hingga Minggu.</li>
+                            <li>Menampilkan sorotan kedai berlabel Otentik Batak, topik Tanya Warga Lokal terbaru, dan statistik faktual langsung dari basis data.</li>
+                        </ul>
+                    </div>
+                    <div class="box">
+                        <h3>Atlas Hidangan Pusaka (<code>/pusaka</code> &amp; <code>/pusaka/{slug}</code>)</h3>
+                        <ul>
+                            <li><strong>Pencocok Rasa Interaktif Lengkap:</strong> Kombinasi filter status halal, toleransi level getar andaliman (Level 1 hingga 3), karakter masakan, dan waktu santap (pagi/siang/sore).</li>
+                            <li><strong>Bedah Anatomi Rempah Interaktif:</strong> Klik tombol bahan inti pada tiap hidangan untuk melihat peran rasa di lidah dan makna adatnya.</li>
+                            <li><strong>Kalender Pekan Onan 7 Kabupaten:</strong> Daftar pasar mingguan lengkap jam aktif, sajian incaran, dan tautan kedai di kabupaten terkait.</li>
+                            <li>Halaman detail memuat cerita induk, kotak makna adat <em>Dalihan Na Tolu</em>, variasi cerita daerah yang disahkan Kurator, dan daftar kedai penyaji.</li>
+                        </ul>
+                    </div>
+                    <div class="box">
+                        <h3>Direktori Jelajah &amp; Bandingkan (<code>/jelajah</code>)</h3>
+                        <ul>
+                            <li>Filter kata kunci nama kedai/menu/deskripsi, wilayah kabupaten, kategori, status halal, khusus Otentik Batak, serta pengurutan (Rekomendasi, Terbaru, Harga Terendah).</li>
+                            <li><strong>Laci Pembanding Kedai (Compare Drawer):</strong> Memilih 2 hingga 3 kedai untuk dibandingkan berdampingan pada modal tabel (lokasi, status halal, rentang harga, jam operasional, rating, dan daftar menu).</li>
+                        </ul>
+                    </div>
+                    <div class="box">
+                        <h3>Peta Budaya &amp; Rute Perjalanan (<code>/peta</code>)</h3>
+                        <ul>
+                            <li>Kanvas Leaflet dengan MarkerCluster untuk kedai Otentik Batak, kedai umum, dan objek wisata alam di kawasan Danau Toba.</li>
+                            <li>Filter real-time via endpoint JSON <code>/peta/data</code> termasuk filter <strong>Buka Sekarang</strong> (termasuk jam operasional lintas tengah malam).</li>
+                            <li>Pencarian titik awal alamat lewat Nominatim serta perhitungan jalur perjalanan interaktif via OSRM beserta tautan rute langsung.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="box-callout" style="margin-top: 1rem;">
+                    <h3>Detail Kedai &amp; Pengukur Bobot Penilaian (<code>/destinasi/{id}</code>)</h3>
+                    <p style="margin-bottom: 0;">
+                        Menampilkan informasi wilayah, jam buka, rentang harga, kejelasan status halal, jumlah kunjungan profil &amp; klik rute Google Maps (<code>StatistikKunjungan</code>), skor terpisah antara <strong>Wisatawan</strong> dan <strong>Warga Lokal</strong> (pembobotan warga lokal 1.5x pada skor kedai), tab Daftar Menu tertaut ke Hidangan Pusaka, tab Cerita Budaya beserta Glosarium Lokal, tab Ulasan &amp; Reaksi, serta tab Riwayat Suntingan komunitas.
+                    </p>
+                </div>
+            </section>
+
+            <section>
+                <h2>4. Fitur Interaktif Pengguna Terautentikasi</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 28%;">Modul &amp; Rute</th>
+                                <th style="width: 72%;">Kemampuan &amp; Aturan Kerja</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Autentikasi &amp; Profil</strong><br><code>/daftar</code>, <code>/masuk</code>, <code>/profil</code></td>
+                                <td>Registrasi 2 langkah dengan pilihan penilai (Wisatawan / Warga Lokal), ubah sandi (minimal 8 karakter), lupa/reset kata sandi, dan halaman ringkasan profil + pangkat kontribusi.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Paspor Jejak Rasa Kaldera</strong><br><code>/profil/paspor</code></td>
+                                <td>Menandai hidangan pusaka yang sudah dicicipi lengkap dengan kesan rasa pribadi (skala 1 sampai 5), catatan pribadi, tanggal coba, maupun menghapus tanda centang tersebut.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Tanya Warga Lokal &amp; Jurnal Cerita</strong><br><code>/komunitas</code></td>
+                                <td>Membuat pertanyaan lintas 4 topik (Rekomendasi, Status Halal, Adat &amp; Budaya, Hari Onan &amp; Waktu), mengedit/menghapus pertanyaan sendiri, menjawab pertanyaan, vote jawaban membantu, menandai jawaban terbaik oleh penanya, serta menulis dan menyukai jurnal cerita pengalaman kuliner.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Pusat Kontribusi, Wiki-Edit, &amp; Peer-Review</strong><br><code>/kontribusi</code></td>
+                                <td>5 formulir terstruktur (Usul Kedai Baru, Tambah Menu Baru, Sunting Info Kedai/Wiki-Edit, Lengkapi Variasi Cerita Pusaka, Nominasi Otentik Batak). Pengguna dapat mengedit/membatalkan usulan berstatus <em>menunggu</em>, serta meninjau dan mendukung usulan komunitas lain di Meja Validasi.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Laporan Kondisi Lapangan &amp; Diskusi Ulasan</strong><br><code>/destinasi/{id}/kabar</code></td>
+                                <td>Pembaruan 1-klik kondisi kedai hari ini (Masih Buka &amp; Lengkap, Menu Utama Hampir Habis, Sudah Habis Hari Ini, Antrean Cukup Ramai, Buka Khusus Hari Onan), tambah/edit/hapus ulasan beserta foto, balas komentar ulasan, dan beri 3 jenis reaksi.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Rencana Kunjungan &amp; Anggaran Rombongan</strong><br><code>/rencana</code></td>
+                                <td>Membuat rencana multi-hari dengan gabungan persinggahan kuliner dan wisata alam, ubah visibilitas publik/privat, atur titik awal GPS/lokasi, geser naik/turun urutan singgah, hitung estimasi total biaya rombongan, salin/duplikat rencana publik milik pengguna lain, dan kirim komentar tips lokal.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Notifikasi Terintegrasi</strong><br><code>/notifikasi</code></td>
+                                <td>Pemberitahuan otomatis saat usulan disetujui atau diminta revisi oleh Kurator, pembaruan lolos validasi komunitas, jawaban pertanyaan masuk, atau balasan pada ulasan beserta tombol <em>Tandai Semua Dibaca</em>.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section>
+                <h2>5. Konsol Dewan Kurator &amp; Admin (<code>/admin</code>)</h2>
+                <div class="grid-2">
+                    <div class="box">
+                        <h3>Kurasi Data &amp; Hidangan Pusaka (<code>/admin/verifikasi</code>)</h3>
+                        <ul>
+                            <li>Menyetujui atau mengembalikan dengan catatan revisi seluruh 5 jenis <code>UsulanKontribusi</code> komunitas (kedai baru, menu baru, sunting kedai, pelengkap cerita pusaka, dan nominasi Otentik Batak).</li>
+                            <li>Mengelola langsung penambahan kedai dan menu baru tanpa menunggu usulan.</li>
+                            <li>CRUD penuh ensiklopedia <strong>Hidangan Pusaka</strong> (asal-usul, makna adat, tingkat andaliman, waktu terbaik, anatomi rempah).</li>
+                            <li>Verifikasi destinasi tertunda serta pemberian/pencabutan label <strong>Otentik Batak</strong> beserta notifikasi otomatis ke pengguna.</li>
+                        </ul>
+                    </div>
+                    <div class="box">
+                        <h3>Moderasi, Master Data, &amp; Audit (<code>/admin/ulasan</code>, <code>/master</code>, <code>/pengguna</code>, <code>/profil</code>)</h3>
+                        <ul>
+                            <li>Menyembunyikan atau menayangkan kembali ulasan destinasi maupun jurnal cerita komunitas, serta menghapus diskusi yang melanggar aturan.</li>
+                            <li>Pengawasan sebaran kedai pada peta khusus Admin (<code>/admin/peta</code>).</li>
+                            <li>Pengelolaan CRUD Data Master Kategori Makanan, Wilayah 7 Kabupaten Toba, dan manajemen akun/pemblokiran pengguna.</li>
+                            <li>Riwayat kurasi dan ekspor log ke berkas <strong>CSV</strong> (<code>/admin/profil/log/export</code>) dilengkapi sanitasi awalan formula spreadsheet.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>6. Identitas Visual Budaya Toba, Tema, &amp; Aksesibilitas</h2>
+                <ul>
+                    <li><strong>Identitas Visual Terikat (<code>DESIGN.md</code>):</strong> Memadukan arsitektur lambang <strong>Rumah Bolon</strong> (<code>partials/toba-mark.blade.php</code>), bingkai lengkung atap pelana (<code>partials/rumah-bolon-frame.blade.php</code>), pita tenun <strong>Ulos Ragi Hotang</strong> (<code>.gorga-trim</code>, <code>.ulos-seam</code>), serta pemisah geometris <strong>Gorga Ipon-ipon &amp; Desa Na Ualu</strong> (<code>partials/gorga-divider.blade.php</code>).</li>
+                    <li><strong>Tema Terang &amp; Gelap Penuh:</strong> Tombol pengubah tema di navigasi atas (tersimpan di <code>localStorage</code>) bekerja pada seluruh kartu, form, input, tabel Admin, peta popup, modal, hingga jalur vektor SVG.</li>
+                    <li><strong>Kenyamanan Ponsel &amp; Standar WCAG:</strong> Bilah navigasi bawah khusus seluler (<code>&lt; 992px</code>), ukuran sentuh seluruh tombol dan chip minimal <code>44x44px</code>, indikator <code>:focus-visible</code> jelas, kontras warna minimal AA (<code>&gt;= 4.5:1</code>), tabel Admin otomatis berbentuk kartu bertumpuk di layar kecil tanpa scroll mendatar, dan patuh terhadap <code>prefers-reduced-motion</code>.</li>
+                </ul>
+            </section>
+        </main>
+
+        <footer class="doc-footer">
+            <span>Toba Kuliner | Dokumentasi Resmi Fitur Aplikasi</span>
+            <span>Sumber Fungsional: Rute, Kontroler, &amp; Tampilan Laravel Terverifikasi</span>
+        </footer>
+    </div>
+</body>
+</html>

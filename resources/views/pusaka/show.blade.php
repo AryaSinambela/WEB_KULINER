@@ -2,6 +2,18 @@
 
 @section('title', $pusaka->nama . ' | Cerita & Kedai Penyaji Toba Kuliner')
 
+@push('styles')
+<style>
+    .pusaka-detail-photo {
+        display: block;
+        width: 100%;
+        height: 215px;
+        object-fit: cover;
+        background-color: var(--toba-surface-container);
+    }
+</style>
+@endpush
+
 @section('content')
 @php
     $rempahList = is_array($pusaka->anatomi_rempah) ? $pusaka->anatomi_rempah : [];
@@ -11,22 +23,23 @@
     <nav aria-label="Breadcrumb" class="mb-3">
         <ol class="breadcrumb small mb-0">
             <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('pusaka.index') }}">Hidangan Pusaka</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('pusaka.index') }}">Khas Toba</a></li>
             <li class="breadcrumb-item active" aria-current="page">{{ $pusaka->nama }}</li>
         </ol>
     </nav>
 
-    <div class="row g-4 align-items-start mb-5">
-        <div class="col-lg-5">
+    <div class="row g-4 g-lg-5 align-items-start mb-5">
+        <div class="col-md-5 col-lg-4">
             <div class="card-toba">
                 @if($pusaka->url_foto)
                     <img src="{{ $pusaka->url_foto }}"
                          alt="{{ $pusaka->nama }}"
-                         class="img-cover-4x3"
-                         width="800"
-                         height="600">
+                         class="pusaka-detail-photo"
+                         width="480"
+                         height="215"
+                         fetchpriority="high">
                 @else
-                    <div class="img-cover-4x3 d-flex flex-column align-items-center justify-content-center p-4 text-center">
+                    <div class="pusaka-detail-photo d-flex flex-column align-items-center justify-content-center p-4 text-center">
                         <i class="bi bi-journal-richtext fs-1 text-maroon mb-2" aria-hidden="true"></i>
                         <span class="small text-muted-toba">{{ $pusaka->nama }}</span>
                     </div>
@@ -34,7 +47,7 @@
             </div>
         </div>
 
-        <div class="col-lg-7">
+        <div class="col-md-7 col-lg-8">
             <div class="d-flex flex-wrap gap-2 mb-2">
                 <span class="{{ $pusaka->badge_halal_class }}">{{ $pusaka->label_halal }}</span>
                 <span class="badge-otentik">{{ $pusaka->label_andaliman }}</span>
@@ -45,10 +58,35 @@
             <p class="text-maroon fw-semibold mb-4">{{ $pusaka->subjudul }}</p>
 
             <div class="surface-flat p-3 p-md-4 mb-3">
-                <h2 class="h5 mb-2">Asal-Usul &amp; Cerita Induk (Kurasi Dewan Kurator)</h2>
+                <h2 class="h5 mb-2">Asal-Usul &amp; Cerita Tradisi (Verifikasi Admin / Moderator)</h2>
                 <p class="mb-3">{{ $pusaka->asal_usul }}</p>
 
+                @if($pusaka->waktu_sajian_detail || $pusaka->profil_rasa)
+                    <div class="row g-3 mb-3">
+                        @if($pusaka->waktu_sajian_detail)
+                            <div class="col-12 col-md-6">
+                                <div class="surface-warm p-3 rounded-3 h-100">
+                                    <h3 class="h6 text-maroon mb-1">Biasanya Dimasak &amp; Digunakan Kapan</h3>
+                                    <p class="small mb-0">{{ $pusaka->waktu_sajian_detail }}</p>
+                                </div>
+                            </div>
+                        @endif
+                        @if($pusaka->profil_rasa)
+                            <div class="col-12 col-md-6">
+                                <div class="surface-warm p-3 rounded-3 h-100">
+                                    <h3 class="h6 text-maroon mb-1">Cita Rasa &amp; Tekstur di Lidah</h3>
+                                    <p class="small mb-0">{{ $pusaka->profil_rasa }}</p>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                @endif
+
                 <div class="story-callout">
+                    <span class="story-callout-kicker">
+                        <span class="toba-diamond" aria-hidden="true"></span>
+                        Filosofi Adat &amp; Dalihan Na Tolu
+                    </span>
                     <h3 class="h6 mb-1">Makna Adat &amp; Tata Krama Penyajian</h3>
                     <p class="small mb-2">{{ $pusaka->makna_adat }}</p>
                     @if($pusaka->istilah_lokal)
@@ -57,16 +95,15 @@
                 </div>
             </div>
 
-            {{-- Bedah Anatomi Rempah Interaktif --}}
             @if(count($rempahList) > 0)
                 <div class="surface-flat p-3 p-md-4 mb-3">
-                    <h2 class="h5 mb-2">Bedah Anatomi Rempah &amp; Teknik Masak</h2>
-                    <p class="small text-muted-toba mb-3">Pilih komponen bumbu atau cara memasak untuk memahami peran tiap bahan:</p>
+                    <h2 class="h5 mb-2">Bumbu Utama &amp; Teknik Masak</h2>
+                    <p class="small text-muted-toba mb-3">Kenali bumbu utama dan cara memasak yang membentuk cita rasa hidangan ini:</p>
                     <div class="row g-2">
                         @foreach($rempahList as $rempah)
                             <div class="col-12 col-sm-6">
                                 <div class="surface-warm p-3 h-100 rounded-3">
-                                    <span class="d-block fw-bold small text-maroon mb-1">{{ $rempah['nama'] ?? 'Rempah Toba' }}</span>
+                                    <span class="d-block fw-bold small text-maroon mb-1">{{ $rempah['nama'] ?? 'Bumbu Toba' }}</span>
                                     @if(!empty($rempah['peran']))
                                         <span class="d-block small fw-semibold mb-1">{{ $rempah['peran'] }}</span>
                                     @endif
@@ -81,16 +118,15 @@
                 </div>
             @endif
 
-            {{-- Paspor Jejak Rasa Check-in --}}
             <div class="surface-flat p-3 p-md-4">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <div>
-                        <h2 class="h5 mb-0">Paspor Jejak Rasa Kaldera</h2>
-                        <span class="small text-muted-toba">{{ $pusaka->jejak_users_count ?? 0 }} penjelajah telah mencicipi hidangan ini.</span>
+                        <h2 class="h5 mb-0">Daftar Cicip</h2>
+                        <span class="small text-muted-toba">{{ $pusaka->jejak_users_count ?? 0 }} pengguna telah mencicipi hidangan ini.</span>
                     </div>
                     <a href="{{ route('kontribusi.index', ['jenis' => 'lengkapi_cerita', 'pusaka_id' => $pusaka->id]) }}"
                        class="btn btn-outline-maroon btn-sm">
-                        <i class="bi bi-pencil-square" aria-hidden="true"></i> Usulkan Cerita Daerah Tambahan
+                        <i class="bi bi-pencil-square" aria-hidden="true"></i> Tambah Info Cerita Daerah
                     </a>
                 </div>
 
@@ -130,13 +166,12 @@
                         </form>
                     @endif
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-maroon btn-sm">Masuk untuk Mencatat Jejak Rasa</a>
+                    <a href="{{ route('login') }}" class="btn btn-maroon btn-sm">Masuk untuk Mencatat ke Daftar Cicip</a>
                 @endauth
             </div>
         </div>
     </div>
 
-    {{-- Variasi Cerita Daerah dari Kontributor Komunitas (yang sudah disetujui Kurator) --}}
     <section class="mb-5">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h2 class="h4 mb-0">Catatan Variasi Daerah dari Warga Lokal</h2>
@@ -150,7 +185,7 @@
                     <div class="surface-flat p-3 p-md-4 h-100">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="fw-bold small">{{ $tambahan->judul }}</span>
-                            <span class="badge-otentik">Terverifikasi Kurator</span>
+                            <span class="badge-otentik">Terverifikasi Admin</span>
                         </div>
                         <p class="small mb-2">{{ $tambahan->ringkasan }}</p>
                         <span class="small text-muted-toba">Kontributor: {{ $tambahan->user->nama ?? 'Warga Lokal Toba' }}</span>
@@ -160,7 +195,7 @@
                 <div class="col-12">
                     <div class="surface-warm p-3 rounded-3">
                         <p class="small text-muted-toba mb-0">
-                            Belum ada variasi cerita sub-etnis atau sebutan daerah tambahan untuk {{ $pusaka->nama }}. Jika daerah asal Anda memiliki teknik masak atau istilah adat berbeda, Anda dapat mengusulkannya melalui tombol di atas.
+                            Belum ada variasi cerita atau sebutan daerah tambahan untuk {{ $pusaka->nama }}. Jika daerah asal Anda memiliki teknik masak atau istilah tradisi berbeda, Anda dapat mengirimkannya melalui tombol di atas.
                         </p>
                     </div>
                 </div>
@@ -168,15 +203,16 @@
         </div>
     </section>
 
-    {{-- Kedai Terkurasi Penyaji Hidangan Ini --}}
+    @include('partials.gorga-divider', ['spacingClass' => 'mb-4 mb-lg-5'])
+
     <section>
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
-                <h2 class="h4 mb-1">Kedai Penyaji {{ $pusaka->nama }} yang Terkurasi</h2>
-                <p class="small text-muted-toba mb-0">Daftar kedai yang telah menyajikan menu ini dan diverifikasi Kurator.</p>
+                <h2 class="h4 mb-1">Kedai Pilihan Penyaji {{ $pusaka->nama }}</h2>
+                <p class="small text-muted-toba mb-0">Daftar kedai yang menyajikan menu ini dan telah diverifikasi Admin / Moderator.</p>
             </div>
             <a href="{{ route('jelajah', ['q' => explode(' ', $pusaka->nama)[0]]) }}" class="btn btn-outline-maroon btn-sm">
-                Cari Semua di Direktori
+                Cari Semua Kedai
             </a>
         </div>
 
@@ -228,9 +264,9 @@
                 <div class="col-12">
                     <div class="surface-flat p-4 text-center">
                         <p class="fw-bold mb-1">Belum ada kedai penyaji {{ $pusaka->nama }} yang tertaut.</p>
-                        <p class="small text-muted-toba mb-3">Mengetahui kedai yang menjual hidangan ini? Bantu lengkapi ensiklopedia Toba Kuliner.</p>
+                        <p class="small text-muted-toba mb-3">Mengetahui kedai yang menjual hidangan ini? Bantu lengkapi info Toba Kuliner.</p>
                         <a href="{{ route('kontribusi.index', ['jenis' => 'tambah_menu', 'pusaka_id' => $pusaka->id]) }}" class="btn btn-maroon btn-sm">
-                            Usulkan Kedai &amp; Menu Ini
+                            Tambah Info Kedai &amp; Menu Ini
                         </a>
                     </div>
                 </div>

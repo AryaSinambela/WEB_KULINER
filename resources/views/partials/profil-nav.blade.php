@@ -8,17 +8,17 @@
         <a href="{{ route('profil.paspor') }}"
            class="chip-toba {{ request()->routeIs('profil.paspor') ? 'active' : '' }}"
            @if(request()->routeIs('profil.paspor')) aria-current="page" @endif>
-            <i class="bi bi-journal-bookmark" aria-hidden="true"></i> Paspor Jejak Rasa
+            <i class="bi bi-journal-bookmark" aria-hidden="true"></i> Daftar Cicip
         </a>
         <a href="{{ route('kontribusi.index') }}"
            class="chip-toba {{ request()->routeIs('kontribusi*') ? 'active' : '' }}"
            @if(request()->routeIs('kontribusi*')) aria-current="page" @endif>
-            <i class="bi bi-pencil-square" aria-hidden="true"></i> Kontribusi Saya
+            <i class="bi bi-pencil-square" aria-hidden="true"></i> Info Saya
         </a>
         <a href="{{ route('profil.rencana') }}"
            class="chip-toba {{ request()->routeIs('profil.rencana') ? 'active' : '' }}"
            @if(request()->routeIs('profil.rencana')) aria-current="page" @endif>
-            <i class="bi bi-map" aria-hidden="true"></i> Rencana Kunjungan
+            <i class="bi bi-map" aria-hidden="true"></i> Rencana Trip
         </a>
         <a href="{{ route('profil.ulasan') }}"
            class="chip-toba {{ request()->routeIs('profil.ulasan') ? 'active' : '' }}"

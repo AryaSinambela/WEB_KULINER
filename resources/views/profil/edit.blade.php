@@ -21,7 +21,7 @@
         </div>
         <div class="col-6 col-md-3">
             <div class="surface-flat p-3 text-center">
-                <span class="small text-muted-toba d-block">Paspor Rasa</span>
+                <span class="small text-muted-toba d-block">Daftar Cicip</span>
                 <strong class="h5 text-maroon mb-0">{{ $ringkasan['jejak'] }}/{{ $ringkasan['total_pusaka'] }}</strong>
             </div>
         </div>
@@ -35,7 +35,7 @@
 
     <div class="surface-flat p-4">
         <h1 class="h3 mb-1">Profil &amp; Preferensi Penilai</h1>
-        <p class="small text-muted-toba mb-4">Kelola identitas akun dan peran penilaian Anda dalam sistem Dual Rating (Warga Lokal 1.5x / Wisatawan 1.0x).</p>
+        <p class="small text-muted-toba mb-4">Kelola identitas akun dan catatan peran penilaian Anda untuk membantu pembaca memahami perspektif Warga Lokal dan Wisatawan.</p>
 
         @if($errors->any())
             <div class="alert alert-danger small mb-3" role="alert">
@@ -68,11 +68,12 @@
                     <input type="text" id="profilTelepon" name="nomor_telepon" value="{{ old('nomor_telepon', $user->nomor_telepon) }}" class="form-control">
                 </div>
                 <div class="col-md-6">
-                    <label for="profilTipePenilai" class="form-label">Kategori Penilai Dual Rating</label>
+                    <label for="profilTipePenilai" class="form-label">Kategori Penilai Komunitas</label>
                     <select id="profilTipePenilai" name="tipe_penilai" class="form-select">
-                        <option value="wisatawan" {{ $user->tipe_penilai === 'wisatawan' ? 'selected' : '' }}>Wisatawan / Pengunjung (Bobot 1.0x)</option>
-                        <option value="lokal" {{ $user->tipe_penilai === 'lokal' ? 'selected' : '' }}>Warga Lokal Kawasan Toba (Bobot Adat 1.5x)</option>
+                        <option value="wisatawan" {{ $user->tipe_penilai === 'wisatawan' ? 'selected' : '' }}>Wisatawan / Pengunjung (Catatan Pelancong)</option>
+                        <option value="lokal" {{ $user->tipe_penilai === 'lokal' ? 'selected' : '' }}>Warga Lokal Kawasan Toba (Catatan Warga Setempat)</option>
                     </select>
+                    <div class="form-text text-muted-toba">Catatan: Penanda ini menampilkan konteks perspektif ulasan Anda.</div>
                 </div>
             </div>
 

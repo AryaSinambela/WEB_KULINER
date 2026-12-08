@@ -21,6 +21,17 @@
         </div>
     </div>
 
+    @if($errors->any())
+        <div class="alert alert-danger rounded-3 mb-4" role="alert">
+            <strong>Periksa kembali isian Anda:</strong>
+            <ul class="mb-0 mt-1 small">
+                @foreach($errors->all() as $err)
+                    <li>{{ $err }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     {{-- 1. ANTREAN USULAN KONTRIBUSI PENGGUNA --}}
     <section class="surface-flat p-3 p-md-4 mb-4">
         <h2 class="h5 mb-3">1. Antrean Usulan Kontribusi Pengguna ({{ $antreanUsulan->count() }})</h2>
@@ -256,6 +267,14 @@
                                                     <label for="editPusAsal-{{ $p->id }}" class="form-label">Asal-Usul Sajian</label>
                                                     <textarea id="editPusAsal-{{ $p->id }}" name="asal_usul" rows="3" class="form-control" required>{{ $p->asal_usul }}</textarea>
                                                 </div>
+                                                <div class="col-md-6">
+                                                    <label for="editPusWaktuDetail-{{ $p->id }}" class="form-label">Biasanya Dimasak &amp; Digunakan Kapan</label>
+                                                    <textarea id="editPusWaktuDetail-{{ $p->id }}" name="waktu_sajian_detail" rows="3" class="form-control">{{ $p->waktu_sajian_detail }}</textarea>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label for="editPusRasa-{{ $p->id }}" class="form-label">Bagaimana Rasanya</label>
+                                                    <textarea id="editPusRasa-{{ $p->id }}" name="profil_rasa" rows="3" class="form-control">{{ $p->profil_rasa }}</textarea>
+                                                </div>
                                                 <div class="col-12">
                                                     <label for="editPusMakna-{{ $p->id }}" class="form-label">Makna dalam Adat Batak</label>
                                                     <textarea id="editPusMakna-{{ $p->id }}" name="makna_adat" rows="2" class="form-control" required>{{ $p->makna_adat }}</textarea>
@@ -391,6 +410,14 @@
                     <div class="col-12">
                         <label for="addPusAsal" class="form-label">Asal-Usul Sajian</label>
                         <textarea id="addPusAsal" name="asal_usul" rows="3" class="form-control" required></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="addPusWaktuDetail" class="form-label">Biasanya Dimasak &amp; Digunakan Kapan</label>
+                        <textarea id="addPusWaktuDetail" name="waktu_sajian_detail" rows="2" class="form-control"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="addPusRasa" class="form-label">Bagaimana Rasanya</label>
+                        <textarea id="addPusRasa" name="profil_rasa" rows="2" class="form-control"></textarea>
                     </div>
                     <div class="col-12">
                         <label for="addPusMakna" class="form-label">Makna dalam Adat Batak</label>

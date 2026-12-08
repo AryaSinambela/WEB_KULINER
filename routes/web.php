@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin;
 
 // Halaman publik & eksplorasi interaktif
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/rekomendasi-cerita', [HomeController::class, 'rekomendasiCerita'])->name('home.rekomendasi');
 Route::get('/pusaka', [PusakaController::class, 'index'])->name('pusaka.index');
 Route::get('/pusaka/{slug}', [PusakaController::class, 'show'])->name('pusaka.show');
 Route::get('/jelajah', [JelajahController::class, 'index'])->name('jelajah');
@@ -136,6 +137,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/usulan/{usulan}/revisi', [Admin\VerifikasiController::class, 'revisiUsulan'])->name('usulan.revisi');
         Route::post('/destinasi', [Admin\VerifikasiController::class, 'storeDestinasiLangsung'])->name('destinasi.store');
         Route::post('/destinasi/{destinasi}/menu', [Admin\VerifikasiController::class, 'storeMenuLangsung'])->name('menu.store');
+        Route::post('/destinasi/{destinasi}/cerita', [Admin\VerifikasiController::class, 'storeCeritaBudaya'])->name('cerita-budaya.store');
+        Route::put('/cerita-budaya/{ceritaBudaya}', [Admin\VerifikasiController::class, 'updateCeritaBudaya'])->name('cerita-budaya.update');
+        Route::delete('/cerita-budaya/{ceritaBudaya}', [Admin\VerifikasiController::class, 'destroyCeritaBudaya'])->name('cerita-budaya.destroy');
 
         // Ensiklopedia Hidangan Pusaka (Cerita Induk dikelola Kurator)
         Route::post('/pusaka', [Admin\VerifikasiController::class, 'storePusaka'])->name('pusaka.store');

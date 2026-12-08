@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\CeritaBudaya;
 use App\Models\CeritaKomunitas;
 use App\Models\Destinasi;
 use App\Models\DiskusiJawaban;
@@ -12,6 +13,7 @@ use App\Models\MenuDestinasi;
 use App\Models\PasarOnan;
 use App\Models\User;
 use App\Models\Wilayah;
+use App\Support\KulinerStoryCatalog;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -79,10 +81,35 @@ class TobaPlatformBootstrap
                 $table->string('waktu_terbaik', 30)->default('siang');
                 $table->integer('kisaran_harga')->default(25000);
                 $table->text('asal_usul');
+                $table->text('waktu_sajian_detail')->nullable();
+                $table->text('profil_rasa')->nullable();
                 $table->text('makna_adat');
                 $table->text('istilah_lokal')->nullable();
                 $table->json('anatomi_rempah')->nullable();
                 $table->timestamps();
+            });
+        } else {
+            Schema::table('hidangan_pusaka', function (Blueprint $table) {
+                if (!Schema::hasColumn('hidangan_pusaka', 'waktu_sajian_detail')) {
+                    $table->text('waktu_sajian_detail')->nullable();
+                }
+                if (!Schema::hasColumn('hidangan_pusaka', 'profil_rasa')) {
+                    $table->text('profil_rasa')->nullable();
+                }
+            });
+        }
+
+        if (Schema::hasTable('cerita_budaya')) {
+            Schema::table('cerita_budaya', function (Blueprint $table) {
+                if (!Schema::hasColumn('cerita_budaya', 'menu_destinasi_id')) {
+                    $table->unsignedBigInteger('menu_destinasi_id')->nullable()->index();
+                }
+                if (!Schema::hasColumn('cerita_budaya', 'waktu_sajian')) {
+                    $table->text('waktu_sajian')->nullable();
+                }
+                if (!Schema::hasColumn('cerita_budaya', 'profil_rasa')) {
+                    $table->text('profil_rasa')->nullable();
+                }
             });
         }
 
@@ -99,6 +126,9 @@ class TobaPlatformBootstrap
                 }
                 if (!Schema::hasColumn('menu_destinasi', 'hidangan_pusaka_id')) {
                     $table->unsignedBigInteger('hidangan_pusaka_id')->nullable()->index();
+                }
+                if (!Schema::hasColumn('menu_destinasi', 'has_auto_cerita')) {
+                    $table->boolean('has_auto_cerita')->default(false);
                 }
             });
         }
@@ -275,6 +305,8 @@ class TobaPlatformBootstrap
         if (HidanganPusaka::count() === 0) {
             self::seedHidanganPusaka();
         }
+
+        self::syncEnrichedStoriesIfNeeded();
 
         if (PasarOnan::count() === 0) {
             self::seedPasarOnan();
@@ -454,15 +486,141 @@ class TobaPlatformBootstrap
             ],
         ];
 
+        $richPusakaStories = KulinerStoryCatalog::pusakaStories();
+
         foreach ($entries as $row) {
             $kw = $row['match_keyword'];
             unset($row['match_keyword']);
+            if (isset($richPusakaStories[$row['nama']])) {
+                $row = array_merge($row, $richPusakaStories[$row['nama']]);
+            }
             $row['slug'] = Str::slug($row['nama']);
             $pusaka = HidanganPusaka::create($row);
 
             MenuDestinasi::whereNull('hidangan_pusaka_id')
                 ->where('nama_menu', 'like', "%{$kw}%")
                 ->update(['hidangan_pusaka_id' => $pusaka->id]);
+        }
+    }
+
+    private static function syncEnrichedStoriesIfNeeded(): void
+    {
+        if (Schema::hasTable('hidangan_pusaka') && Schema::hasColumn('hidangan_pusaka', 'waktu_sajian_detail')) {
+            $needsPusakaSync = HidanganPusaka::whereNull('waktu_sajian_detail')
+                ->orWhereNull('profil_rasa')
+                ->exists();
+
+            if ($needsPusakaSync) {
+                $pusakaStories = KulinerStoryCatalog::pusakaStories();
+                foreach (HidanganPusaka::all() as $pusaka) {
+                    if (isset($pusakaStories[$pusaka->nama]) && (empty($pusaka->waktu_sajian_detail) || empty($pusaka->profil_rasa))) {
+                        $pusaka->update($pusakaStories[$pusaka->nama]);
+                    }
+                }
+            }
+        }
+
+        if (Schema::hasTable('cerita_budaya') && Schema::hasColumn('cerita_budaya', 'waktu_sajian')) {
+            $knownTitles = [];
+            foreach (KulinerStoryCatalog::menuStories() as $item) {
+                $knownTitles[] = $item['legacy_title'];
+                $knownTitles[] = $item['judul'];
+            }
+
+            $needsCeritaSync = CeritaBudaya::whereIn('judul', array_values(array_unique($knownTitles)))
+                ->where(function ($q) {
+                    $q->whereNull('waktu_sajian')->orWhereNull('profil_rasa');
+                })
+                ->exists();
+
+            if ($needsCeritaSync) {
+                $ceritas = CeritaBudaya::with('destinasi.menus')
+                    ->where(function ($q) {
+                        $q->whereNull('waktu_sajian')->orWhereNull('profil_rasa');
+                    })
+                    ->get();
+
+                foreach ($ceritas as $cerita) {
+                    $menus = $cerita->destinasi?->menus ?? collect();
+                    $matchedMenu = $menus->firstWhere('id', $cerita->menu_destinasi_id);
+                    $story = KulinerStoryCatalog::findStoryForMenu($matchedMenu?->nama_menu ?? '', $cerita->judul);
+
+                    if (!$story) {
+                        foreach ($menus as $candidateMenu) {
+                            $candidateStory = KulinerStoryCatalog::findStoryForMenu($candidateMenu->nama_menu, $cerita->judul);
+                            if ($candidateStory) {
+                                $matchedMenu = $candidateMenu;
+                                $story = $candidateStory;
+                                break;
+                            }
+                        }
+                    }
+
+                    if ($story) {
+                        $cerita->update([
+                            'menu_destinasi_id' => $cerita->menu_destinasi_id ?: $matchedMenu?->id,
+                            'judul' => $story['judul'],
+                            'asal_usul' => $story['asal_usul'],
+                            'waktu_sajian' => $story['waktu_sajian'],
+                            'profil_rasa' => $story['profil_rasa'],
+                            'makna_adat' => $story['makna_adat'],
+                            'istilah_lokal' => $story['istilah_lokal'],
+                        ]);
+                    }
+                }
+            }
+        }
+
+        if (Schema::hasTable('menu_destinasi') && Schema::hasColumn('menu_destinasi', 'has_auto_cerita')) {
+            if (MenuDestinasi::where('has_auto_cerita', false)->exists()) {
+                $pendingMenus = MenuDestinasi::with('destinasi.ceritaBudaya')
+                    ->where('has_auto_cerita', false)
+                    ->get();
+
+                foreach ($pendingMenus as $menu) {
+                    $storeStories = $menu->destinasi?->ceritaBudaya ?? collect();
+                    $matchedStoryData = KulinerStoryCatalog::findStoryForMenu($menu->nama_menu);
+
+                    $existingCerita = $storeStories->firstWhere('menu_destinasi_id', $menu->id)
+                        ?? $storeStories->first(function ($c) use ($menu, $matchedStoryData) {
+                            if ($matchedStoryData && $c->judul === $matchedStoryData['judul']) {
+                                return true;
+                            }
+                            $menuPrefix = mb_strtolower(Str::before($menu->nama_menu, '('));
+                            return $menuPrefix !== '' && str_contains(mb_strtolower($c->judul), trim($menuPrefix));
+                        });
+
+                    if ($existingCerita) {
+                        $updates = [];
+                        if (empty($existingCerita->menu_destinasi_id)) {
+                            $updates['menu_destinasi_id'] = $menu->id;
+                        }
+                        if ($matchedStoryData && (empty($existingCerita->waktu_sajian) || empty($existingCerita->profil_rasa))) {
+                            $updates['asal_usul'] = $matchedStoryData['asal_usul'];
+                            $updates['waktu_sajian'] = $matchedStoryData['waktu_sajian'];
+                            $updates['profil_rasa'] = $matchedStoryData['profil_rasa'];
+                            $updates['makna_adat'] = $matchedStoryData['makna_adat'];
+                            $updates['istilah_lokal'] = $matchedStoryData['istilah_lokal'];
+                        }
+                        if ($updates !== []) {
+                            $existingCerita->update($updates);
+                        }
+                    } elseif ($matchedStoryData && $menu->destinasi_id) {
+                        CeritaBudaya::create([
+                            'destinasi_id' => $menu->destinasi_id,
+                            'menu_destinasi_id' => $menu->id,
+                            'judul' => $matchedStoryData['judul'],
+                            'asal_usul' => $matchedStoryData['asal_usul'],
+                            'waktu_sajian' => $matchedStoryData['waktu_sajian'],
+                            'profil_rasa' => $matchedStoryData['profil_rasa'],
+                            'makna_adat' => $matchedStoryData['makna_adat'],
+                            'istilah_lokal' => $matchedStoryData['istilah_lokal'],
+                        ]);
+                    }
+
+                    $menu->update(['has_auto_cerita' => true]);
+                }
+            }
         }
     }
 
