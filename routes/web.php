@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin;
 // Halaman publik & eksplorasi interaktif
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/rekomendasi-cerita', [HomeController::class, 'rekomendasiCerita'])->name('home.rekomendasi');
+Route::post('/media/lengkapi-otomatis', [HomeController::class, 'lengkapiFotoOtomatis'])->name('media.lengkapi');
 Route::get('/pusaka', [PusakaController::class, 'index'])->name('pusaka.index');
 Route::get('/pusaka/{slug}', [PusakaController::class, 'show'])->name('pusaka.show');
 Route::get('/jelajah', [JelajahController::class, 'index'])->name('jelajah');
@@ -126,6 +127,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware(['auth', 'role:admin'])->group(function () {
         Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
         Route::get('/verifikasi', [Admin\VerifikasiController::class, 'index'])->name('verifikasi.index');
+        Route::post('/verifikasi/lengkapi-foto', [Admin\VerifikasiController::class, 'lengkapiFoto'])->name('verifikasi.lengkapi-foto');
         Route::get('/verifikasi/{destinasi}', [Admin\VerifikasiController::class, 'show'])->name('verifikasi.show');
         Route::post('/verifikasi/{destinasi}/setujui', [Admin\VerifikasiController::class, 'setujui'])->name('verifikasi.setujui');
         Route::post('/verifikasi/{destinasi}/tolak', [Admin\VerifikasiController::class, 'tolak'])->name('verifikasi.tolak');

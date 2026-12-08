@@ -12,6 +12,12 @@
             <p class="small text-muted-toba mb-0">Setujui atau beri catatan revisi pada usulan pengguna, tambah kedai baru secara langsung, dan kelola Cerita Induk Hidangan Pusaka.</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
+            <form action="{{ route('admin.verifikasi.lengkapi-foto') }}" method="POST">
+                @csrf
+                <button type="submit" class="btn btn-subtle btn-sm">
+                    Lengkapi Foto Lokal (Wikimedia)
+                </button>
+            </form>
             <button type="button" class="btn btn-outline-maroon btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambahPusaka">
                 + Cerita Induk Pusaka
             </button>

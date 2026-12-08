@@ -13,6 +13,7 @@ use App\Models\Notifikasi;
 use App\Models\PengajuanOtentik;
 use App\Models\UsulanKontribusi;
 use App\Models\Wilayah;
+use App\Services\WikimediaImageFetcher;
 use App\Support\KulinerStoryCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -73,7 +74,7 @@ class VerifikasiController extends Controller
         return view('admin.verifikasi_show', compact('destinasi', 'pusakas'));
     }
 
-    public function setujui(Destinasi $destinasi)
+    public function setujui(Destinasi $destinasi, WikimediaImageFetcher $fetcher)
     {
         $destinasi->update([
             'status_verifikasi' => 'disetujui',
@@ -81,6 +82,10 @@ class VerifikasiController extends Controller
             'diverifikasi_pada' => now(),
             'catatan_verifikasi' => null,
         ]);
+
+        if ($destinasi->url_foto_utama === null) {
+            $fetcher->fillForDestinasi($destinasi);
+        }
 
         if ($destinasi->pemilik_id) {
             Notifikasi::create([
@@ -160,7 +165,7 @@ class VerifikasiController extends Controller
         return back()->with('success', 'Status Label Khas Asli berhasil diperbarui.');
     }
 
-    public function setujuiUsulan(Request $request, UsulanKontribusi $usulan)
+    public function setujuiUsulan(Request $request, UsulanKontribusi $usulan, WikimediaImageFetcher $fetcher)
     {
         $payload = $usulan->payload ?? [];
         $narasiKurator = $request->input('narasi_kurator');
@@ -185,8 +190,10 @@ class VerifikasiController extends Controller
                 'diverifikasi_pada' => now(),
             ]);
 
+            $fetcher->fillForDestinasi($dest);
+
             if (!empty($payload['menu_awal'])) {
-                MenuDestinasi::create([
+                $menuAwal = MenuDestinasi::create([
                     'destinasi_id' => $dest->id,
                     'kontributor_id' => $usulan->user_id,
                     'nama_menu' => $payload['menu_awal'],
@@ -194,6 +201,7 @@ class VerifikasiController extends Controller
                     'deskripsi' => 'Menu unggulan dokumentasi warga.',
                     'status_kurasi' => 'disetujui',
                 ]);
+                $fetcher->fillForMenu($menuAwal);
             }
 
             $usulan->destinasi_id = $dest->id;
@@ -213,6 +221,10 @@ class VerifikasiController extends Controller
                 'status_kurasi' => 'disetujui',
                 'has_auto_cerita' => true,
             ]);
+
+            if ($menu->url_foto === null) {
+                $fetcher->fillForMenu($menu);
+            }
 
             if ($hasCustomStory) {
                 CeritaBudaya::create([
@@ -288,7 +300,7 @@ class VerifikasiController extends Controller
         return back()->with('success', 'Catatan revisi telah dikirim ke pengusul.');
     }
 
-    public function storeDestinasiLangsung(Request $request)
+    public function storeDestinasiLangsung(Request $request, WikimediaImageFetcher $fetcher)
     {
         $validated = $request->validate([
             'nama' => 'required|string|max:180',
@@ -306,7 +318,7 @@ class VerifikasiController extends Controller
             'deskripsi' => 'required|string|min:10',
         ]);
 
-        Destinasi::create([
+        $dest = Destinasi::create([
             'pemilik_id' => Auth::id(),
             'wilayah_id' => $validated['wilayah_id'],
             'kategori_id' => $validated['kategori_id'],
@@ -326,10 +338,12 @@ class VerifikasiController extends Controller
             'diverifikasi_pada' => now(),
         ]);
 
+        $fetcher->fillForDestinasi($dest);
+
         return back()->with('success', 'Kedai kuliner baru berhasil ditambahkan langsung oleh Admin / Moderator.');
     }
 
-    public function storeMenuLangsung(Request $request, Destinasi $destinasi)
+    public function storeMenuLangsung(Request $request, Destinasi $destinasi, WikimediaImageFetcher $fetcher)
     {
         $validated = $request->validate([
             'nama_menu' => 'required|string|max:180',
@@ -353,6 +367,8 @@ class VerifikasiController extends Controller
             'status_kurasi' => 'disetujui',
             'has_auto_cerita' => true,
         ]);
+
+        $fetcher->fillForMenu($menu);
 
         $hasStoryInput = !empty($validated['asal_usul'])
             || !empty($validated['waktu_sajian'])
@@ -447,7 +463,7 @@ class VerifikasiController extends Controller
         return back()->with('success', 'Catatan cerita budaya telah dihapus dari kedai.');
     }
 
-    public function storePusaka(Request $request)
+    public function storePusaka(Request $request, WikimediaImageFetcher $fetcher)
     {
         $validated = $request->validate([
             'nama' => 'required|string|max:180',
@@ -469,10 +485,22 @@ class VerifikasiController extends Controller
         $validated['slug'] = HidanganPusaka::where('slug', Str::slug($validated['nama']))->exists()
             ? $slug
             : Str::slug($validated['nama']);
-        $validated['foto'] = 'images/hero/hero-arsik-toba.jpg';
+        $validated['foto'] = null;
 
-        HidanganPusaka::create($validated);
+        $pusaka = HidanganPusaka::create($validated);
+        $fetcher->fillForPusaka($pusaka);
+
         return back()->with('success', 'Data kuliner Khas Toba berhasil diterbitkan.');
+    }
+
+    public function lengkapiFoto(WikimediaImageFetcher $fetcher)
+    {
+        $result = $fetcher->fillMissing(24, true);
+
+        return back()->with(
+            'success',
+            "Sinkronisasi Wikimedia Commons selesai: {$result['saved']} foto baru disimpan lokal, tersisa {$result['remaining']} item belum memiliki gambar."
+        );
     }
 
     public function updatePusaka(Request $request, HidanganPusaka $pusaka)

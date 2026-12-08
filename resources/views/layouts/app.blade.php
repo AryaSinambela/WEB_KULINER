@@ -398,6 +398,34 @@
             });
         });
     </script>
+    @if(!$isAuthShell && !\Illuminate\Support\Facades\Cache::get('toba_wikimedia_all_done'))
+        <script>
+            window.addEventListener('load', function () {
+                try {
+                    if (sessionStorage.getItem('tobaMediaSyncDone') === '1') return;
+                    var lastRun = parseInt(sessionStorage.getItem('tobaMediaSyncAt') || '0', 10);
+                    if (Date.now() - lastRun < 12000) return;
+                    sessionStorage.setItem('tobaMediaSyncAt', String(Date.now()));
+                    var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+                    if (!csrfMeta) return;
+                    fetch(@json(route('media.lengkapi')), {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': csrfMeta.getAttribute('content') || '',
+                            'Accept': 'application/json'
+                        }
+                    })
+                        .then(function (r) { return r.ok ? r.json() : null; })
+                        .then(function (data) {
+                            if (data && (data.remaining === 0 || (data.saved === 0 && data.status !== 'busy'))) {
+                                sessionStorage.setItem('tobaMediaSyncDone', '1');
+                            }
+                        })
+                        .catch(function () {});
+                } catch (e) {}
+            });
+        </script>
+    @endif
     @stack('scripts')
 </body>
 </html>

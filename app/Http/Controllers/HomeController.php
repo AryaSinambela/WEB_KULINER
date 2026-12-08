@@ -12,9 +12,11 @@ use App\Models\PasarOnan;
 use App\Models\Ulasan;
 use App\Models\Wilayah;
 use App\Services\KulinerRecommendationService;
+use App\Services\WikimediaImageFetcher;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 
 class HomeController extends Controller
 {
@@ -108,5 +110,28 @@ class HomeController extends Controller
         );
 
         return response()->json($data);
+    }
+
+    public function lengkapiFotoOtomatis(WikimediaImageFetcher $fetcher)
+    {
+        if (!Cache::add('toba_wikimedia_sync_lock', true, 35)) {
+            return response()->json(['saved' => 0, 'status' => 'busy']);
+        }
+
+        try {
+            $result = $fetcher->fillMissing(5);
+
+            // Jika seluruh percobaan batch gagal (misal lingkungan offline), tunda sinkron otomatis sementara.
+            if ($result['saved'] === 0 && ($result['failed'] > 0 || $result['checked'] === 0)) {
+                Cache::put('toba_wikimedia_all_done', true, now()->addMinutes(20));
+            }
+
+            return response()->json([
+                'saved' => $result['saved'],
+                'remaining' => $result['remaining'],
+            ]);
+        } finally {
+            Cache::forget('toba_wikimedia_sync_lock');
+        }
     }
 }
